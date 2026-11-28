@@ -139,6 +139,16 @@ OTP_TOTP_ISSUER = 'ValCegs'
 STAFF_SESSION_AGE = int(os.getenv('STAFF_SESSION_AGE', 60 * 60 * 12))
 TEST_RUNNER = 'apps.core.test_runner.ProjectTestRunner'
 
+# Modo demonstração (docs/DEMO.md): só no computador, com DEBUG e o banco demo.sqlite3. Liga a troca de conta
+# sem senha em /demo/ e desliga o 2FA. Em produção (DEBUG=False) o site nem sobe com isso ligado.
+DEMO_MODE = env_bool('DEMO_MODE', False)
+if DEMO_MODE:
+    if not DEBUG:
+        raise ImproperlyConfigured("DEMO_MODE só pode ser usado com DEBUG=True (nunca em produção).")
+    if not str(os.getenv('DATABASE_URL', '')).endswith('demo.sqlite3'):
+        raise ImproperlyConfigured("DEMO_MODE exige DATABASE_URL apontando para um arquivo demo.sqlite3.")
+    STAFF_2FA_REQUIRED = False
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
