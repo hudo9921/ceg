@@ -71,7 +71,8 @@ def buscar_grupos(q, limite=LIMITE_BUSCA):
     return [grupo_json(g) for g in qs[:limite]]
 
 
-@staff_required('ceg.editar')
+# Também usada pelo formulário da Pronta Entrega (_vitrine_form_fields.html) para escolher o grupo.
+@staff_required(('ceg.editar', 'vitrine.editar'))
 def catalogo_buscar(request):
     return JsonResponse({'grupos': buscar_grupos(request.GET.get('q', ''))})
 

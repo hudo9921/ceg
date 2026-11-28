@@ -1,10 +1,10 @@
 <script>
 function vitrineFormApp() {
-    const erasMap = JSON.parse('{{ eras_by_group_json|escapejs }}' || '{}');
-    const membersMap = JSON.parse('{{ members_by_group_json|escapejs }}' || '{}');
 
     return {
-        selectedGroup: '{% if item and item.group_id %}{{ item.group_id }}{% endif %}',
+        // Grupo escolhido pela busca do catálogo (_vitrine_form_grupo.html); traz as eras e os integrantes.
+        grupo: {{ grupo_inicial|json_embed }},
+        buscaGrupo: '', gruposAchados: [], buscandoGrupo: false, nadaAchado: false,
         selectedEra: '{% if item and item.era_id %}{{ item.era_id }}{% endif %}',
         selectedMember: '{% if item and item.integrante %}{{ item.integrante|escapejs }}{% endif %}',
         imageUrlInput: '{% if item %}{{ item.display_image_url }}{% endif %}',
@@ -30,25 +30,31 @@ function vitrineFormApp() {
         },
 
         get filteredEras() {
-            if (!this.selectedGroup || !erasMap[this.selectedGroup]) {
-                let all = [];
-                for (const gId in erasMap) {
-                    all = all.concat(erasMap[gId]);
-                }
-                return all;
-            }
-            return erasMap[this.selectedGroup] || [];
+            return this.grupo ? this.grupo.eras : [];
         },
 
         get filteredMembers() {
-            if (this.selectedGroup && membersMap[this.selectedGroup]) {
-                return membersMap[this.selectedGroup];
-            }
-            return [];
+            return this.grupo ? this.grupo.members.map((m) => m.name) : [];
         },
 
-        onGroupChange() {
-            this.selectedEra = '';
+        async procurarGrupo() {
+            const q = this.buscaGrupo.trim();
+            if (q.length < 2) { this.gruposAchados = []; this.nadaAchado = false; return; }
+            try {
+                const res = await fetch('{% url "catalogo_buscar" %}?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } });
+                const data = res.ok ? await res.json() : { grupos: [] };
+                if (q !== this.buscaGrupo.trim()) return;
+                this.gruposAchados = data.grupos; this.nadaAchado = !data.grupos.length;
+            } catch (e) { this.gruposAchados = []; }
+        },
+
+        escolherGrupo(g) {
+            this.grupo = g; this.selectedEra = '';
+            this.buscandoGrupo = false; this.buscaGrupo = ''; this.gruposAchados = []; this.nadaAchado = false;
+        },
+
+        tirarGrupo() {
+            this.grupo = null; this.selectedEra = '';
         },
 
         handleFileChange(event) {

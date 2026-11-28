@@ -1,0 +1,35 @@
+{% comment %}
+Grupo / Solista do formulário da Pronta Entrega (_vitrine_form_fields.html). Busca no catálogo (catalogo_buscar) em vez de
+listar os centenas de grupos; o grupo escolhido traz as eras e os integrantes (vitrineFormApp em _vitrine_form_script.html).
+Na edição, o grupo atual vem pronto (grupo_inicial em vitrine_views.py).
+{% endcomment %}
+<div class="space-y-1.5 relative">
+    <label class="ui-label block" for="vitrine-grupo-busca">Grupo / Solista</label>
+    <input type="hidden" name="group" :value="grupo ? grupo.id : ''">
+
+    <div x-show="grupo && !buscandoGrupo" x-cloak class="ui-input w-full flex items-center gap-1 !pr-1.5">
+        <button type="button" class="flex-1 min-w-0 truncate text-left font-semibold bg-transparent border-0 p-0 cursor-pointer" title="Trocar grupo"
+                @click="buscandoGrupo = true; $nextTick(() => $refs.buscaGrupo.focus())" x-text="grupo && grupo.name"></button>
+        <button type="button" class="ui-icon-btn !w-7 !h-7 flex-none" @click="tirarGrupo()" title="Sem grupo (Nenhum / Vários)" aria-label="Tirar o grupo">
+            <i data-lucide="x" class="w-4 h-4" stroke-width="1.75"></i>
+        </button>
+    </div>
+
+    <div x-show="!grupo || buscandoGrupo">
+        <input type="search" id="vitrine-grupo-busca" x-ref="buscaGrupo" x-model="buscaGrupo" @input.debounce.300ms="procurarGrupo()"
+               @keydown.escape.stop="buscandoGrupo = false; buscaGrupo = ''; gruposAchados = []"
+               @keydown.enter.prevent="gruposAchados.length && escolherGrupo(gruposAchados[0])"
+               class="ui-input w-full" placeholder="Nenhum / Vários — digite para buscar" autocomplete="off">
+        <ul x-show="gruposAchados.length" x-cloak class="absolute z-20 inset-x-0 mt-1 ui-card p-1 max-h-64 overflow-y-auto shadow-xl" role="listbox" aria-label="Grupos encontrados">
+            <template x-for="g in gruposAchados" :key="g.id">
+                <li>
+                    <button type="button" class="w-full text-left px-3 py-2 rounded-ui-ctl bg-transparent border-0 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5" @click="escolherGrupo(g)">
+                        <span class="font-semibold" x-text="g.name"></span>
+                        <span class="ui-muted text-[12px]" x-text="g.eras.length + (g.eras.length === 1 ? ' era' : ' eras')"></span>
+                    </button>
+                </li>
+            </template>
+        </ul>
+        <p x-show="nadaAchado" x-cloak class="ui-muted text-[12px] mt-1">Nenhum grupo encontrado.</p>
+    </div>
+</div>

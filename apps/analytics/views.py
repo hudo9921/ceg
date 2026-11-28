@@ -40,6 +40,13 @@ class CEGStatusView(StaffRequiredMixin, View):
         tipos_item = list(TipoItem.objects.values('id', 'nome'))
         caixas = Caixa.objects.for_gom(request.active_gom).order_by('-created_at')
 
+        # Sets incompletos e tabela de CEGs são montados no navegador (x-for) a partir do JSON: só falta a miniatura.
+        from apps.core.thumbnails import thumbnail_url
+        for linha in status_data['sets_incomplete'] + status_data['cegs_overview']:
+            foto = linha.get('banner_url') or linha.get('image_url') or ''
+            linha['foto'] = foto
+            linha['thumb'] = thumbnail_url(foto) if foto else ''
+
         return render(request, 'analytics/ceg_status.html', {
             'filter_options': filter_options,
             'filter_options_json': json.dumps(filter_options),

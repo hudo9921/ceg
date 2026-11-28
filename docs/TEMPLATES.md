@@ -152,6 +152,7 @@
   - `_vitrine_modal_detail.html`: ficha (`ui-sheet`) com "Tenho interesse · falar no WhatsApp" para o WhatsApp do GOM dono do item (`Gom.whatsapp_contato`).
 - **Formulário de Item (`vitrine_form.html` — 55 linhas):**
   - `_vitrine_form_fields.html`: Título, categoria, grupo, era, integrante com sugestões, preço, estoque e status.
+  - `_vitrine_form_grupo.html`: Grupo / Solista por busca no catálogo (`catalogo_buscar`, liberada para `ceg.editar` ou `vitrine.editar`); o grupo escolhido traz eras e integrantes. Na edição, `grupo_inicial` (vitrine_views.py). Não liste o catálogo inteiro no formulário.
   - `_vitrine_form_image.html`: Upload de arquivo, URL externa e prévia reativa com correção de `previewSrc`.
   - `_vitrine_form_extra.html`: Descrição complementar, remessa/caixa de origem e toggle de destaque.
   - `_vitrine_form_script.html`: Motor Alpine.js (`vitrineFormApp`).
@@ -162,10 +163,10 @@
   - `_status_lifecycle_cards.html`: Cards KPI do ciclo de vida (Ativas, Vagas, Fechados, Pagos, Terminados).
   - `_status_header_filters.html` & `_status_category_bar.html`: Filtros cirúrgicos por grupo/era/categoria.
   - `_status_occupancy_bar.html`: Taxa de ocupação dos slots em tempo real.
-  - `_status_section_incomplete.html`: Painel de Sets com vagas abertas e gerador de divulgação.
+  - `_status_section_incomplete.html`: Painel de Sets com vagas abertas e gerador de divulgação. Montado no navegador (x-for sobre `sets-incomplete-data`, 20 por vez com "Mostrar mais"); card em `_status_incomplete_card.html`.
   - `_status_section_fechados.html`: Painel de Sets 100% fechados aguardando pagamento.
   - `_status_section_pagos.html`: Painel de Sets quitados com timelines de frete e aduana.
-  - `_status_section_cegs_table.html`: Tabela analítica geral de CEGs com edição inline.
+  - `_status_section_cegs_table.html`: Tabela analítica geral de CEGs com edição inline. Linhas montadas no navegador (x-for sobre `cegs-overview-data`, 20 por vez); linha em `_status_cegs_row.html`. A view acrescenta `foto`/`thumb` a cada linha.
   - `_status_mercari_pipeline.html`: Tabela de compras avulsas no Japão.
   - `_status_modal_edit_ceg.html` & `_status_modal_add_set.html`: Modais administrativos integrados.
   - `_status_app_script.html`: Motor Alpine.js (`cegStatusApp`).

@@ -54,3 +54,25 @@ class AlocadorConsultasTests(TestCase):
         for n in range(2, 6):
             self._ceg(era, n)
         self.assertEqual(self._consultas(), uma)
+
+
+class VitrineFormGrupoTests(TestCase):
+    """Formulário da Pronta Entrega escolhe o grupo pela busca do catálogo, sem listar o catálogo inteiro."""
+
+    def setUp(self):
+        from apps.goms.models import Gom, GomMembership
+        self.gom = Gom.objects.create(name='Loja V', slug='loja-v')
+        self.editor = User.objects.create_user('vitrine-v', password='x')
+        GomMembership.objects.create(user=self.editor, gom=self.gom, role='ADMIN', permissions=['vitrine.editar'])
+        KpopGroup.objects.create(name='Grupo Do Catalogo', slug='grupo-cat')
+        self.client.force_login(self.editor)
+
+    def test_form_nao_lista_o_catalogo(self):
+        res = self.client.get('/vitrine/novo/')
+        self.assertEqual(res.status_code, 200)
+        self.assertNotContains(res, 'Grupo Do Catalogo')
+
+    def test_quem_edita_vitrine_pode_buscar_grupo(self):
+        res = self.client.get('/creations/catalogo/buscar/', {'q': 'catalogo'})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual([g['name'] for g in res.json()['grupos']], ['Grupo Do Catalogo'])
