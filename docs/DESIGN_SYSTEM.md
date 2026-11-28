@@ -1,6 +1,6 @@
 # DESIGN_SYSTEM.md — Diretrizes de Visão Artística, UI & UX Specification
 
-> **Status:** Especificação Oficial de Design & UI/UX (Outubro/2026).  
+> **Status:** o visual em vigor é o **Redesign 2026 — Pearl Y2K (claro) × Y3K Chrome (escuro)**, na §10 (aprovado em 23/11/2026), com os ajustes das seções seguintes (cor da marca do GOM, contraste e modo claro "velado"). A filosofia (§1), as proporções (§4), o layout (§5) e o mobile (§8) continuam valendo; as paletas e tokens de cor das §2, §6 e §9 são histórico. Onde houver conflito, vale a §10 com os tokens e as classes `ui-*`.  
 > **Propósito:** Bússola estética e guia de engenharia visual para desenvolvedores, designers e agentes de IA que atuarem na evolução da plataforma **ValCegs Manager**.
 
 ---
@@ -190,11 +190,11 @@ Para manter a consistência visual em qualquer novo template ou componente, util
 
 ---
 
-## 🧭 7. Redesign 2026 — "Pearl Y2K" (claro) × "Y3K Chrome" (escuro)
+## 🧭 10. Redesign 2026 — "Pearl Y2K" (claro) × "Y3K Chrome" (escuro)
 
 Aprovado em 23/11/2026 depois do protótipo P0 (https://claude.ai/artifact/Qw48h6kSVGKVFms1LXbf7Z). O piloto da §6 (efeitos sobre o layout antigo) foi descartado; a §6 fica só como histórico.
 
-### 7.1. Princípios
+### 10.1. Princípios
 - **Estrutura no estilo Apple:**
   - a foto é a protagonista;
   - uma ação principal por bloco;
@@ -204,7 +204,7 @@ Aprovado em 23/11/2026 depois do protótipo P0 (https://claude.ai/artifact/Qw48h
 - **Cor só tem significado:** acento = ação/seleção; verde/âmbar/vermelho = status (pago/vence/vencida).
 - **Dois temas com personalidades diferentes**, trocados por tokens. Nenhum `dark:` espalhado nos componentes novos.
 
-### 7.2. Tokens (`static/css/ui.css`, `:root` = claro, `html.dark` = escuro)
+### 10.2. Tokens (`static/css/ui.css`, `:root` = claro, `html.dark` = escuro)
 | Token | Claro (Pearl Y2K) | Escuro (Y3K Chrome) |
 | :--- | :--- | :--- |
 | Fundo / superfície / elevada | `#F7F6FB` (perolado) / `#FFFFFF` / `#F2EFF8` | `#0A0A0C` / `#141418` / `#1C1C22` |
@@ -216,7 +216,7 @@ Aprovado em 23/11/2026 depois do protótipo P0 (https://claude.ai/artifact/Qw48h
 
 No Tailwind: `bg-ui-surface`, `text-ui-muted`, `border-ui-line`, `bg-ui-accent`, `text-ui-accent-text`, `rounded-ui-card`, `rounded-ui-ctl`, `font-display`… (`static/src/tailwind.theme.js`).
 
-### 7.3. Componentes (`ui-*`)
+### 10.3. Componentes (`ui-*`)
 - **Texto:** `ui-disp` (título), `ui-chrome` (marca e destaques), `ui-label` (metadado), `ui-mono` (dinheiro e números).
 - **Superfícies:** `ui-card`, `ui-hud` (cantos de HUD no escuro), `ui-well` (bloco interno).
 - **Ações:**
@@ -229,7 +229,7 @@ No Tailwind: `bg-ui-surface`, `text-ui-muted`, `border-ui-line`, `bg-ui-accent`,
 - **Sobreposição:** `ui-sheet`, `ui-scrim`.
 - **Compra:** `ui-buybar` (barra de compra fixa: acima da `ui-tabbar` no celular, no rodapé ao lado da sidebar no desktop).
 
-### 7.4. Estrutura do joiner (navegação)
+### 10.4. Estrutura do joiner (navegação)
 Cinco seções, as mesmas na barra lateral (desktop) e na barra de abas (celular), definidas em `apps/core/context_processors.py`:
 1. **CEGs**
 2. **Vitrine** (separada das CEGs, por decisão do produto)
@@ -240,16 +240,16 @@ Cinco seções, as mesmas na barra lateral (desktop) e na barra de abas (celular
 Até a fase P3, Pagar, Meus itens e Envios abrem as partes correspondentes do `/me/`.
 Sem login, o menu (barra lateral e abas) mostra CEGs, Vitrine e Caixinhas (`/caixinhas/`); a barra de abas se ajusta ao número de seções; Pagar, Meus itens e Envios aparecem depois que o joiner entra (`SECOES_COM_LOGIN` em `apps/core/context_processors.py`).
 
-### 7.5. Fases
+### 10.5. Fases
 | Fase | Escopo |
 | :--- | :--- |
 | P1 | Fundação: tokens, fontes, componentes, navegação (**entregue**) |
-| P2 | CEGs e página da CEG. P2a, compra competitiva (§7.6), e P2b, visual da página e da home (§7.7): **entregues** |
+| P2 | CEGs e página da CEG. P2a, compra competitiva (§10.6), e P2b, visual da página e da home (§10.7): **entregues** |
 | P3 | Pagar, Meus itens, Envios, login e 2FA |
 | P4 | Vitrine e páginas de GOM |
 | P5 | Backoffice |
 
-### 7.6. Compra competitiva no segundo zero (joiner)
+### 10.6. Compra competitiva no segundo zero (joiner)
 Decisão do produto: o joiner monta a lista antes, mas **a compra é manual e competitiva**. Nada é comprado automaticamente quando a contagem zera.
 
 1. **Durante a contagem:** os cards ficam selecionáveis ("Adicionar à lista" / "Na lista"). A `ui-buybar` mostra a quantidade, o total e um botão neutro "Abre em mm:ss", que não faz nada.
@@ -264,7 +264,7 @@ Detalhes:
 - **Staff:** continua com a barra e o modal antigos (`_detail_claim_bar.html`), que permitem reservar para outra pessoa.
 - **Arquivos:** `_detail_buybar.html`, `_detail_result_sheet.html` e `_detail_buy_script.html` (`cegBuyMixin()`, misturado em `cegDetailApp()`). Testes em `apps/cegs/tests_buying_flow.py`.
 
-### 7.7. Página da CEG e home (P2b)
+### 10.7. Página da CEG e home (P2b)
 Aprovado no protótipo (artboards "P2b" no canvas do redesign). Regras:
 - **Hero da CEG (`ui-hero`):** a imagem aparece inteira (contida) sobre um fundo desfocado dela mesma; tags (grupo, era, GOM), título e a contagem (`ui-count`) ficam por cima. A contagem pulsa nos últimos 10 s e respeita "reduzir movimento".
 - **Fatos rápidos (`ui-facts`):** preço, vagas livres e prazo do item, logo abaixo do hero.

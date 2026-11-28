@@ -16,12 +16,13 @@
   `<img src="{{ url|thumb }}" data-full="{{ url }}" loading="lazy" decoding="async" ...>`.
   `|thumb` aponta para a versão WebP de 640 px (só para imagens hospedadas por nós; URLs externas passam intactas) e `data-full` é o fallback automático se a miniatura faltar. Banners do topo da página e telas de recorte usam a imagem original, sem lazy.
 - **Sem CDN de terceiros:** novas bibliotecas vão para `static/vendor/` (com versão no nome) e são referenciadas com `{% static %}`; o teste `apps.core.tests_security_headers` falha se um template carregar script externo.
-- **Zero Emojis Brutos:** Substituir ícones de texto/emojis por componentes Lucide equivalentes.
+- **Zero Emojis Brutos:** Substituir ícones de texto/emojis por componentes Lucide equivalentes. Exceção: o texto gerado para colar em redes sociais ("Gerar Texto"). Ainda há símbolos soltos (✓, ✕, ★, ⚠) em telas antigas, como `_joiner_package_card.html`, `_status_section_pagos_cards.html`, `_caixa_detail_tab_rateio.html` e `_joiner_item_row.html`; troque por Lucide ao mexer nelas.
+- **Arquivos acima de 200 linhas (dívida antiga, não aumentar):** `_detail_admin_modals.html` (~1850), `_detail_app_script.html` (~1710), `_creations_app_script.html` (~1310), `base.html` (~700), `_crop_studio_modal.html`, `_bulk_create_app_script.html`, `_creations_action_cards.html` e `_allocator_app_matrix.html`. Ao alterar um deles, mova o trecho mexido para um partial novo (como `_detail_era_picker.html`).
 - **Micro-interações:** Sombras sutis (`shadow-xs`, `shadow-sm`), botões elásticos com `active:scale-[0.98]` e gradientes em pílula.
 
 ---
 
-## 🗺️ 2. Inventário Completo das 21 Telas Modulares
+## 🗺️ 2. Inventário das Telas Modulares
 
 ### 2.1. Vitrine da Home (`home.html` — 72 linhas)
 - `_home_soon_rail.html`: "Abrindo em breve": trilho de CEGs agendadas com contagem ao vivo por horário-alvo.
@@ -58,13 +59,14 @@
   - `_detail_polling_vote_modal.html`: Barra flutuante de votação múltipla e modal de submissão de votos.
 - `_detail_claim_modal.html`: Orquestrador de checkout e reservas:
   - `_detail_claim_bar.html`: Barra sticky inferior do **staff** com contador de photocards selecionados e totalizador.
-  - `_detail_buybar.html`: Barra de compra do **joiner** (`ui-buybar`): contagem "Abre em" e depois "Pegar meus X" num toque (DESIGN_SYSTEM §7.6).
+  - `_detail_buybar.html`: Barra de compra do **joiner** (`ui-buybar`): contagem "Abre em" e depois "Pegar meus X" num toque (DESIGN_SYSTEM §10.6).
   - `_detail_result_sheet.html`: Folha de resultado da compra do joiner (Garantido / Lista de espera / Não foi dessa vez + Pix).
   - `_detail_claim_bulk_modal.html`: Modal de carrinho multi-slot com submissão atômica e cópia Pix instantânea.
   - `_detail_claim_single_modal.html`: Modal de reserva de slot individual com fallback.
 - `_detail_bulk_toolbar.html`: Toolbar flutuante sticky de ações em lote para staff (pagamentos, preços, exclusão e checkout).
 - `_detail_share_modal.html`: Modal de divulgação de vagas abertas com contagem ao vivo de caracteres Twitter/X.
 - `_detail_admin_modals.html`: Suite completa de modais administrativos (Editar CEG, Prazos/Taxas, Slot, Disputa, Avulsos).
+- `_detail_era_picker.html`: "Grupo & Era" do Editar CEG. Traz só as eras do grupo da CEG (`group_eras`); "Outro grupo" busca no catálogo (`catalogo_buscar`). Não volte a listar o catálogo inteiro: deixava a página com quase 1 MB.
 - `_detail_app_script.html`: Motor Alpine.js (`cegDetailApp`) com carrinho `$store.claimSelection` e contadores.
 - `_detail_buy_script.html`: `cegBuyMixin()` com a compra competitiva do joiner (`quickClaim`, lista salva no aparelho, rótulos da barra).
 
@@ -151,6 +153,7 @@
   - `_vitrine_modal_detail.html`: ficha (`ui-sheet`) com "Tenho interesse · falar no WhatsApp" para o WhatsApp do GOM dono do item (`Gom.whatsapp_contato`).
 - **Formulário de Item (`vitrine_form.html` — 55 linhas):**
   - `_vitrine_form_fields.html`: Título, categoria, grupo, era, integrante com sugestões, preço, estoque e status.
+  - `_vitrine_form_grupo.html`: Grupo / Solista por busca no catálogo (`catalogo_buscar`, liberada para `ceg.editar` ou `vitrine.editar`); o grupo escolhido traz eras e integrantes. Na edição, `grupo_inicial` (vitrine_views.py). Não liste o catálogo inteiro no formulário.
   - `_vitrine_form_image.html`: Upload de arquivo, URL externa e prévia reativa com correção de `previewSrc`.
   - `_vitrine_form_extra.html`: Descrição complementar, remessa/caixa de origem e toggle de destaque.
   - `_vitrine_form_script.html`: Motor Alpine.js (`vitrineFormApp`).
@@ -161,10 +164,10 @@
   - `_status_lifecycle_cards.html`: Cards KPI do ciclo de vida (Ativas, Vagas, Fechados, Pagos, Terminados).
   - `_status_header_filters.html` & `_status_category_bar.html`: Filtros cirúrgicos por grupo/era/categoria.
   - `_status_occupancy_bar.html`: Taxa de ocupação dos slots em tempo real.
-  - `_status_section_incomplete.html`: Painel de Sets com vagas abertas e gerador de divulgação.
+  - `_status_section_incomplete.html`: Painel de Sets com vagas abertas e gerador de divulgação. Montado no navegador (x-for sobre `sets-incomplete-data`, 20 por vez com "Mostrar mais"); card em `_status_incomplete_card.html`.
   - `_status_section_fechados.html`: Painel de Sets 100% fechados aguardando pagamento.
   - `_status_section_pagos.html`: Painel de Sets quitados com timelines de frete e aduana.
-  - `_status_section_cegs_table.html`: Tabela analítica geral de CEGs com edição inline.
+  - `_status_section_cegs_table.html`: Tabela analítica geral de CEGs com edição inline. Linhas montadas no navegador (x-for sobre `cegs-overview-data`, 20 por vez); linha em `_status_cegs_row.html`. A view acrescenta `foto`/`thumb` a cada linha.
   - `_status_mercari_pipeline.html`: Tabela de compras avulsas no Japão.
   - `_status_modal_edit_ceg.html` & `_status_modal_add_set.html`: Modais administrativos integrados.
   - `_status_app_script.html`: Motor Alpine.js (`cegStatusApp`).
@@ -206,7 +209,7 @@
   - `_notificacoes_list.html`: Feed operacional com cards, miniaturas de photocard, chips de CEG/Joiner e marcação instantânea.
   - `_notificacoes_pagination.html`: Paginação preservando filtros.
   - `_notificacoes_app_script.html`: Script Alpine.js com requisições assíncronas para leitura de notificações sem recarregar.
-- **Navegação (redesign 2026, DESIGN_SYSTEM §7.4):**
+- **Navegação (redesign 2026, DESIGN_SYSTEM §10.4):**
   - `components/ui_sidebar.html`: barra lateral fixa no desktop (seções do joiner, sanfona "Explorar" com Repasses/Agenda/Procurar/GOMs, menu do GOM, conta, tema).
   - `components/ui_topbar.html`: barra superior no celular (marca, tema, atalhos da equipe, conta).
   - `components/ui_tabbar.html`: barra de abas no celular (seções do joiner + "Mais").

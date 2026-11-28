@@ -168,37 +168,29 @@ class VitrineListView(View):
         return render(request, 'cegs/vitrine.html', context)
 
 
+
+def _grupo_inicial(item):
+    """Grupo do item em edição, no formato da busca do catálogo (com eras e integrantes); o resto vem por busca."""
+    if not item or not item.group_id:
+        return None
+    from apps.cegs.catalogo_views import grupo_json
+    return grupo_json(KpopGroup.objects.select_related('parent').prefetch_related('members', 'eras').get(pk=item.group_id))
+
 class VitrineItemCreateView(StaffRequiredMixin, View):
     """Permite à GOM adicionar um novo item diretamente na Vitrine."""
     gom_permission = 'vitrine.editar'
 
     def get(self, request):
         tipos_item = TipoItem.objects.all().order_by('nome')
-        groups = KpopGroup.objects.prefetch_related('members').all().order_by('name')
-        eras = Era.objects.select_related('group').order_by('group__name', 'name')
         caixas = Caixa.objects.for_gom(request.active_gom).order_by('-created_at')
-
-        eras_by_group = {}
-        for e in eras:
-            eras_by_group.setdefault(e.group_id, []).append({
-                'id': e.id,
-                'name': e.name,
-            })
-
-        members_by_group = {}
-        for g in groups:
-            members_by_group[g.id] = [m.name for m in g.members.all()]
 
         photocard_subcategories = ['Regulares', 'POB', 'Lucky Draw', 'Fansign', 'Broadcast', 'Inclusão', 'Outro']
 
         context = {
             'action': 'create',
             'tipos_item': tipos_item,
-            'groups': groups,
-            'eras': eras,
             'caixas': caixas,
-            'eras_by_group_json': json.dumps(eras_by_group),
-            'members_by_group_json': json.dumps(members_by_group),
+            'grupo_inicial': None,
             'photocard_subcategories': photocard_subcategories,
             'status_choices': ItemVitrine.Status.choices,
         }
@@ -285,20 +277,7 @@ class VitrineItemUpdateView(StaffRequiredMixin, View):
     def get(self, request, slug):
         item = get_object_or_404(ItemVitrine.objects.for_gom(request.active_gom), slug=slug)
         tipos_item = TipoItem.objects.all().order_by('nome')
-        groups = KpopGroup.objects.prefetch_related('members').all().order_by('name')
-        eras = Era.objects.select_related('group').order_by('group__name', 'name')
         caixas = Caixa.objects.for_gom(request.active_gom).order_by('-created_at')
-
-        eras_by_group = {}
-        for e in eras:
-            eras_by_group.setdefault(e.group_id, []).append({
-                'id': e.id,
-                'name': e.name,
-            })
-
-        members_by_group = {}
-        for g in groups:
-            members_by_group[g.id] = [m.name for m in g.members.all()]
 
         photocard_subcategories = ['Regulares', 'POB', 'Lucky Draw', 'Fansign', 'Broadcast', 'Inclusão', 'Outro']
 
@@ -306,11 +285,8 @@ class VitrineItemUpdateView(StaffRequiredMixin, View):
             'action': 'update',
             'item': item,
             'tipos_item': tipos_item,
-            'groups': groups,
-            'eras': eras,
             'caixas': caixas,
-            'eras_by_group_json': json.dumps(eras_by_group),
-            'members_by_group_json': json.dumps(members_by_group),
+            'grupo_inicial': _grupo_inicial(item),
             'photocard_subcategories': photocard_subcategories,
             'status_choices': ItemVitrine.Status.choices,
         }

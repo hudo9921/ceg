@@ -1,0 +1,65 @@
+{% comment %}Card de um set incompleto (dentro do x-for "s in incompletosVisiveis" de _status_section_incomplete.html).{% endcomment %}
+<div class="ui-card p-4 flex flex-col justify-between space-y-3">
+    <div class="flex justify-between items-start gap-3">
+        <div class="flex items-start gap-3 min-w-0">
+            <img x-show="s.foto" loading="lazy" decoding="async" :src="s.thumb || null" :data-full="s.foto" :alt="s.ceg_title" @click="zoomPhoto = s.foto"
+                 class="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-white/10 cursor-pointer hover:scale-105 transition flex-shrink-0" title="Clique para ampliar o banner da CEG">
+            <div x-show="!s.foto" class="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-800/40 flex items-center justify-center text-purple-600 dark:text-purple-300 flex-shrink-0" :title="s.group_name">
+                <i data-lucide="sparkles" class="w-5 h-5" stroke-width="1.75"></i>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-950/50 text-purple-800 dark:text-purple-300" x-text="s.group_name"></span>
+                    <span class="text-[10px] font-bold ui-muted" x-text="s.era_name"></span>
+                    <span class="text-[10px] font-bold px-1.5 rounded bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300" x-text="'Set #' + s.set_number"></span>
+                </div>
+                <h3 class="ui-disp text-lg" x-text="s.ceg_clean_title || s.ceg_title"></h3>
+            </div>
+        </div>
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button type="button" @click="openShareModal(String(s.ceg_id))" title="Gerar texto formatado de vagas abertas"
+                    class="px-2 py-1 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold rounded-lg text-xs transition flex items-center gap-1 cursor-pointer">
+                <i data-lucide="share-2" class="w-3.5 h-3.5" stroke-width="1.75"></i><span>Gerar Texto</span>
+            </button>
+            <button type="button" @click="openAddSetModal({ id: String(s.ceg_id), title: s.ceg_title })" title="Adicionar novo Set a esta CEG"
+                    class="px-2 py-1 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 text-amber-800 dark:text-amber-300 font-bold rounded-lg text-xs border border-amber-200 dark:border-amber-800/40 transition flex items-center gap-1 cursor-pointer">
+                <i data-lucide="plus" class="w-3.5 h-3.5" stroke-width="1.75"></i><span>Set</span>
+            </button>
+            <button type="button" @click="openEditCegModalById(String(s.ceg_id))" class="ui-btn ui-btn-ghost cursor-pointer" title="Editar Informações da CEG">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+            </button>
+            <a :href="'/ceg/' + s.ceg_slug + '/'"
+               class="px-2 py-1 bg-pink-50 dark:bg-pink-950/40 hover:bg-pink-100 text-pink-700 dark:text-pink-300 font-bold rounded-lg text-xs border border-pink-200 dark:border-pink-800/40 transition flex items-center gap-1 flex-shrink-0">
+                <span>Ver</span><i data-lucide="external-link" class="w-3 h-3" stroke-width="1.75"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="space-y-1">
+        <div class="flex justify-between text-xs font-bold">
+            <span class="ui-muted" x-text="s.reserved_slots + '/' + s.total_slots + ' slots preenchidos'"></span>
+            <span class="text-pink-600 dark:text-pink-400 font-black" x-text="s.fill_percentage + '%'"></span>
+        </div>
+        <div class="w-full bg-slate-100 dark:bg-white/10 rounded-full h-2 overflow-hidden">
+            <div class="bg-gradient-to-r from-pink-500 to-purple-600 h-2 rounded-full" :style="'width: ' + s.fill_percentage + '%'"></div>
+        </div>
+        <div class="flex justify-between text-[11px] ui-muted font-semibold">
+            <span x-text="s.remaining_slots + ' vaga(s) restante(s)'"></span>
+            <span>Falta arrecadar: <strong class="text-slate-800 dark:text-slate-200" x-text="'R$ ' + reais(s.missing_value)"></strong></span>
+        </div>
+    </div>
+
+    <div class="pt-2 border-t border-slate-100 dark:border-white/5 space-y-1.5">
+        <span class="ui-label flex items-center gap-1">
+            <i data-lucide="target" class="w-3 h-3 text-pink-500" stroke-width="1.75"></i><span>Itens disponíveis para fechar este set:</span>
+        </span>
+        <div class="flex flex-wrap gap-1.5">
+            <template x-for="item in s.missing_items" :key="item.slot_id">
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-lg bg-pink-50 dark:bg-pink-950/40 text-pink-900 dark:text-pink-200 border border-pink-100 dark:border-pink-800/40">
+                    <span class="text-pink-500">○</span><span x-text="item.member_name"></span>
+                    <span class="text-pink-600 dark:text-pink-400 font-normal text-[10px]" x-text="'(R$ ' + reais(item.price) + ')'"></span>
+                </span>
+            </template>
+        </div>
+    </div>
+</div>

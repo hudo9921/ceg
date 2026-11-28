@@ -30,20 +30,7 @@
 
 <!-- Linha 2: Grupo, Era, Integrante e Subcategoria / Tipo de Photocard -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-    <div class="space-y-1.5">
-        <label class="ui-label block">
-            Grupo / Solista
-        </label>
-        <select name="group" x-model="selectedGroup" @change="onGroupChange()"
-                class="ui-input w-full">
-            <option value="">Nenhum / Vários</option>
-            {% for g in groups %}
-                <option value="{{ g.id }}" {% if item and item.group_id == g.id %}selected{% endif %}>
-                    {{ g.name }}
-                </option>
-            {% endfor %}
-        </select>
-    </div>
+    {% include 'cegs/partials/_vitrine_form_grupo.html' %}
 
     <div class="space-y-1.5">
         <label class="ui-label block">
@@ -51,7 +38,7 @@
         </label>
         <select name="era" x-model="selectedEra"
                 class="ui-input w-full">
-            <option value="">Nenhuma era específica</option>
+            <option value="" x-text="grupo ? 'Nenhuma era específica' : 'Escolha o grupo primeiro'">Nenhuma era específica</option>
             <template x-for="e in filteredEras" :key="e.id">
                 <option :value="e.id" x-text="e.name" :selected="e.id == selectedEra"></option>
             </template>
@@ -63,7 +50,7 @@
             <label class="ui-label block">
                 Integrante
             </label>
-            <template x-if="selectedGroup && filteredMembers.length > 0">
+            <template x-if="grupo && filteredMembers.length > 0">
                 <span class="text-[10px] font-bold text-pink-500 dark:text-pink-400" x-text="filteredMembers.length + ' sugestão(ões)'"></span>
             </template>
         </div>

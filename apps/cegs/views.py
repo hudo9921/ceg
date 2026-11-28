@@ -348,7 +348,7 @@ class CEGDetailView(View):
         # Se o usuário for administrador/staff, carrega lista de participantes para seleção rápida e caixas
         all_participants = []
         all_caixas = []
-        all_eras = []
+        group_eras = []
         status_choices = []
         tipo_item_list = []
         item_type_choices = [
@@ -363,7 +363,8 @@ class CEGDetailView(View):
                 )
             )
             all_caixas = Caixa.objects.for_gom(gom).order_by('-created_at')
-            all_eras = list(Era.objects.select_related('group').all().order_by('group__name', 'name'))
+            # Só as eras do grupo da CEG; outro grupo vem pela busca do catálogo (_detail_era_picker.html).
+            group_eras = list(Era.objects.select_related('group').filter(group_id=ceg.era.group_id).order_by('name')) if ceg.era_id else []
             status_choices = CEG.Status.choices
             tipo_item_list = list(TipoItem.objects.all().order_by('nome').values('id', 'nome', 'descricao'))
 
@@ -507,7 +508,7 @@ class CEGDetailView(View):
             'all_participants': all_participants,
             'all_participants_json': json.dumps(all_participants),
             'all_caixas': all_caixas,
-            'all_eras': all_eras,
+            'group_eras': group_eras,
             'status_choices': status_choices,
             'tipo_item_list': tipo_item_list,
             'tipo_item_list_json': json.dumps(tipo_item_list),

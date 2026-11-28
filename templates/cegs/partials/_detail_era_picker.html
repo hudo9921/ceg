@@ -1,0 +1,51 @@
+{% comment %}
+"Grupo & Era" do modal de edição da CEG (_detail_admin_modals.html). Mostra só as eras do grupo atual (group_eras, views.py)
+em vez do catálogo inteiro; "Outro grupo" busca no catálogo (catalogo_buscar, a mesma busca da Nova CEG) e troca as opções.
+{% endcomment %}
+<div x-data="eraPicker()">
+    <div class="flex items-center justify-between mb-1">
+        <label class="ui-label block" for="ceg-era-id">Grupo & Era:</label>
+        <button type="button" class="bg-transparent border-0 p-0 cursor-pointer text-[12px] ui-muted hover:underline" @click="buscando = !buscando; $nextTick(() => buscando && $refs.q.focus())" x-text="buscando ? 'Cancelar' : 'Outro grupo'">Outro grupo</button>
+    </div>
+    <div x-show="buscando" x-cloak class="relative mb-2">
+        <input type="search" x-ref="q" x-model="q" @input.debounce.300ms="buscar()" @keydown.escape.stop="buscando = false"
+               class="ui-input w-full" placeholder="Buscar grupo ou solista…" autocomplete="off" aria-label="Buscar grupo">
+        <ul x-show="grupos.length" class="absolute z-10 inset-x-0 mt-1 ui-card p-1 max-h-60 overflow-y-auto shadow-xl" role="listbox">
+            <template x-for="g in grupos" :key="g.id">
+                <li><button type="button" class="w-full text-left px-3 py-2 rounded-ui-ctl bg-transparent border-0 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5" @click="escolher(g)">
+                    <span class="font-semibold" x-text="g.name"></span> <span class="ui-muted text-[12px]" x-text="g.eras.length + (g.eras.length === 1 ? ' era' : ' eras')"></span>
+                </button></li>
+            </template>
+        </ul>
+        <p x-show="vazio" class="ui-muted text-[12px] mt-1">Nenhum grupo encontrado.</p>
+    </div>
+    <select id="ceg-era-id" name="era_id" x-ref="sel" class="ui-input w-full cursor-pointer">
+        {% for e in group_eras %}
+            <option value="{{ e.id }}" {% if e.id == ceg.era_id %}selected{% endif %}>{{ e.group.name }} — {{ e.name }}</option>
+        {% endfor %}
+    </select>
+</div>
+<script>
+function eraPicker() {
+    return {
+        buscando: false, q: '', grupos: [], vazio: false,
+        async buscar() {
+            const q = this.q.trim();
+            if (q.length < 2) { this.grupos = []; this.vazio = false; return; }
+            try {
+                const res = await fetch('{% url "catalogo_buscar" %}?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } });
+                const data = res.ok ? await res.json() : { grupos: [] };
+                if (q !== this.q.trim()) return;
+                this.grupos = data.grupos; this.vazio = !data.grupos.length;
+            } catch (e) { this.grupos = []; }
+        },
+        escolher(g) {
+            const sel = this.$refs.sel;
+            sel.replaceChildren(...g.eras.map((e) => new Option(g.name + ' — ' + e.name, e.id)));
+            if (!g.eras.length) sel.append(new Option(g.name + ' — sem eras no catálogo', '', true, true));
+            sel.focus();
+            this.buscando = false; this.q = ''; this.grupos = []; this.vazio = false;
+        },
+    };
+}
+</script>
