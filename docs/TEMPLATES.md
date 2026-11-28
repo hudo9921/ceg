@@ -294,3 +294,7 @@
 - Push (`apps/avisos`): card `components/_push_card.html` (`pushAvisos()`, estados carregando/sem-suporte/ios/bloqueado/desligado/ligado; `publico='joiner'|'gom'` muda o texto) em `/me/`, `goms/inicio.html` e `cegs/notificacoes.html`. Service worker e manifesto são templates em `templates/avisos/` (`sw.js`, `manifest.webmanifest`); `base.html` liga o manifesto, o ícone e o `theme-color`.
 - Ajuda dos avisos: `avisos/ajuda.html` (`/ajuda/notificacoes/`, público) com abas Android / iPhone / Computador (abre na do aparelho), passos em `avisos/partials/_ajuda_passo.html`, "Apareceu bloqueadas?" e o card de ativar no fim. Link no card de push ("Como ativar no Android e no iPhone" / "Ver o passo a passo") e no rodapé ("Avisos no celular").
 
+### Demonstração (só no modo demo)
+
+- `core/demo.html` (`/demo/`, só existe com `DEMO_MODE`): troca de conta sem senha (dona, ajudante, joiners do roteiro e os demais) e "Reiniciar contagem" da CEG do segundo zero. Views em `apps/core/demo/views.py`; roteiro em [DEMO.md](DEMO.md).
+- `participants/partials/_header_notifications.html`: título e botões quebram em linhas no celular (`min-w-[14rem]`), em vez de espremer o texto.

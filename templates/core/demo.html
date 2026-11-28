@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Demonstração — trocar de conta{% endblock %}
+
+{% block content %}
+{% comment %}
+/demo/ (docs/DEMO.md): só existe com DEMO_MODE. Entra como qualquer conta da Fake Gom sem senha e reinicia a
+contagem da CEG do segundo zero. Views em apps/core/demo/views.py.
+{% endcomment %}
+<div class="max-w-[960px] mx-auto space-y-6">
+    <header class="space-y-1.5">
+        <p class="ui-label flex items-center gap-1.5"><i data-lucide="presentation" class="w-3.5 h-3.5" stroke-width="1.75"></i>Modo demonstração</p>
+        <h1 class="ui-disp text-4xl">Trocar de conta</h1>
+        <p class="ui-muted text-sm">
+            Agora:
+            {% if staff_atual %}<strong>{{ staff_atual.username }}</strong> no painel{% endif %}
+            {% if staff_atual and joiner_atual %} e {% endif %}
+            {% if joiner_atual %}<strong>{{ joiner_atual.name }}</strong> como joiner{% endif %}
+            {% if not staff_atual and not joiner_atual %}ninguém (visitante){% endif %}.
+            Cada troca sai da conta atual. Use um navegador para o GOM e outro (ou o celular) para o joiner.
+        </p>
+    </header>
+
+    <section class="grid gap-4 md:grid-cols-2" aria-label="Painel do GOM">
+        {% for c in equipe %}
+        <form method="post" action="{% url 'demo_entrar' %}" class="ui-card p-5 flex items-center gap-4">
+            {% csrf_token %}
+            <input type="hidden" name="tipo" value="gom"><input type="hidden" name="alvo" value="{{ c.username }}">
+            <span class="w-11 h-11 rounded-full flex items-center justify-center bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 flex-none">
+                <i data-lucide="{% if forloop.first %}crown{% else %}truck{% endif %}" class="w-5 h-5" stroke-width="1.75"></i>
+            </span>
+            <div class="flex-1 min-w-0">
+                <p class="font-semibold">{{ c.papel }}</p>
+                <p class="ui-muted text-[13px] ui-mono">{{ c.username }}</p>
+            </div>
+            <button type="submit" class="ui-btn ui-btn-sm">Entrar no painel</button>
+        </form>
+        {% endfor %}
+    </section>
+
+    <section class="space-y-3" aria-label="Joiners do roteiro">
+        <h2 class="ui-disp text-xl">Joiners do roteiro</h2>
+        <div class="grid gap-4 md:grid-cols-2">
+            {% for p in roteiro %}
+            <form method="post" action="{% url 'demo_entrar' %}" class="ui-card p-5 flex items-center gap-4">
+                {% csrf_token %}
+                <input type="hidden" name="tipo" value="joiner"><input type="hidden" name="alvo" value="{{ p.pk }}">
+                <span class="w-11 h-11 rounded-full flex items-center justify-center bg-pink-100 text-pink-700 dark:bg-pink-950/50 dark:text-pink-300 flex-none">
+                    <i data-lucide="{% if forloop.first %}heart{% else %}sparkles{% endif %}" class="w-5 h-5" stroke-width="1.75"></i>
+                </span>
+                <div class="flex-1 min-w-0">
+                    <p class="font-semibold">{{ p.name }}</p>
+                    <p class="ui-muted text-[13px]">{% if forloop.first %}Tem item em cada etapa: pagar, caixa, envio{% else %}Estreante: aceita as regras e pega no segundo zero{% endif %}</p>
+                </div>
+                <button type="submit" class="ui-btn ui-btn-sm">Entrar</button>
+            </form>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if ceg_ao_vivo %}
+    <section class="ui-card p-5 space-y-3" aria-label="Segundo zero">
+        <div class="flex items-start gap-3">
+            <i data-lucide="timer" class="w-5 h-5 mt-0.5 text-pink-600 dark:text-pink-400" stroke-width="1.75"></i>
+            <div class="flex-1 min-w-0">
+                <h2 class="font-semibold">{{ ceg_ao_vivo.title }}</h2>
+                <p class="ui-muted text-[13px]">
+                    {% if ceg_ao_vivo.status == 'SCHEDULED' %}Abre {{ ceg_ao_vivo.opens_at|date:"H:i:s" }}.{% else %}Já abriu.{% endif %}
+                    Reiniciar apaga os claims desta CEG e agenda de novo.
+                </p>
+            </div>
+            <a href="{% url 'ceg_detail' ceg_ao_vivo.slug %}" class="ui-btn ui-btn-ghost ui-btn-sm">Abrir</a>
+        </div>
+        <form method="post" action="{% url 'demo_reiniciar' %}" class="flex flex-wrap items-center gap-2">
+            {% csrf_token %}
+            <label for="demo-minutos" class="ui-muted text-sm">Abrir em</label>
+            <select id="demo-minutos" name="minutos" class="ui-input !w-auto">
+                <option value="1">1 min</option><option value="2">2 min</option><option value="3" selected>3 min</option><option value="5">5 min</option>
+            </select>
+            <button type="submit" class="ui-btn ui-btn-sm"><i data-lucide="rotate-ccw" class="w-4 h-4" stroke-width="1.75"></i>Reiniciar contagem</button>
+        </form>
+    </section>
+    {% endif %}
+
+    <section class="ui-card p-5 space-y-3" aria-label="Outros joiners">
+        <h2 class="font-semibold">Outros joiners</h2>
+        <form method="post" action="{% url 'demo_entrar' %}" class="flex flex-wrap items-center gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="tipo" value="joiner">
+            <label for="demo-joiner" class="sr-only">Joiner</label>
+            <select id="demo-joiner" name="alvo" class="ui-input !w-auto flex-1">
+                {% for p in joiners %}<option value="{{ p.pk }}">{{ p.name }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="ui-btn ui-btn-ghost ui-btn-sm">Entrar como joiner</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

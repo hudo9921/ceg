@@ -92,6 +92,7 @@ Para detalhes aprofundados sem poluir o contexto de desenvolvimento, consulte os
 8. **[docs/GOM_CUSTOMIZATION_PLAN.md](file:///d:/Users/hudo/Documents/GitHub/ceg/docs/GOM_CUSTOMIZATION_PLAN.md):** Plano da personalização por GOM: regras, padrões de CEG, opções de envio, cor da marca (C0–C4 entregues; C5, mensagens do bot, foi substituído pelo push do S4).
 9. **[docs/SITE_ONLY_PLAN.md](file:///d:/Users/hudo/Documents/GitHub/ceg/docs/SITE_ONLY_PLAN.md):** Plano para tirar Google Forms e WhatsApp: cobranças com Pix de valor exato, endereços no site, login novo (Google, passkey, e-mail), push e mensagens (S1, S2, S4 e S5 entregues; S3 espera o domínio definitivo).
 10. **[docs/SECURITY_PLAN.md](file:///d:/Users/hudo/Documents/GitHub/ceg/docs/SECURITY_PLAN.md):** Plano de hardening de segurança (CSP, 2FA, LGPD, anti-SSRF) e pendências.
+11. **[docs/DEMO.md](file:///d:/Users/hudo/Documents/GitHub/ceg/docs/DEMO.md):** Demonstração ao vivo no computador (Fake Gom, `scripts/demo.ps1`, `/demo/`) e o roteiro da apresentação.
 
 ---
 
