@@ -18,6 +18,13 @@
             editPacoteStatus: '',
             editPacoteObservacoes: '',
 
+            freteModalOpen: false,
+            fretePacoteId: '',
+            fretePacoteIdentificador: '',
+            freteJoiner: '',
+            freteMetodo: '',
+            freteItens: '',
+
             zoomModalOpen: false,
             zoomImageUrl: '',
             zoomImageTitle: '',
@@ -41,6 +48,16 @@
                 this.dispatchTransportadora = transportadora || 'Correios Mini Envios';
                 this.dispatchCodigoRastreio = codigo || '';
                 this.dispatchModalOpen = true;
+            },
+
+            openFreteModal(id, identificador, joiner, metodo, itens) {
+                this.fretePacoteId = id;
+                this.fretePacoteIdentificador = identificador;
+                this.freteJoiner = joiner || '';
+                this.freteMetodo = metodo || '';
+                this.freteItens = itens || '';
+                this.freteModalOpen = true;
+                this.$nextTick(() => { if (this.$refs.freteValor) { this.$refs.freteValor.value = ''; this.$refs.freteValor.focus(); } });
             },
 
             openEditPacoteModal(id, identificador, transportadora, codigo, valor, pago, status, obs) {

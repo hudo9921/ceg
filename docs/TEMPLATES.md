@@ -195,6 +195,7 @@
     - `_envios_package_items_list.html`: Listagem detalhada de photocards e compras com fotos ampliáveis, integrante e CEG.
   - `_envios_modal_dispatch.html`: Modal de despacho com inserção de código de rastreamento.
   - `_envios_modal_edit.html`: Modal de edição operacional de pacotes.
+  - `_envios_modal_frete.html`: "Informar frete" do pedido de envio (só o valor; cobrança, etapa e aviso são automáticos).
   - `_envios_modal_image_zoom.html`: Lightbox de zoom de alta definição para conferência visual dos photocards pela GOM.
   - `_envios_app_script.html`: Motor Alpine.js (`enviosApp`).
 

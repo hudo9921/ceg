@@ -58,6 +58,7 @@ from .envios_views import (
     MarcarPacoteEnviadoView,
     MarcarPacoteEntregueAdminView,
     AtualizarPacoteView,
+    InformarFreteView,
     DesempacotarItemView,
     ExcluirPacoteView,
 )
@@ -139,6 +140,7 @@ urlpatterns = [
     path('envios/pacote/<int:pacote_id>/marcar-enviado/', MarcarPacoteEnviadoView.as_view(), name='marcar_pacote_enviado'),
     path('envios/pacote/<int:pacote_id>/marcar-entregue/', MarcarPacoteEntregueAdminView.as_view(), name='marcar_pacote_entregue'),
     path('envios/pacote/<int:pacote_id>/atualizar/', AtualizarPacoteView.as_view(), name='atualizar_pacote'),
+    path('envios/pacote/<int:pacote_id>/frete/', InformarFreteView.as_view(), name='informar_frete_pacote'),
     path('envios/desempacotar/', DesempacotarItemView.as_view(), name='desempacotar_item'),
     path('envios/pacote/<int:pacote_id>/excluir/', ExcluirPacoteView.as_view(), name='excluir_pacote'),
 

@@ -21,7 +21,7 @@ class EnviosQuadroTests(TestCase):
         lanes = res.context['lanes']
         self.assertEqual([lane['count'] for lane in lanes], [1, 1, 1, 1])
         page = res.content.decode()
-        for text in ('Cotar frete', 'Despachar', 'Marcar entregue', 'aria-label="Pacotes por etapa"'):
+        for text in ('Informar frete', 'Despachar', 'Marcar entregue', 'aria-label="Pacotes por etapa"'):
             self.assertIn(text, page)
 
     def test_list_view_keeps_old_cards_and_metrics(self):
@@ -103,3 +103,50 @@ class ExportarPacotesTests(TestCase):
         outro = Gom.objects.create(name='Outro', slug='outro')
         PacoteNacional.objects.create(gom=outro, participant=self.joiner, status=PacoteNacional.Status.SOLICITADO)
         self.assertEqual(len(self._linhas('?etapa=SOLICITADO')), 2)
+
+
+class InformarFreteTests(TestCase):
+    """"Informar frete": só o valor; vira cobrança no Pagar, pacote em preparação e aviso ao joiner."""
+
+    def setUp(self):
+        self.client.force_login(User.objects.create_superuser('gom-f', 'f@x.com', 'x'))
+        self.joiner = Participant.objects.create(whatsapp='5511944442222', name='Joiner Frete')
+        self.pac = PacoteNacional.objects.create(participant=self.joiner, status=PacoteNacional.Status.SOLICITADO)
+        self.url = reverse('informar_frete_pacote', args=[self.pac.id])
+
+    def test_valor_vira_cobranca_em_preparacao_e_aviso(self):
+        from decimal import Decimal
+
+        from apps.pagamentos.services import open_groups
+        from apps.participants.models import ParticipantNotification
+        self.client.post(self.url, {'valor_frete_nacional': '22,50'})
+        self.pac.refresh_from_db()
+        self.assertEqual((self.pac.valor_frete_nacional, self.pac.is_frete_pago, self.pac.status),
+                         (Decimal('22.50'), False, PacoteNacional.Status.EM_PREPARACAO))
+        aviso = ParticipantNotification.objects.get(participant=self.joiner)
+        self.assertIn('R$ 22,50', aviso.title)
+        self.assertEqual(aviso.categoria, 'pagamentos')
+        grupos = open_groups(self.joiner, self.pac.gom)
+        self.assertEqual([(g['tipo'], g['total']) for g in grupos], [('frete_nacional', Decimal('22.50'))])
+
+    def test_ponto_decimal_nao_vira_centenas(self):
+        from decimal import Decimal
+        self.client.post(self.url, {'valor_frete_nacional': '6.50'})
+        self.pac.refresh_from_db()
+        self.assertEqual(self.pac.valor_frete_nacional, Decimal('6.50'))
+
+    def test_zero_e_sem_frete(self):
+        self.client.post(self.url, {'valor_frete_nacional': '0'})
+        self.pac.refresh_from_db()
+        self.assertTrue(self.pac.is_frete_pago)
+        self.assertEqual(self.pac.status, PacoteNacional.Status.EM_PREPARACAO)
+
+    def test_recusa_valor_vazio_e_pacote_que_ja_andou(self):
+        self.client.post(self.url, {'valor_frete_nacional': ''})
+        self.pac.refresh_from_db()
+        self.assertIsNone(self.pac.valor_frete_nacional)
+        self.pac.status = PacoteNacional.Status.ENVIADO
+        self.pac.save()
+        self.client.post(self.url, {'valor_frete_nacional': '10'})
+        self.pac.refresh_from_db()
+        self.assertIsNone(self.pac.valor_frete_nacional)
