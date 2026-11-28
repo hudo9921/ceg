@@ -65,6 +65,7 @@
 - `_detail_bulk_toolbar.html`: Toolbar flutuante sticky de ações em lote para staff (pagamentos, preços, exclusão e checkout).
 - `_detail_share_modal.html`: Modal de divulgação de vagas abertas com contagem ao vivo de caracteres Twitter/X.
 - `_detail_admin_modals.html`: Suite completa de modais administrativos (Editar CEG, Prazos/Taxas, Slot, Disputa, Avulsos).
+- `_detail_era_picker.html`: "Grupo & Era" do Editar CEG. Traz só as eras do grupo da CEG (`group_eras`); "Outro grupo" busca no catálogo (`catalogo_buscar`). Não volte a listar o catálogo inteiro: deixava a página com quase 1 MB.
 - `_detail_app_script.html`: Motor Alpine.js (`cegDetailApp`) com carrinho `$store.claimSelection` e contadores.
 - `_detail_buy_script.html`: `cegBuyMixin()` com a compra competitiva do joiner (`quickClaim`, lista salva no aparelho, rótulos da barra).
 

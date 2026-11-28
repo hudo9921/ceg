@@ -50,7 +50,7 @@ def open_units(participant, gom):
     expire_stale(participant, gom)
     units = []
     claims = (Claim.objects.for_gom(gom).filter(participant=participant)
-              .exclude(status=Claim.Status.CANCELLED).select_related('slot__item_definition', 'slot__set__ceg'))
+              .exclude(status=Claim.Status.CANCELLED).select_related('slot__item_definition', 'slot__set__ceg__gom', 'slot__set__ceg__caixa'))
     for claim in claims:
         slot, ceg = claim.slot, claim.slot.set.ceg
         name = slot.item_definition.name
