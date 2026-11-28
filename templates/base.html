@@ -693,5 +693,6 @@
     </div>
 
     {% block extra_scripts %}{% endblock %}
+    {% if demo_mode %}{% include 'core/partials/_demo_tour.html' %}{% endif %}
 </body>
 </html>

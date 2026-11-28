@@ -37,6 +37,18 @@ class GomSettingsTests(TestCase):
         self.gom.refresh_from_db()
         self.assertEqual((self.gom.name, self.gom.default_pix_key), ('Loja C2', 'pix-antigo'))
 
+    def test_profile_saves_with_local_media_banner_and_refuses_other_links(self):
+        # Sem o R2 o upload guarda /media/...; o perfil precisa continuar salvando (ex.: só trocar a cor).
+        base = {'name': 'Loja C', 'bio': '', 'whatsapp_contato': '', 'instagram': '', 'logo_url': '',
+                'banner_url': '/media/goms/banners/b.webp', 'cor_marca': 'lilas'}
+        self.client.post(tab('perfil'), base)
+        self.gom.refresh_from_db()
+        self.assertEqual((self.gom.cor_marca, self.gom.banner_url), ('lilas', '/media/goms/banners/b.webp'))
+        for ruim in ('javascript:alert(1)', '//outro.site/x.png', '/admin/x.png'):
+            self.client.post(tab('perfil'), {**base, 'banner_url': ruim, 'cor_marca': 'verde'})
+            self.gom.refresh_from_db()
+            self.assertEqual((self.gom.cor_marca, self.gom.banner_url), ('lilas', '/media/goms/banners/b.webp'), ruim)
+
     def test_envio_tab_saves_this_gom_config_only(self):
         res = self.client.post(tab('envio'), {'instrucoes_envio': 'Confira o CEP'})
         self.assertRedirects(res, tab('envio'), fetch_redirect_response=False)

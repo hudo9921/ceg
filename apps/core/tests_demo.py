@@ -1,15 +1,19 @@
 """Demonstração local (docs/DEMO.md): nunca roda fora do modo demo e o roteiro monta do zero."""
 import shutil
 import tempfile
+from datetime import timedelta
+from unittest import mock
 
+from django.contrib.messages.storage.fallback import FallbackStorage
 from django.core.management import CommandError, call_command
 from django.http import Http404
 from django.test import RequestFactory, TestCase, override_settings
+from django.utils import timezone
 
 from apps.cegs.models import CEG
 from apps.conversas.models import Conversa
 from apps.core.demo import cenario, construir, vida, views
-from apps.goms.models import Gom
+from apps.goms.models import AceiteRegras, Gom
 from apps.groups.models import Era, GroupMember, KpopGroup
 from apps.pagamentos.models import Cobranca
 from apps.repasses.models import Repasse
@@ -34,6 +38,9 @@ class DemoTravasTests(TestCase):
 
     def test_rota_demo_nao_existe_sem_o_modo(self):
         self.assertEqual(self.client.get('/demo/').status_code, 404)
+
+    def test_modo_apresentacao_so_carrega_no_modo_demo(self):
+        self.assertNotContains(self.client.get('/'), 'demo_tour.js')
 
 
 class DemoRoteiroTests(TestCase):
@@ -68,3 +75,22 @@ class DemoRoteiroTests(TestCase):
         self.assertTrue(Conversa.objects.filter(gom=gom).exists())
         # Só o GOM da demo aparece na vitrine.
         self.assertEqual(list(Gom.objects.filter(is_active=True).values_list('slug', flat=True)), ['fake-gom'])
+
+    def test_reiniciar_em_segundos_devolve_o_estreante(self):
+        with self.settings(MEDIA_ROOT=self.media):
+            gom = construir.criar_gom()
+            equipe = construir.criar_equipe(gom)
+            joiners = construir.criar_joiners(gom)
+            cenario.montar(gom, equipe, joiners)
+        lucas = joiners[1]
+        AceiteRegras.objects.create(participant=lucas, gom=gom)
+        req = RequestFactory().post('/demo/reiniciar/', {'segundos': '35'})
+        req.session = {}
+        req._messages = FallbackStorage(req)
+        with mock.patch.object(views, '_so_na_demo'), mock.patch.object(views, 'redirect'):  # /demo/ só existe no modo demo
+            views.reiniciar_contagem(req)
+        ceg = views._ceg_ao_vivo()
+        self.assertEqual(ceg.status, CEG.Status.SCHEDULED)
+        self.assertAlmostEqual((ceg.opens_at - timezone.now()).total_seconds(), 35, delta=5)
+        self.assertFalse(AceiteRegras.objects.filter(participant=lucas, gom=gom).exists())
+        self.assertLess(ceg.opens_at - timezone.now(), timedelta(minutes=1))

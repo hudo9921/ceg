@@ -54,6 +54,7 @@ def frontend(request):
     logado = bool(request.session.get('participant_id')) if hasattr(request, 'session') else False
     return {
         'frontend_build': settings.FRONTEND_MODE == 'build',
+        'demo_mode': getattr(settings, 'DEMO_MODE', False),  # modo apresentação (docs/DEMO.md)
         # Desenvolvimento: ?v=<data do arquivo> no ui.css para o navegador não usar cópia antiga.
         # Em produção o ManifestStaticFilesStorage já põe o hash no nome do arquivo.
         'ui_css_version': _ui_css_version() if settings.FRONTEND_MODE != 'build' else '',

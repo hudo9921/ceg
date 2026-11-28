@@ -25,7 +25,8 @@
                     </button>
                 </div>
 
-                <div class="space-y-3 text-xs" x-show="modalData">
+                <template x-if="modalData">{# x-if: sem log escolhido, nada aqui é avaliado (modalData é null) #}
+                <div class="space-y-3 text-xs">
                     <div>
                         <span class="ui-label block">Evento</span>
                         <span class="font-bold" x-text="modalData.event_type"></span>
@@ -64,6 +65,7 @@
                         <pre class="bg-slate-950 text-slate-200 p-3 rounded-xl text-[11px] font-mono overflow-x-auto max-h-48 border border-white/10" x-text="JSON.stringify(modalData.metadata, null, 2)"></pre>
                     </div>
                 </div>
+                </template>
 
                 <div class="pt-3 border-t border-slate-100 dark:border-white/10 flex justify-end">
                     <button type="button" @click="showModal = false" class="ui-btn ui-btn-ghost cursor-pointer">
