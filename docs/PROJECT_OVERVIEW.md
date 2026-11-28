@@ -22,6 +22,10 @@ ceg/
 ├── apps/
 │   ├── cegs/             # Modelos e regras de CEG, Caixas, Sets, Slots, Itens Mercari, Vitrine
 │   ├── participants/     # Portal do participante (/me/), reservas, caixinha, pacotes nacionais, seguir grupos
+│   ├── goms/             # GOMs, equipe, convites, permissões (CATALOG), painel Início, menu e busca Ctrl+K
+│   ├── groups/           # Catálogo de grupos/solistas e eras (importação Wikidata/MusicBrainz)
+│   ├── pagamentos/       # Cobranças com Pix de valor exato e a fila "Recebi" (S1)
+│   ├── conversas/        # Mensagens por assunto, respostas prontas e reservas da Vitrine (S5)
 │   ├── repasses/         # Repasse de vaga entre joiners (aceite + aprovação do GOM)
 │   ├── avisos/           # Notificações push no celular (Web Push/VAPID), service worker e manifesto do app
 │   ├── analytics/        # Dashboards gerenciais, DRE de vendas, ocupação e velocidade de claims

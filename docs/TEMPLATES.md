@@ -16,12 +16,13 @@
   `<img src="{{ url|thumb }}" data-full="{{ url }}" loading="lazy" decoding="async" ...>`.
   `|thumb` aponta para a versão WebP de 640 px (só para imagens hospedadas por nós; URLs externas passam intactas) e `data-full` é o fallback automático se a miniatura faltar. Banners do topo da página e telas de recorte usam a imagem original, sem lazy.
 - **Sem CDN de terceiros:** novas bibliotecas vão para `static/vendor/` (com versão no nome) e são referenciadas com `{% static %}`; o teste `apps.core.tests_security_headers` falha se um template carregar script externo.
-- **Zero Emojis Brutos:** Substituir ícones de texto/emojis por componentes Lucide equivalentes.
+- **Zero Emojis Brutos:** Substituir ícones de texto/emojis por componentes Lucide equivalentes. Exceção: o texto gerado para colar em redes sociais ("Gerar Texto"). Ainda há símbolos soltos (✓, ✕, ★, ⚠) em telas antigas, como `_joiner_package_card.html`, `_status_section_pagos_cards.html`, `_caixa_detail_tab_rateio.html` e `_joiner_item_row.html`; troque por Lucide ao mexer nelas.
+- **Arquivos acima de 200 linhas (dívida antiga, não aumentar):** `_detail_admin_modals.html` (~1850), `_detail_app_script.html` (~1710), `_creations_app_script.html` (~1310), `base.html` (~700), `_crop_studio_modal.html`, `_bulk_create_app_script.html`, `_creations_action_cards.html` e `_allocator_app_matrix.html`. Ao alterar um deles, mova o trecho mexido para um partial novo (como `_detail_era_picker.html`).
 - **Micro-interações:** Sombras sutis (`shadow-xs`, `shadow-sm`), botões elásticos com `active:scale-[0.98]` e gradientes em pílula.
 
 ---
 
-## 🗺️ 2. Inventário Completo das 21 Telas Modulares
+## 🗺️ 2. Inventário das Telas Modulares
 
 ### 2.1. Vitrine da Home (`home.html` — 72 linhas)
 - `_home_soon_rail.html`: "Abrindo em breve": trilho de CEGs agendadas com contagem ao vivo por horário-alvo.
@@ -58,7 +59,7 @@
   - `_detail_polling_vote_modal.html`: Barra flutuante de votação múltipla e modal de submissão de votos.
 - `_detail_claim_modal.html`: Orquestrador de checkout e reservas:
   - `_detail_claim_bar.html`: Barra sticky inferior do **staff** com contador de photocards selecionados e totalizador.
-  - `_detail_buybar.html`: Barra de compra do **joiner** (`ui-buybar`): contagem "Abre em" e depois "Pegar meus X" num toque (DESIGN_SYSTEM §7.6).
+  - `_detail_buybar.html`: Barra de compra do **joiner** (`ui-buybar`): contagem "Abre em" e depois "Pegar meus X" num toque (DESIGN_SYSTEM §10.6).
   - `_detail_result_sheet.html`: Folha de resultado da compra do joiner (Garantido / Lista de espera / Não foi dessa vez + Pix).
   - `_detail_claim_bulk_modal.html`: Modal de carrinho multi-slot com submissão atômica e cópia Pix instantânea.
   - `_detail_claim_single_modal.html`: Modal de reserva de slot individual com fallback.
@@ -208,7 +209,7 @@
   - `_notificacoes_list.html`: Feed operacional com cards, miniaturas de photocard, chips de CEG/Joiner e marcação instantânea.
   - `_notificacoes_pagination.html`: Paginação preservando filtros.
   - `_notificacoes_app_script.html`: Script Alpine.js com requisições assíncronas para leitura de notificações sem recarregar.
-- **Navegação (redesign 2026, DESIGN_SYSTEM §7.4):**
+- **Navegação (redesign 2026, DESIGN_SYSTEM §10.4):**
   - `components/ui_sidebar.html`: barra lateral fixa no desktop (seções do joiner, sanfona "Explorar" com Repasses/Agenda/Procurar/GOMs, menu do GOM, conta, tema).
   - `components/ui_topbar.html`: barra superior no celular (marca, tema, atalhos da equipe, conta).
   - `components/ui_tabbar.html`: barra de abas no celular (seções do joiner + "Mais").

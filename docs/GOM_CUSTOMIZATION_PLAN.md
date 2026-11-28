@@ -1,6 +1,6 @@
 # Personalização por GOM — Plano
 
-> Status: **C0–C4 entregues** (2026-11-25); C5 espera a decisão do ritmo do bot. Escopo escolhido: Regras, Padrões de CEG, Opções de envio,
+> Status: **C0–C4 entregues** (2026-11-25); C5 (mensagens do bot) foi substituído pelas notificações do site e push (SITE_ONLY_PLAN S4). Escopo escolhido: Regras, Padrões de CEG, Opções de envio,
 > Cor da marca e Mensagens do bot. Opções da página pública entregues em 2026-11-25 (aba Perfil: mostrar "Abrindo em breve" e Vitrine, CEG fixada no topo). Fica para depois: limites de joiner.
 
 ## 1. O que já é do GOM hoje
