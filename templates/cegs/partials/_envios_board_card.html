@@ -22,7 +22,7 @@
         {% if pacote.valor_frete_nacional %}
             <span class="ui-status {% if pacote.is_frete_pago %}ui-ok{% else %}ui-warn{% endif %} !text-[12px]">Frete R$ {{ pacote.valor_frete_nacional|floatformat:2 }} · {% if pacote.is_frete_pago %}pago{% else %}a pagar{% endif %}</span>
         {% elif pacote.status == 'SOLICITADO' or pacote.status == 'EM_PREPARACAO' %}
-            <span class="ui-status ui-warn !text-[12px]">Frete a cotar</span>
+            <span class="ui-status ui-warn !text-[12px]">Frete a informar</span>
         {% endif %}
         {% if pacote.feedback_rating %}<span class="ui-status ui-ok !text-[12px]">{{ pacote.feedback_rating }}/5</span>{% endif %}
     </div>
@@ -33,7 +33,7 @@
     <div class="flex flex-wrap gap-2 pt-1">
         {% if pacote.status == 'SOLICITADO' %}
             <button type="button" class="ui-btn ui-btn-primary ui-btn-sm flex-1"
-                    @click="openEditPacoteModal('{{ pacote.id }}', '{{ pacote.identificador }}', '{{ pacote.transportadora|escapejs }}', '{{ pacote.codigo_rastreio|escapejs }}', '{{ pacote.valor_frete_nacional|default:'' }}', {{ pacote.is_frete_pago|yesno:'true,false' }}, '{{ pacote.status }}', '{{ pacote.observacoes|escapejs }}')">Cotar frete</button>
+                    @click="openFreteModal('{{ pacote.id }}', '{{ pacote.identificador }}', '{{ pacote.participant.display_name|escapejs }}', '{{ pacote.metodo_nome|default:''|escapejs }}', '{{ pacote.total_itens }} ite{{ pacote.total_itens|pluralize:"m,ns" }}')">Informar frete</button>
         {% elif pacote.status == 'EM_PREPARACAO' %}
             <button type="button" class="ui-btn ui-btn-primary ui-btn-sm flex-1"
                     @click="openDispatchModal('{{ pacote.id }}', '{{ pacote.identificador }}', '{{ pacote.transportadora|escapejs }}', '{{ pacote.codigo_rastreio|escapejs }}')">Despachar</button>

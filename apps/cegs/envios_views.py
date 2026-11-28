@@ -17,10 +17,12 @@ from apps.groups.models import KpopGroup, Era
 
 
 def parse_decimal(val_str, default=None):
+    """Valor em reais: "6,50", "6.50", "R$ 1.234,56". Com vírgula, o ponto é milhar; sem vírgula, é o decimal."""
     if not val_str:
         return default
     try:
-        val_str = str(val_str).replace('R$', '').replace(' ', '').replace('.', '').replace(',', '.')
+        val_str = str(val_str).replace('R$', '').replace(' ', '')
+        val_str = val_str.replace('.', '').replace(',', '.') if ',' in val_str else val_str
         d = Decimal(val_str)
         return d if d >= 0 else default
     except (InvalidOperation, ValueError):
@@ -498,7 +500,7 @@ def _envios_lanes(pacotes):
     """Colunas do quadro de Envios: uma por etapa, na ordem do trabalho. Entregues: só os mais recentes."""
     S = PacoteNacional.Status
     lanes = [
-        {'status': S.SOLICITADO, 'label': 'Pedidos', 'hint': 'Cote o frete', 'tone': 'ui-warn'},
+        {'status': S.SOLICITADO, 'label': 'Pedidos', 'hint': 'Informe o frete', 'tone': 'ui-warn'},
         {'status': S.EM_PREPARACAO, 'label': 'Em preparação', 'hint': 'Embale e despache', 'tone': 'ui-warn'},
         {'status': S.ENVIADO, 'label': 'Enviados', 'hint': 'A caminho do joiner', 'tone': 'ui-ok'},
         {'status': S.ENTREGUE, 'label': 'Entregues', 'hint': 'Recentes', 'tone': 'ui-muted'},
@@ -657,6 +659,28 @@ class MarcarPacoteEntregueAdminView(StaffRequiredMixin, View):
             request,
             f"🎉 Pacote {pacote.identificador} de {pacote.participant.display_name} marcado como ENTREGUE com sucesso!"
         )
+        return redirect(next_url)
+
+
+class InformarFreteView(StaffRequiredMixin, View):
+    """"Informar frete" de um pedido de envio: só o valor; o resto (etapa, aviso, cobrança) é PacoteNacional.informar_frete."""
+    gom_permission = 'envios.pacotes'
+
+    def post(self, request, pacote_id):
+        pacote = get_object_or_404(PacoteNacional.objects.for_gom(request.active_gom), id=pacote_id)
+        next_url = safe_next_url(request, request.POST.get('next'), '/envios/')
+        if pacote.status != PacoteNacional.Status.SOLICITADO:
+            messages.error(request, f"O pacote {pacote.identificador} não está esperando frete. Use Editar para corrigir o valor.")
+            return redirect(next_url)
+        valor = parse_decimal(request.POST.get('valor_frete_nacional', '').strip())
+        if valor is None:
+            messages.error(request, "Informe o valor do frete (ex.: 22,50). Use 0 se não houver frete.")
+            return redirect(next_url)
+        pacote.informar_frete(valor.quantize(Decimal('0.01')), actor=request.user)
+        if valor > 0:
+            messages.success(request, f"Frete do {pacote.identificador} informado. {pacote.participant.display_name} foi avisado(a) e paga em Pagar.")
+        else:
+            messages.success(request, f"{pacote.identificador} sem frete: já está em preparação.")
         return redirect(next_url)
 
 

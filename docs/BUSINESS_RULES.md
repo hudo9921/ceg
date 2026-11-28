@@ -170,7 +170,11 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 ## Formas de envio e prazo da caixinha
 
 - O GOM cadastra as formas em **Configurações → Envio** (`MetodoEnvio`: nome, descrição, pede endereço, ativa).
-  Sem preço: o frete nacional continua cotado à mão em cada pacote.
+  Sem preço: o site não calcula o frete nacional (não há integração com Correios/Melhor Envio).
+- **Informar frete** (Envios, pacote em "Pedidos"): o GOM calcula fora do site e digita só o valor
+  (`PacoteNacional.informar_frete`). A cobrança aparece no Pagar do joiner (Pix de valor exato), o pacote vai para
+  "Em preparação" e o joiner recebe aviso (push leva ao Pagar). Valor 0 = sem frete (já conta como pago).
+  Correções depois disso: "Editar pacote". Valores aceitam "6,50" e "6.50".
 - Ao pedir o envio, o joiner escolhe uma forma por GOM (obrigatório se o GOM tem formas ativas; forma de outro GOM
   é recusada). O pacote guarda a forma e uma cópia do nome. Forma sem endereço (retirada) esconde o formulário.
 - `Gom.caixinha_prazo_dias`: a caixinha mostra "Chegou em dd/mm · peça o envio até dd/mm" (chegada mais antiga =
