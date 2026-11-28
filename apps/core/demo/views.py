@@ -15,6 +15,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.cegs.models import CEG, ItemSlot
+from apps.goms.models import AceiteRegras
 from apps.participants.models import Claim, Participant
 from apps.participants.session_auth import get_session_participant, login_participant, logout_participant
 
@@ -33,10 +34,16 @@ def _ceg_ao_vivo():
 def painel(request):
     _so_na_demo()
     ceg = _ceg_ao_vivo()
+    roteiro = list(Participant.objects.filter(whatsapp__in=[dados.telefone(1), dados.telefone(2)]).order_by('whatsapp'))
     contexto = {
         'equipe': [{'username': u, 'nome': n, 'papel': 'Dona' if papel == 'OWNER' else 'Ajudante (só logística)'}
                    for u, n, papel, _p in dados.EQUIPE],
-        'roteiro': Participant.objects.filter(whatsapp__in=[dados.telefone(1), dados.telefone(2)]).order_by('whatsapp'),
+        'roteiro': roteiro,
+        # Contas usadas pelo modo apresentação (static/js/demo_tour.js).
+        'tour_cfg': {
+            'dona': dados.EQUIPE[0][0], 'ajudante': dados.EQUIPE[1][0],
+            'marina': roteiro[0].pk if roteiro else None, 'lucas': roteiro[1].pk if len(roteiro) > 1 else None,
+        },
         'joiners': Participant.objects.filter(known_by_goms__slug=dados.GOM_SLUG).order_by('name'),
         'ceg_ao_vivo': ceg,
         'staff_atual': request.user if request.user.is_authenticated else None,
@@ -68,23 +75,30 @@ def entrar(request):
 
 @require_POST
 def reiniciar_contagem(request):
-    """A CEG do SHINee volta a ser agendada, sem nenhum claim, abrindo em N minutos."""
+    """A CEG do SHINee volta a ser agendada, sem nenhum claim, abrindo em N minutos (ou N segundos, no modo
+    apresentação). O Lucas volta a ser estreante, para as regras do GOM aparecerem de novo."""
     _so_na_demo()
     ceg = _ceg_ao_vivo()
     if ceg is None:
         raise Http404
-    minutos = max(1, min(30, int(request.POST.get('minutos') or 3)))
+    try:
+        segundos = int(request.POST.get('segundos') or 0) or int(request.POST.get('minutos') or 3) * 60
+    except ValueError:
+        segundos = 180
+    segundos = max(10, min(30 * 60, segundos))
     with transaction.atomic():
         slots = ItemSlot.objects.filter(set__ceg=ceg)
         Claim.objects.filter(slot__in=slots).delete()
         slots.update(status=ItemSlot.Status.AVAILABLE, claimed_by=None, claimed_at=None, is_item_paid=False)
         ceg.status = CEG.Status.SCHEDULED
-        ceg.opens_at = timezone.now() + timedelta(minutes=minutos)
+        ceg.opens_at = timezone.now() + timedelta(seconds=segundos)
         ceg.save(update_fields=['status', 'opens_at', 'updated_at'])
+        AceiteRegras.objects.filter(gom=ceg.gom, participant__whatsapp=dados.telefone(2)).delete()
     try:
         from apps.cegs.services import ClaimService
         ClaimService.reset_in_memory_counters()
     except Exception:
         pass
-    messages.success(request, f'{ceg.title} abre em {minutos} min, sem nenhum claim.')
+    quando = f'{segundos // 60} min' if segundos % 60 == 0 else f'{segundos} s'
+    messages.success(request, f'{ceg.title} abre em {quando}, sem nenhum claim.')
     return redirect('demo_painel')

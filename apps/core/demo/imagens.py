@@ -9,6 +9,8 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+from apps.core.thumbnails import save_thumbnail
+
 CARD = (400, 600)  # 2:3, proporção do photocard (DESIGN_SYSTEM §4.1)
 
 
@@ -60,7 +62,9 @@ def _salvar(img, nome):
     img.convert('RGB').save(out, format='WEBP', quality=86)
     if default_storage.exists(nome):
         default_storage.delete(nome)
-    return default_storage.url(default_storage.save(nome, ContentFile(out.getvalue())))
+    salvo = default_storage.save(nome, ContentFile(out.getvalue()))
+    save_thumbnail(salvo, raw=out.getvalue(), overwrite=True)  # o banner do GOM não passa pelo generate_thumbnails
+    return default_storage.url(salvo)
 
 
 def photocard(slug, membro, era, grupo, cor_hex, versao=''):

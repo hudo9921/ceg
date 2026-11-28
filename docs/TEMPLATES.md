@@ -297,4 +297,6 @@
 ### Demonstração (só no modo demo)
 
 - `core/demo.html` (`/demo/`, só existe com `DEMO_MODE`): troca de conta sem senha (dona, ajudante, joiners do roteiro e os demais) e "Reiniciar contagem" da CEG do segundo zero. Views em `apps/core/demo/views.py`; roteiro em [DEMO.md](DEMO.md).
+- `core/partials/_demo_capitulos.html`: bloco "Modo apresentação" de `/demo/` (ritmo, "Tocar tudo" e um botão por capítulo, montados a partir do roteiro).
+- `core/partials/_demo_tour.html`: incluído no fim do `base.html` só quando `demo_mode` (context processor `frontend`); carrega `static/js/demo_tour.js` (motor), `static/js/demo_tour_roteiro.js` (capítulos e seletores) e `static/css/demo_tour.css`.
 - `participants/partials/_header_notifications.html`: título e botões quebram em linhas no celular (`min-w-[14rem]`), em vez de espremer o texto.

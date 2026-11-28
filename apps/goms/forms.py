@@ -1,5 +1,7 @@
 from django import forms
+from django.conf import settings
 from django.contrib.auth.forms import UserCreationForm
+from django.core.validators import URLValidator
 
 from .models import Gom, GomMembership
 from .permissions import DEFAULT_PRESET, PRESETS
@@ -23,12 +25,29 @@ class GomCreateForm(forms.Form):
         _style(self)
 
 
+def _url_ou_midia(valor):
+    """Link http(s) ou arquivo deste site (/media/...): sem o R2, o upload do logo/banner guarda o caminho local."""
+    midia = settings.MEDIA_URL or ''
+    if midia.startswith('/') and not midia.startswith('//') and valor.startswith(midia) and not any(c.isspace() for c in valor):
+        return
+    URLValidator(schemes=['http', 'https'])(valor)
+
+
+IMAGEM_FIELDS = ('logo_url', 'banner_url')
+
+
 class GomProfileForm(forms.ModelForm):
     """Perfil do GOM (página pública e padrões). Endereço (slug) só a plataforma muda."""
 
+    # Fora do Meta.fields: o URLField do modelo recusaria /media/... (upload sem R2) e o perfil não salvaria mais.
+    logo_url = forms.CharField(label='Logo', max_length=500, required=False, validators=[_url_ou_midia],
+                               widget=forms.TextInput(attrs={'inputmode': 'url'}))
+    banner_url = forms.CharField(label='Banner', max_length=500, required=False, validators=[_url_ou_midia],
+                                 widget=forms.TextInput(attrs={'inputmode': 'url'}))
+
     class Meta:
         model = Gom
-        fields = ['name', 'bio', 'whatsapp_contato', 'instagram', 'logo_url', 'banner_url', 'cor_marca',
+        fields = ['name', 'bio', 'whatsapp_contato', 'instagram', 'cor_marca',
                   'default_pix_key', 'default_pix_instructions',
                   'default_pix_key_frete', 'default_pix_instructions_frete',
                   'default_pix_key_taxa', 'default_pix_instructions_taxa',
@@ -49,7 +68,16 @@ class GomProfileForm(forms.ModelForm):
                 del self.fields[name]
         if 'cor_marca' in self.fields:
             self.fields['cor_marca'].required = False  # sem a cor no POST, mantém a atual
+        for name in IMAGEM_FIELDS:
+            if name in self.fields:
+                self.fields[name].initial = getattr(self.instance, name, '')
         _style(self)
+
+    def save(self, commit=True):
+        for name in IMAGEM_FIELDS:
+            if name in self.fields:
+                setattr(self.instance, name, (self.cleaned_data.get(name) or '').strip())
+        return super().save(commit)
 
     def clean(self):
         """Chaves Pix precisam ser só a chave (o QR do Pix não funciona com texto livre)."""

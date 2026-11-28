@@ -21,6 +21,8 @@ contagem da CEG do segundo zero. Views em apps/core/demo/views.py.
         </p>
     </header>
 
+    {% include 'core/partials/_demo_capitulos.html' %}
+
     <section class="grid gap-4 md:grid-cols-2" aria-label="Painel do GOM">
         {% for c in equipe %}
         <form method="post" action="{% url 'demo_entrar' %}" class="ui-card p-5 flex items-center gap-4">

@@ -2,6 +2,7 @@
 Busca rápida do painel (só a equipe; incluído em base.html): Ctrl+K / ⌘K ou o botão "Buscar" do menu.
 Páginas do menu filtradas aqui; joiners, CEGs, caixas e pacotes vêm de /painel/busca/ (apps/goms/busca.py).
 Joiner abre o painel lateral (evento abrir-joiner, components/_painel_joiner.html). ↑ ↓ escolhem, Enter abre.
+Os resultados têm data-sem-painel: quem trata o clique é escolher(), que também fecha a busca.
 {% endcomment %}
 {{ gom_menu|json_script:"busca-menu" }}
 <div x-data="buscaRapida()" @keydown.window="atalho($event)" @abrir-busca.window="abrir()">
@@ -19,7 +20,7 @@ Joiner abre o painel lateral (evento abrir-joiner, components/_painel_joiner.htm
                 <template x-for="(it, i) in lista" :key="i">
                     <li>
                         <p x-show="i === 0 || lista[i - 1].grupo !== it.grupo" class="ui-label px-2.5 pt-2.5 pb-1 m-0" x-text="it.grupo"></p>
-                        <a :href="it.url" :id="'busca-item-' + i" role="option" :aria-selected="(i === ativo).toString()"
+                        <a :href="it.url" :id="'busca-item-' + i" role="option" data-sem-painel :aria-selected="(i === ativo).toString()"
                            class="flex items-center gap-3 rounded-xl px-2.5 py-2 no-underline text-ui-text" :class="i === ativo && 'bg-ui-accent-soft'"
                            @mouseenter="ativo = i" @click.prevent="escolher(i)">
                             <span class="w-8 h-8 ui-well flex items-center justify-center flex-none text-[13px] font-bold" x-text="it.letra"></span>
