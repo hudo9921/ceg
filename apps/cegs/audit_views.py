@@ -209,8 +209,10 @@ class AuditDashboardView(StaffRequiredMixin, View):
             'id', 'title', 'slug', 'era_id', 'era__group_id', 'era__group__name', 'era__name', 'caixa_id'
         ).order_by('title')
         caixas_qs = Caixa.objects.for_gom(request.active_gom).only('id', 'nome').order_by('nome')
-        grupos_qs = KpopGroup.objects.only('id', 'name').order_by('name')
-        eras_qs = Era.objects.select_related('group').only('id', 'name', 'group__name', 'group_id').order_by('group__name', 'name')
+        # Só grupos/eras que têm CEG deste GOM (o catálogo inteiro deixava a página com mais de 1 MB).
+        grupos_qs = KpopGroup.objects.filter(eras__cegs__gom=request.active_gom).distinct().only('id', 'name').order_by('name')
+        eras_qs = (Era.objects.filter(cegs__gom=request.active_gom).distinct().select_related('group')
+                   .only('id', 'name', 'group__name', 'group_id').order_by('group__name', 'name'))
         event_choices = AuditLog.EventType.choices
 
         cegs_data = [

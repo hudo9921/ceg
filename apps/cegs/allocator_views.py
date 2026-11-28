@@ -3,7 +3,7 @@ from django.views import View
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import JsonResponse
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.db.models import Q
+from django.db.models import Count, Q
 
 from apps.cegs.models import CEG
 from apps.groups.models import KpopGroup, Era
@@ -24,7 +24,8 @@ class CEGBulkAllocatorView(StaffRequiredMixin, View):
         group_id = request.GET.get('group_id', '').strip()
         era_id = request.GET.get('era_id', '').strip()
 
-        cegs_qs = CEG.objects.for_gom(request.active_gom).select_related('era__group').order_by('-created_at')
+        cegs_qs = (CEG.objects.for_gom(request.active_gom).select_related('era__group').order_by('-created_at')
+                   .annotate(n_sets=Count('sets', distinct=True), n_itens=Count('item_definitions', distinct=True)))
         if search_query:
             cegs_qs = cegs_qs.filter(
                 Q(title__icontains=search_query) |
@@ -89,8 +90,8 @@ class CEGBulkAllocatorView(StaffRequiredMixin, View):
                 'slug': c.slug,
                 'status': c.status,
                 'status_display': c.get_status_display(),
-                'sets_count': c.sets.count(),
-                'items_count': c.item_definitions.count(),
+                'sets_count': c.n_sets,
+                'items_count': c.n_itens,
                 'group_name': c.era.group.name,
                 'era_name': c.era.name,
             }

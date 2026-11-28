@@ -120,15 +120,7 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="ui-label block mb-1">Grupo & Era:</label>
-                                <select name="era_id"
-                                    class="ui-input w-full cursor-pointer">
-                                    {% for e in all_eras %}
-                                    <option value="{{ e.id }}" {% if e.id == ceg.era_id %}selected{% endif %}>
-                                        {{ e.group.name }} — {{ e.name }}
-                                    </option>
-                                    {% endfor %}
-                                </select>
+                                {% include 'cegs/partials/_detail_era_picker.html' %}
                             </div>
                             <div>
                                 <label class="ui-label block mb-1">Caixa / Remessa
