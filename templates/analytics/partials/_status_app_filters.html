@@ -46,6 +46,16 @@ function cegStatusFilterMethods() {
             }
             return this.isCegRowVisible(c.is_ativa, c.has_incomplete_sets, c.closed_sets_count, c.paid_sets_count, c.finished_sets_count);
         },
+        // Seções montadas no navegador (x-for): mostram 20 por vez; "Mostrar mais" aumenta o limite.
+        get incompletosVisiveis() {
+            return (this.setsIncomplete || []).filter(s => this.matchSetObj(s)).slice(0, this.limiteIncompletos);
+        },
+        get cegsVisiveis() {
+            return (this.cegsOverview || []).filter(c => this.matchCegObj(c)).slice(0, this.limiteCegs);
+        },
+        reais(v) {
+            return Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        },
         get incompleteCount() {
             return (this.setsIncomplete || []).filter(s => this.matchSetObj(s)).length;
         },
