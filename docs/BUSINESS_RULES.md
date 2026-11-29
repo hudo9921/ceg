@@ -206,10 +206,19 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 
 ## Lucro por CEG
 
-- O GOM informa o que pagou pelos itens da CEG: moeda (R$, won, iene, dólar, yuan), valor, câmbio digitado por ele
-  (R$ por 1 unidade) e taxas extras em R$. `CEG.custo_brl = valor × câmbio + taxas` (em reais, câmbio = 1).
+- O GOM informa o que pagou pelos itens da CEG: moeda (R$, won, iene, dólar, yuan), câmbio digitado por ele
+  (R$ por 1 unidade) e taxas extras em R$, em um de dois modos (`CEG.custo_modo`, conta em `apps/cegs/custos.py`):
+  - **Valor total** (`TOTAL`): `custo_valor` é quanto pagou por tudo.
+  - **Por item** (`ITENS`): `CEGItemDefinition.custo_unitario` × unidades vendidas (pedidos não cancelados, a mesma
+    base do "vendido"). Item vendido sem custo conta como zero; nenhum item com custo = CEG sem custo.
+  - `custo_brl = valor na moeda × câmbio + taxas` (em reais, câmbio = 1). Trocar de modo não apaga o outro.
+- Won e iene não têm centavos: "186.000" e "186,000" valem 186 mil. Nas outras moedas, como em reais ("6,50").
+- O custo pode ser informado na página da CEG (botão Custo, total ou por item) ou na linha do relatório (só total).
+  As duas pedem `analytics.ver`.
 - Relatórios → Lucro por CEG: vendido (claims não cancelados) e recebido (pagos) dos itens contra o custo; lucro e margem
   só para CEGs com custo. Frete internacional e taxa ficam de fora (repassados ao joiner pela caixa).
+- Filtros do relatório: grupo, data de criação da CEG, situação (em andamento, encerradas, canceladas), com/sem custo,
+  busca e ordem; totais, resumo por grupo e CSV usam o mesmo filtro.
 
 ## Conversas e reservas da Vitrine
 

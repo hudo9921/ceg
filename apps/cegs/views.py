@@ -245,7 +245,7 @@ def _segue_grupo(request, ceg):
 
 def _ceg_staff_can(request):
     keys = {'editar': 'ceg.editar', 'excluir': 'ceg.excluir', 'pagar': 'pag.confirmar', 'pedidos': 'pedidos.editar',
-            'espera': 'ceg.espera', 'valores': 'caixas.valores'}
+            'espera': 'ceg.espera', 'valores': 'caixas.valores', 'custo': 'analytics.ver'}
     return {name: has_gom_permission(request, key) for name, key in keys.items()}
 
 
@@ -484,6 +484,9 @@ class CEGDetailView(View):
 
         from apps.repasses.views import com_valores, disponiveis
 
+        from .custo_views import contexto_custo
+        staff_can = _ceg_staff_can(request) if manage else {}
+
         return render(request, 'cegs/detail.html', {
             **rules_context(request, ceg.gom),
             'brand_gom': ceg.gom,
@@ -494,7 +497,9 @@ class CEGDetailView(View):
             'ceg': ceg,
             'is_gom_staff': manage,
             # O que este admin pode fazer nesta CEG (apps.goms.permissions); o servidor confere de novo.
-            'staff_can': _ceg_staff_can(request) if manage else {},
+            'staff_can': staff_can,
+            # Janela "Custo" (custo_views.py): só para quem vê o Lucro por CEG.
+            'custo_ctx': contexto_custo(ceg) if staff_can.get('custo') else None,
             'sets': regular_sets,
             'avulso_set': avulso_set,
             'avulso_slots': avulso_slots,

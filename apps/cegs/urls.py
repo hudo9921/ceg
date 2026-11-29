@@ -70,6 +70,7 @@ from .allocator_views import (
 from .audit_views import AuditDashboardView
 from .caixinhas_views import caixinhas_abertas
 from .montar_pacote_views import MontarPacoteView
+from .custo_views import SalvarCustoCEGView
 from .vitrine_views import (
     VitrineListView,
     VitrineItemCreateView,
@@ -99,6 +100,7 @@ urlpatterns = [
     path('ceg/<slug:slug>/consolidate-polling/', ConsolidatePollingView.as_view(), name='consolidate_polling'),
     path('ceg/<slug:slug>/polling-summary/', CEGPollingSummaryAPIView.as_view(), name='ceg_polling_summary_api'),
     path('ceg/<slug:slug>/edit/', UpdateCEGView.as_view(), name='update_ceg'),
+    path('ceg/<slug:slug>/custo/', SalvarCustoCEGView.as_view(), name='salvar_custo_ceg'),
     path('ceg/<slug:slug>/update-fees/', UpdateCEGFeesView.as_view(), name='update_ceg_fees'),
     path('ceg/<slug:slug>/logs-espera/', CEGLogsAndWaitingListView.as_view(), name='ceg_logs_espera'),
     path('ceg/<slug:slug>/bulk-manage-items/', BulkManageCEGItemsView.as_view(), name='bulk_manage_ceg_items'),
