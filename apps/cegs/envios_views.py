@@ -12,6 +12,7 @@ from apps.core.permissions import StaffRequiredMixin, staff_required
 from apps.participants.models import Participant, ParticipantNotification
 from apps.participants.session_auth import safe_next_url
 
+from .empacotar import joiners_prontos
 from .models import PacoteNacional, ItemSlot, ItemIndividual, Caixa, ConfiguracaoEnvio
 from apps.groups.models import KpopGroup, Era
 
@@ -47,17 +48,7 @@ class ConsultaJoinerView(StaffRequiredMixin, View):
         q = request.GET.get('q', '').strip()
         participant_id = request.GET.get('participant_id', '').strip()
 
-        # Participantes ativos que têm slots ou compras avulsas
         gom = request.active_gom
-        # Contagens só com itens deste GOM (o joiner pode comprar de vários GOMs).
-        own_slot = Q(reserved_slots__set__ceg__gom=gom)
-        own_item = Q(itens_individuais__gom=gom)
-        participants_with_counts = Participant.objects.for_gom(gom).annotate(
-            total_slots=Count('reserved_slots', filter=own_slot, distinct=True),
-            total_mercari=Count('itens_individuais', filter=own_item, distinct=True),
-            unpacked_slots=Count('reserved_slots', filter=own_slot & Q(reserved_slots__pacote_nacional__isnull=True), distinct=True),
-            unpacked_mercari=Count('itens_individuais', filter=own_item & Q(itens_individuais__pacote_nacional__isnull=True), distinct=True),
-        ).filter(Q(total_slots__gt=0) | Q(total_mercari__gt=0)).order_by('name')
 
         # Prefetch filtrado: get_financial_summary() passa a somar só o que é deste GOM.
         all_participants_qs = Participant.objects.for_gom(gom).prefetch_related(
@@ -382,7 +373,7 @@ class ConsultaJoinerView(StaffRequiredMixin, View):
 
         return render(request, 'cegs/consulta_joiner.html', {
             'selected_participant': selected_participant,
-            'participants_with_counts': participants_with_counts,
+            'joiners_prontos': [] if participant_id else joiners_prontos(gom),
             'all_participants': all_participants,
             'participants_search_data_json': json.dumps(participants_search_data),
             'items_data': items_data,
@@ -490,6 +481,7 @@ class EnviosNacionaisDashboardView(StaffRequiredMixin, View):
             'feedback_filter': feedback_filter,
             'search_query': search_query,
             'configuracao_envio': ConfiguracaoEnvio.get_for_gom(request.active_gom),
+            'joiners_prontos': joiners_prontos(request.active_gom),
         })
 
 

@@ -184,7 +184,7 @@
 
 ### 2.8. Logística Nacional & Consulta Joiner
 - **Consulta Joiner 360º (`consulta_joiner.html` — 49 linhas):**
-  - `_joiner_selector.html`: Uma caixa de busca com sugestões na hora; sem joiner escolhido, atalhos para quem tem itens para empacotar.
+  - `_joiner_selector.html`: Uma caixa de busca com sugestões na hora; sem joiner escolhido, atalhos para quem tem itens **prontos** (mesma lista do "Montar pacote"), que abrem já empacotando.
   - `_joiner_summary.html`: Resumo 360º (P5): quem é, WhatsApp, "Empacotar prontos (N)" (`packReady()`), 4 números (a receber, já pago, prontos, enviados) e as etapas como filtro (`joiner_stage_chips`).
   - `_joiner_items_table.html`: Tabela completa de itens com botões rápidos de quitação de pagamento.
   - `_joiner_packages_section.html`: Histórico de envios e pacotes nacionais gerados.
@@ -195,6 +195,7 @@
     - `_envios_package_items_list.html`: Listagem detalhada de photocards e compras com fotos ampliáveis, integrante e CEG.
   - `_envios_modal_dispatch.html`: Modal de despacho com inserção de código de rastreamento.
   - `_envios_modal_edit.html`: Modal de edição operacional de pacotes.
+  - `_envios_montar_pacote.html`: "Montar pacote" no topo de Envios, para o GOM montar pacote sem pedido do joiner. Lista quem tem itens prontos (`apps/cegs/empacotar.py:joiners_prontos`, mais itens primeiro); cada nome abre a Consulta 360° com `?empacotar=1`, que seleciona os prontos e abre o empacotamento uma vez (`packReadyFromUrl` em `_joiner_app_modals.html`; o parâmetro sai do endereço). Os links têm `data-sem-painel` para não abrir a ficha lateral.
   - `_envios_modal_frete.html`: "Informar frete" do pedido de envio (só o valor; cobrança, etapa e aviso são automáticos).
   - `_envios_modal_image_zoom.html`: Lightbox de zoom de alta definição para conferência visual dos photocards pela GOM.
   - `_envios_app_script.html`: Motor Alpine.js (`enviosApp`).

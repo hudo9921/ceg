@@ -175,6 +175,10 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
   (`PacoteNacional.informar_frete`). A cobrança aparece no Pagar do joiner (Pix de valor exato), o pacote vai para
   "Em preparação" e o joiner recebe aviso (push leva ao Pagar). Valor 0 = sem frete (já conta como pago).
   Correções depois disso: "Editar pacote". Valores aceitam "6,50" e "6.50".
+- **Montar pacote** (Envios, sem pedido do joiner, ex.: entrega em mãos): lista quem tem itens prontos
+  (`apps/cegs/empacotar.py`, as mesmas regras de `check_packaging_eligibility` numa consulta só: sem pacote, item pago
+  e, se veio numa caixa, caixa entregue/finalizada com frete inter e taxa quitados). O nome abre a Consulta 360° com
+  os prontos selecionados; o pacote nasce "Em preparação". Nada é empacotado sem o GOM confirmar.
 - Ao pedir o envio, o joiner escolhe uma forma por GOM (obrigatório se o GOM tem formas ativas; forma de outro GOM
   é recusada). O pacote guarda a forma e uma cópia do nome. Forma sem endereço (retirada) esconde o formulário.
 - `Gom.caixinha_prazo_dias`: a caixinha mostra "Chegou em dd/mm · peça o envio até dd/mm" (chegada mais antiga =
