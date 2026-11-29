@@ -9,6 +9,18 @@ $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 Set-Location $raiz
 
+# Um (.venv) antigo ligado (ex.: de outra pasta) costuma não ter os pacotes do projeto: tira ele do caminho.
+function Test-Pacotes {
+    python -c "import importlib.util as u, sys; sys.exit(0 if u.find_spec('django') and u.find_spec('dj_database_url') else 1)"
+    return $LASTEXITCODE -eq 0
+}
+if (-not (Test-Pacotes) -and $env:VIRTUAL_ENV) {
+    Write-Host "O ambiente ligado ($env:VIRTUAL_ENV) não tem os pacotes do projeto; usando o Python do sistema." -ForegroundColor Yellow
+    $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -and -not $_.StartsWith($env:VIRTUAL_ENV) }) -join ';'
+    Remove-Item Env:VIRTUAL_ENV
+}
+if (-not (Test-Pacotes)) { throw 'Faltam pacotes do projeto. Rode uma vez: pip install -r requirements.txt' }
+
 $env:DEBUG = 'True'
 $env:DEMO_MODE = '1'
 $env:DATABASE_URL = 'sqlite:///demo.sqlite3'
