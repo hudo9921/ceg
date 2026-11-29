@@ -46,9 +46,6 @@ urlpatterns = [
     path('', include('apps.cegs.urls')),
 ]
 
-if settings.DEMO_MODE:  # docs/DEMO.md — só existe no computador, nunca em produção
-    urlpatterns.insert(0, path('demo/', include('apps.core.demo.urls')))
-
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
