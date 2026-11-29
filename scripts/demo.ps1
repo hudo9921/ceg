@@ -1,4 +1,4 @@
-# Demonstração local da Fake Gom (docs/DEMO.md). Usa um banco separado (demo.sqlite3); o db.sqlite3 não é tocado.
+﻿# Demonstração local da Fake Gom (docs/DEMO.md). Usa um banco separado (demo.sqlite3); o db.sqlite3 não é tocado.
 #
 #   .\scripts\demo.ps1 -Reset     # apaga a demo, monta tudo do zero e sobe o site
 #   .\scripts\demo.ps1            # só sobe o site com a demo que já existe
@@ -37,6 +37,9 @@ if ($Rede) {
 
 if ($Reset -or -not (Test-Path 'demo.sqlite3')) {
     Remove-Item 'demo.sqlite3', 'demo.sqlite3-journal' -ErrorAction SilentlyContinue
+    if (Test-Path 'demo.sqlite3') {
+        throw "A demo ainda está aberta em outro terminal (porta $Porta). Feche aquele terminal ou aperte Ctrl+C nele e rode de novo."
+    }
     foreach ($pasta in 'media/demo', 'media/thumbs/640/demo') {
         if (Test-Path $pasta) { Remove-Item $pasta -Recurse -Force }
     }
