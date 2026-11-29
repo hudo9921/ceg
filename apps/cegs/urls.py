@@ -58,6 +58,7 @@ from .envios_views import (
     MarcarPacoteEnviadoView,
     MarcarPacoteEntregueAdminView,
     AtualizarPacoteView,
+    InformarFreteView,
     DesempacotarItemView,
     ExcluirPacoteView,
 )
@@ -68,6 +69,7 @@ from .allocator_views import (
 )
 from .audit_views import AuditDashboardView
 from .caixinhas_views import caixinhas_abertas
+from .montar_pacote_views import MontarPacoteView
 from .vitrine_views import (
     VitrineListView,
     VitrineItemCreateView,
@@ -135,10 +137,12 @@ urlpatterns = [
     path('envios/imprimir/', envios_views.imprimir_pacotes, name='imprimir_pacotes'),
     path('envios/exportar/', envios_views.exportar_pacotes, name='exportar_pacotes'),
     path('envios/', EnviosNacionaisDashboardView.as_view(), name='envios_nacionais'),
+    path('envios/montar/', MontarPacoteView.as_view(), name='montar_pacote'),
     path('envios/empacotar/', EmpacotarItensView.as_view(), name='empacotar_itens'),
     path('envios/pacote/<int:pacote_id>/marcar-enviado/', MarcarPacoteEnviadoView.as_view(), name='marcar_pacote_enviado'),
     path('envios/pacote/<int:pacote_id>/marcar-entregue/', MarcarPacoteEntregueAdminView.as_view(), name='marcar_pacote_entregue'),
     path('envios/pacote/<int:pacote_id>/atualizar/', AtualizarPacoteView.as_view(), name='atualizar_pacote'),
+    path('envios/pacote/<int:pacote_id>/frete/', InformarFreteView.as_view(), name='informar_frete_pacote'),
     path('envios/desempacotar/', DesempacotarItemView.as_view(), name='desempacotar_item'),
     path('envios/pacote/<int:pacote_id>/excluir/', ExcluirPacoteView.as_view(), name='excluir_pacote'),
 

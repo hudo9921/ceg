@@ -184,7 +184,7 @@
 
 ### 2.8. Logística Nacional & Consulta Joiner
 - **Consulta Joiner 360º (`consulta_joiner.html` — 49 linhas):**
-  - `_joiner_selector.html`: Uma caixa de busca com sugestões na hora; sem joiner escolhido, atalhos para quem tem itens para empacotar.
+  - `_joiner_selector.html`: Uma caixa de busca com sugestões na hora; sem joiner escolhido, atalhos para quem tem itens **prontos** (mesma lista do "Montar pacote"), que abrem já empacotando.
   - `_joiner_summary.html`: Resumo 360º (P5): quem é, WhatsApp, "Empacotar prontos (N)" (`packReady()`), 4 números (a receber, já pago, prontos, enviados) e as etapas como filtro (`joiner_stage_chips`).
   - `_joiner_items_table.html`: Tabela completa de itens com botões rápidos de quitação de pagamento.
   - `_joiner_packages_section.html`: Histórico de envios e pacotes nacionais gerados.
@@ -195,6 +195,8 @@
     - `_envios_package_items_list.html`: Listagem detalhada de photocards e compras com fotos ampliáveis, integrante e CEG.
   - `_envios_modal_dispatch.html`: Modal de despacho com inserção de código de rastreamento.
   - `_envios_modal_edit.html`: Modal de edição operacional de pacotes.
+  - **Montar pacote** (`montar_pacote.html` + `_montar_pacote_card.html`, rota `/envios/montar/`, `apps/cegs/montar_pacote_views.py`): página para o GOM montar pacote sem pedido do joiner, aberta pelo botão "Montar pacote (N)" do topo de Envios. Um card por joiner com itens prontos (`apps/cegs/empacotar.py`: `joiners_prontos` conta, `itens_prontos` traz as fotos só da página), mais itens primeiro, busca por nome/@/WhatsApp e 24 por página (`_notificacoes_pagination.html`). Avisa se o joiner já tem pacote aberto. "Empacotar" abre a Consulta 360° com `?empacotar=1`, que seleciona os prontos e abre o empacotamento uma vez (`packReadyFromUrl` em `_joiner_app_modals.html`); esse link tem `data-sem-painel`, o nome abre a ficha lateral.
+  - `_envios_modal_frete.html`: "Informar frete" do pedido de envio (só o valor; cobrança, etapa e aviso são automáticos).
   - `_envios_modal_image_zoom.html`: Lightbox de zoom de alta definição para conferência visual dos photocards pela GOM.
   - `_envios_app_script.html`: Motor Alpine.js (`enviosApp`).
 
@@ -294,3 +296,4 @@
 - Push (`apps/avisos`): card `components/_push_card.html` (`pushAvisos()`, estados carregando/sem-suporte/ios/bloqueado/desligado/ligado; `publico='joiner'|'gom'` muda o texto) em `/me/`, `goms/inicio.html` e `cegs/notificacoes.html`. Service worker e manifesto são templates em `templates/avisos/` (`sw.js`, `manifest.webmanifest`); `base.html` liga o manifesto, o ícone e o `theme-color`.
 - Ajuda dos avisos: `avisos/ajuda.html` (`/ajuda/notificacoes/`, público) com abas Android / iPhone / Computador (abre na do aparelho), passos em `avisos/partials/_ajuda_passo.html`, "Apareceu bloqueadas?" e o card de ativar no fim. Link no card de push ("Como ativar no Android e no iPhone" / "Ver o passo a passo") e no rodapé ("Avisos no celular").
 
+- `participants/partials/_header_notifications.html`: título e botões quebram em linhas no celular (`min-w-[14rem]`), em vez de espremer o texto.

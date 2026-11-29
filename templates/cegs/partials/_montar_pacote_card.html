@@ -1,0 +1,33 @@
+{% comment %}Card de um joiner em Montar pacote: fotos dos itens prontos e o botão que abre a 360° já empacotando.{% endcomment %}
+<article class="ui-card p-4 flex flex-col gap-3">
+    <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+            {# Link para a 360° sem ?empacotar: o painel lateral abre a ficha do joiner. #}
+            <a href="{% url 'consulta_joiner' %}?participant_id={{ p.id }}" class="font-semibold text-ui-text hover:underline truncate block">{{ p.display_name }}</a>
+            {% if p.social_handle %}<p class="ui-muted text-[12px] m-0 truncate">{{ p.social_handle }}</p>{% endif %}
+        </div>
+        <span class="ui-chip is-on whitespace-nowrap">{{ p.prontos }} pronto{{ p.prontos|pluralize }}</span>
+    </div>
+
+    <ul class="grid grid-cols-4 gap-1.5 list-none p-0 m-0" aria-label="Itens prontos de {{ p.display_name }}">
+        {% for it in p.itens %}
+            <li class="aspect-[5/7] rounded-lg overflow-hidden ui-well" title="{{ it.nome }} · {{ it.origem }}">
+                {% if it.img %}<img src="{{ it.img|thumb }}" data-full="{{ it.img }}" alt="{{ it.nome }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
+                {% else %}<span class="w-full h-full flex items-center justify-center"><i data-lucide="image" class="w-4 h-4 ui-muted" stroke-width="1.75"></i></span>{% endif %}
+            </li>
+        {% endfor %}
+        {% if p.mais %}
+            <li class="aspect-[5/7] rounded-lg ui-well flex items-center justify-center text-[13px] font-semibold ui-muted">+{{ p.mais }}</li>
+        {% endif %}
+    </ul>
+
+    {% if p.pacote_aberto %}
+        <p class="flex items-start gap-1.5 text-[12px] ui-muted m-0">
+            <i data-lucide="package-open" class="w-3.5 h-3.5 mt-0.5 flex-none" stroke-width="1.75"></i>
+            Já tem o {{ p.pacote_aberto.identificador }} aberto ({{ p.pacote_aberto.get_status_display|lower }}): dá para juntar nele.
+        </p>
+    {% endif %}
+
+    <a href="{% url 'consulta_joiner' %}?participant_id={{ p.id }}&empacotar=1" data-sem-painel class="ui-btn ui-btn-primary mt-auto justify-center">
+        <i data-lucide="package-plus" class="w-4 h-4" stroke-width="1.75"></i>Empacotar</a>
+</article>

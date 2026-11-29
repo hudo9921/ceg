@@ -63,7 +63,7 @@ def _tasks(request, granted, pending, upcoming, now):
         n = PacoteNacional.objects.for_gom(request.active_gom).filter(status=PacoteNacional.Status.SOLICITADO).count()
         tasks.append({'tag': 'Envios', 'cls': 'ui-warn' if n else 'ui-ok', 'n': n,
                       'what': 'pedido de envio' if n == 1 else 'pedidos de envio',
-                      'hint': 'Cote o frete nacional e embale.' if n else 'Nenhum pedido esperando.',
+                      'hint': 'Informe o frete e embale.' if n else 'Nenhum pedido esperando.',
                       'cta': 'Ver envios', 'url': reverse('envios_nacionais')})
     if 'ceg.editar' in granted:
         today = [c for c in upcoming if timezone.localtime(c.opens_at).date() == timezone.localtime(now).date()]

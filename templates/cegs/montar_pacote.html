@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% comment %}
+Montar pacote (apps/cegs/montar_pacote_views.py): joiners com itens prontos (pagos e no Brasil), mais itens primeiro.
+Cada card abre a Consulta 360° com os prontos selecionados e o empacotamento aberto (?empacotar=1).
+{% endcomment %}
+
+{% block title %}Montar pacote - Envios{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8 space-y-6">
+    <header class="flex flex-wrap items-end justify-between gap-4">
+        <div class="space-y-2 max-w-2xl">
+            <a href="{% url 'envios_nacionais' %}" class="ui-label inline-flex items-center gap-1 no-underline hover:underline">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5" stroke-width="1.75"></i>Envios nacionais</a>
+            <h1 class="ui-disp text-4xl">Montar pacote</h1>
+            <p class="ui-muted text-[15px]">Quem tem itens pagos que já chegaram ao Brasil e ainda não estão em nenhum pacote.
+                Escolha um joiner para conferir e empacotar. Pedidos de envio feitos pelo joiner ficam no quadro de Envios.</p>
+        </div>
+        {% if total_joiners %}
+            <p class="ui-muted text-[14px] m-0"><strong class="text-ui-text">{{ total_joiners }}</strong> joiner{{ total_joiners|pluralize:"s" }} ·
+                <strong class="text-ui-text">{{ total_itens }}</strong> ite{{ total_itens|pluralize:"m,ns" }} pronto{{ total_itens|pluralize }}</p>
+        {% endif %}
+    </header>
+
+    {% if total_joiners %}
+        <form method="get" class="flex gap-2" role="search">
+            <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-3.5 ui-muted" stroke-width="1.75"></i>
+                <input type="search" name="q" value="{{ q }}" placeholder="Buscar por nome, @ ou WhatsApp" aria-label="Buscar joiner" class="ui-input w-full pl-10">
+            </div>
+            <button type="submit" class="ui-btn ui-btn-ghost">Buscar</button>
+            {% if q %}<a href="{% url 'montar_pacote' %}" class="ui-btn ui-btn-ghost">Limpar</a>{% endif %}
+        </form>
+    {% endif %}
+
+    {% if page_obj.object_list %}
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {% for p in page_obj %}{% include 'cegs/partials/_montar_pacote_card.html' %}{% endfor %}
+        </div>
+        {% include 'cegs/partials/_notificacoes_pagination.html' %}
+    {% else %}
+        <div class="ui-card p-10 text-center space-y-3">
+            <span class="w-14 h-14 rounded-2xl ui-well flex items-center justify-center mx-auto">
+                <i data-lucide="package-check" class="w-7 h-7 ui-muted" stroke-width="1.75"></i>
+            </span>
+            {% if q %}
+                <p class="font-semibold m-0">Ninguém com itens prontos bate com "{{ q }}".</p>
+            {% else %}
+                <p class="font-semibold m-0">Nenhum item pronto para empacotar agora.</p>
+                <p class="ui-muted text-[14px] m-0">Aparecem aqui os itens pagos cuja caixa já chegou e está quitada.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

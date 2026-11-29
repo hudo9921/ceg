@@ -3,7 +3,7 @@
 {% block title %}Consulta Joiner — Itens, Pagamentos & Envios | K-pop CEG Manager{% endblock %}
 
 {% block content %}
-<div class="space-y-8" x-data="enviosNacionaisApp()">
+<div class="space-y-8" x-data="enviosNacionaisApp()" x-init="$nextTick(() => packReadyFromUrl())">
     <div style="display: none;">{% csrf_token %}</div>
 
     <!-- Toast & Cabeçalho -->

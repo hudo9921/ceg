@@ -1,0 +1,53 @@
+{% comment %}
+"Informar frete" (Envios): o GOM calcula o frete fora do site e digita só o valor. Ao salvar
+(InformarFreteView → PacoteNacional.informar_frete) a cobrança vai para o Pagar do joiner, o pacote passa para
+"Em preparação" e o joiner recebe o aviso. Correções depois disso: "Editar pacote".
+{% endcomment %}
+<div x-show="freteModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="frete-titulo"
+     @keydown.escape.window="freteModalOpen = false">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" @click="freteModalOpen = false"></div>
+    <div class="flex min-h-full items-center justify-center p-4">
+        <div class="ui-card relative max-w-md w-full p-6 space-y-4" @click.stop>
+            <div class="flex items-center justify-between gap-3">
+                <h3 id="frete-titulo" class="ui-disp text-xl flex items-center gap-2">
+                    <i data-lucide="calculator" class="w-5 h-5 text-ui-accent-text" stroke-width="1.75"></i>Informar frete
+                </h3>
+                <button type="button" @click="freteModalOpen = false" class="ui-icon-btn" aria-label="Fechar">
+                    <i data-lucide="x" class="w-5 h-5" stroke-width="1.75"></i>
+                </button>
+            </div>
+
+            <div class="ui-well p-3 text-sm space-y-0.5">
+                <p class="m-0 font-semibold"><span class="ui-mono" x-text="fretePacoteIdentificador"></span> · <span x-text="freteJoiner"></span></p>
+                <p class="m-0 ui-muted text-[13px]"><span x-text="freteItens"></span><span x-show="freteMetodo"> · <span x-text="freteMetodo"></span></span></p>
+            </div>
+
+            <p class="ui-muted text-[13px] flex items-start gap-1.5 m-0">
+                <i data-lucide="info" class="w-4 h-4 mt-0.5 flex-none" stroke-width="1.75"></i>
+                <span>O site não calcula o frete: veja o valor nos Correios ou no Melhor Envio com o endereço do joiner
+                    (botão "Ver endereço" no pacote) e digite aqui.</span>
+            </p>
+
+            <form :action="'/envios/pacote/' + fretePacoteId + '/frete/'" method="post" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <div class="space-y-1">
+                    <label for="frete-valor" class="ui-label">Valor do frete (R$)</label>
+                    <input id="frete-valor" type="text" inputmode="decimal" name="valor_frete_nacional" x-ref="freteValor" required
+                           placeholder="Ex.: 22,50" autocomplete="off"
+                           class="ui-input w-full ui-mono text-lg">
+                    <p class="ui-muted text-[12px] m-0">Use 0 se não houver frete (ex.: retirada).</p>
+                </div>
+                <ul class="text-[13px] space-y-1 m-0 pl-0 list-none">
+                    <li class="flex items-start gap-1.5"><i data-lucide="wallet" class="w-4 h-4 mt-0.5 flex-none ui-muted" stroke-width="1.75"></i>A cobrança aparece no "Pagar" do joiner, com Pix de valor exato.</li>
+                    <li class="flex items-start gap-1.5"><i data-lucide="bell" class="w-4 h-4 mt-0.5 flex-none ui-muted" stroke-width="1.75"></i>O joiner recebe um aviso no site e no celular.</li>
+                    <li class="flex items-start gap-1.5"><i data-lucide="package" class="w-4 h-4 mt-0.5 flex-none ui-muted" stroke-width="1.75"></i>O pacote vai para "Em preparação". Você despacha quando quiser.</li>
+                </ul>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" @click="freteModalOpen = false" class="ui-btn ui-btn-ghost">Cancelar</button>
+                    <button type="submit" class="ui-btn ui-btn-primary"><i data-lucide="send" class="w-4 h-4" stroke-width="1.75"></i>Informar ao joiner</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

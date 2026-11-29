@@ -1468,6 +1468,39 @@ class PacoteNacional(models.Model):
         except Exception:
             pass
 
+    def informar_frete(self, valor, actor=None):
+        """
+        "Informar frete" do pedido de envio: o GOM calcula o frete fora do site (Correios, Melhor Envio...) e informa
+        o valor. A cobrança aparece no Pagar do joiner (apps/pagamentos/services.py), o pacote passa para
+        "Em preparação" e o joiner é avisado. Valor 0 = sem frete (ex.: retirada).
+        """
+        from apps.participants.models import ParticipantNotification
+        anterior = self.status
+        self.valor_frete_nacional = valor
+        self.is_frete_pago = valor == 0
+        if self.status == self.Status.SOLICITADO:
+            self.status = self.Status.EM_PREPARACAO
+        self.save(update_fields=['valor_frete_nacional', 'is_frete_pago', 'status', 'updated_at'])
+
+        valor_txt = f'R$ {valor:.2f}'.replace('.', ',')
+        if valor > 0:
+            titulo = f'Frete do pacote {self.identificador}: {valor_txt}'
+            texto = 'O GOM calculou o frete do seu envio. Pague em "Pagar" com o Pix de valor exato.'
+        else:
+            titulo = f'Pacote {self.identificador} sem frete'
+            texto = 'O GOM vai preparar o seu pacote. Não há frete a pagar.'
+        ParticipantNotification.objects.create(
+            participant=self.participant, title=titulo, message=texto,
+            notification_type=ParticipantNotification.NotificationType.GENERAL, categoria='pagamentos')
+        AuditLog.objects.create(
+            gom_id=self.gom_id, event_type=AuditLog.EventType.OTHER, actor=actor,
+            actor_name=(actor.get_full_name() or actor.username) if actor else 'Sistema / Admin',
+            participant=self.participant, participant_name=self.participant.name,
+            participant_phone=self.participant.whatsapp, pacote_nacional=self,
+            action_label=f'Frete do pacote {self.identificador} informado: {valor_txt}',
+            field_name='valor_frete_nacional', old_value=anterior, new_value=self.status,
+            metadata={'pacote_id': self.id, 'valor': str(valor)})
+
 
 class ItemSlot(models.Model):
     objects = scoped_manager('set__ceg__gom')  # Multi-GOM: dono via set__ceg
