@@ -33,11 +33,7 @@ AVULSO_PRONTO = (
 def joiners_prontos(gom):
     """Joiners deste GOM com itens prontos, mais itens primeiro: [Participant com `.prontos`]."""
     contagem = {}
-    # Frete e taxa do slot: o valor rateado pela caixa ou, sem ele, o da CEG (como ItemSlot.frete_inter).
-    slots = ItemSlot.objects.for_gom(gom).annotate(
-        frete_ef=Coalesce('frete_inter_valor', 'set__ceg__frete_inter'),
-        taxa_ef=Coalesce('taxa_aduaneira_valor', 'set__ceg__taxa_aduaneira'),
-    ).filter(SLOT_PRONTO)
+    slots = _slots_prontos(gom)
     for campo, qs in (('claimed_by', slots),
                       ('comprador', ItemIndividual.objects.for_gom(gom).filter(AVULSO_PRONTO))):
         for row in qs.order_by().values(campo).annotate(n=Count('id')):
@@ -46,3 +42,25 @@ def joiners_prontos(gom):
     for p in joiners:
         p.prontos = contagem[p.id]
     return sorted(joiners, key=lambda p: (-p.prontos, p.display_name.lower()))
+
+
+def _slots_prontos(gom):
+    # Frete e taxa do slot: o valor rateado pela caixa ou, sem ele, o da CEG (como ItemSlot.frete_inter).
+    return ItemSlot.objects.for_gom(gom).annotate(
+        frete_ef=Coalesce('frete_inter_valor', 'set__ceg__frete_inter'),
+        taxa_ef=Coalesce('taxa_aduaneira_valor', 'set__ceg__taxa_aduaneira'),
+    ).filter(SLOT_PRONTO)
+
+
+def itens_prontos(gom, participant_ids):
+    """Itens prontos de cada joiner da página: {participant_id: [{'img', 'nome', 'origem'}]}."""
+    itens = {pid: [] for pid in participant_ids}
+    slots = _slots_prontos(gom).filter(claimed_by__in=participant_ids).select_related(
+        'item_definition', 'set__ceg').order_by('set__ceg__title', 'id')
+    for s in slots:
+        itens[s.claimed_by_id].append({'img': s.item_definition.image_url or s.set.ceg.banner_url or '',
+                                       'nome': s.item_definition.name, 'origem': s.set.ceg.title})
+    avulsos = ItemIndividual.objects.for_gom(gom).filter(AVULSO_PRONTO, comprador__in=participant_ids).order_by('id')
+    for i in avulsos:
+        itens[i.comprador_id].append({'img': i.image_display_url, 'nome': i.nome, 'origem': 'Pedido individual'})
+    return itens

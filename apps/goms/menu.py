@@ -15,7 +15,7 @@ GOM_MENU = [
     ('mensagens', 'Mensagens', 'message-square', 'gom_mensagens', ('mensagens.responder',), ('gom_mensagens',)),
     ('caixas', 'Caixas', 'plane', 'caixas_dashboard', ('caixas.editar', 'caixas.valores', 'caixas.etapa'),
      ('caixas_dashboard', 'caixa_create', 'caixa_update', 'caixa_transfer_unclaimed_vitrine')),
-    ('envios', 'Envios', 'truck', 'envios_nacionais', ('envios.pacotes', 'gom.envio'), ('envios_nacionais',)),
+    ('envios', 'Envios', 'truck', 'envios_nacionais', ('envios.pacotes', 'gom.envio'), ('envios_nacionais', 'montar_pacote')),
     ('joiners', 'Joiners', 'users', 'consulta_joiner', ('pedidos.ver',), ('consulta_joiner',)),
     ('repasses', 'Repasses', 'arrow-left-right', 'gom_repasses', ('pedidos.editar',), ('gom_repasses',)),
     ('relatorios', 'Relatórios', 'chart-column', 'sales_report', ('analytics.ver',), ('sales_report', 'sales_report_alias', 'analytics_dashboard', 'lucro_cegs')),

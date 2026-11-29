@@ -39,11 +39,39 @@ class MontarPacoteTests(TestCase):
         # Maria: slot1 quitado + Momo (frete e taxa pagos); slot2 deve frete. Bia: só o sem caixa.
         self.assertEqual(prontos, {self.participant.id: 2, self.outra.id: 1})
 
-    def test_envios_mostra_o_botao_com_link_que_abre_empacotando(self):
+    def test_envios_leva_para_a_pagina_montar_pacote(self):
         page = self.client.get(reverse('envios_nacionais')).content.decode()
         self.assertIn('Montar pacote (2)', page)
-        self.assertIn(f'participant_id={self.participant.id}&empacotar=1', page)
+        self.assertIn(reverse('montar_pacote'), page)
         self.assertNotIn('Empacotar pelo joiner', page)
+
+    def test_pagina_mostra_cada_joiner_com_fotos_e_link_que_abre_empacotando(self):
+        res = self.client.get(reverse('montar_pacote'))
+        cards = list(res.context['page_obj'])
+        self.assertEqual([(p.id, p.prontos, len(p.itens)) for p in cards], [(self.participant.id, 2, 2), (self.outra.id, 1, 1)])
+        self.assertEqual((res.context['total_joiners'], res.context['total_itens']), (2, 3))
+        self.assertContains(res, f'participant_id={self.participant.id}&empacotar=1')
+        self.assertContains(res, 'Momo Photocard Fancy Rare')
+        self.assertContains(res, 'PAC-', msg_prefix='Bia já tem pacote em preparação')
+
+    def test_busca_por_nome_e_telefone(self):
+        url = reverse('montar_pacote')
+        self.assertEqual([p.id for p in self.client.get(url + '?q=bia').context['page_obj']], [self.outra.id])
+        self.assertEqual([p.id for p in self.client.get(url + '?q=99988-7766').context['page_obj']], [self.participant.id])
+        self.assertContains(self.client.get(url + '?q=ninguem'), 'Ninguém com itens prontos')
+
+    def test_pagina_em_partes(self):
+        from apps.cegs import montar_pacote_views
+        montar_pacote_views.POR_PAGINA, antes = 1, montar_pacote_views.POR_PAGINA
+        try:
+            res = self.client.get(reverse('montar_pacote') + '?page=2')
+        finally:
+            montar_pacote_views.POR_PAGINA = antes
+        self.assertEqual([p.id for p in res.context['page_obj']], [self.outra.id])
+
+    def test_quem_nao_cuida_de_envios_nao_entra(self):
+        self.client.force_login(self.regular_user)
+        self.assertEqual(self.client.get(reverse('montar_pacote')).status_code, 403)
 
     def test_consulta_360_mostra_atalhos_so_sem_joiner_escolhido(self):
         url = reverse('consulta_joiner')

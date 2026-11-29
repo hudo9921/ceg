@@ -26,6 +26,7 @@
                 <a role="menuitem" href="{{ url_exportar }}?etapa=ENVIADO" class="block rounded-xl px-2.5 py-2 text-sm font-semibold no-underline text-ui-text hover:bg-ui-accent-soft" @click="aberto = false">Enviados (com rastreio)</a>
             </div>
         </div>
-        {% include 'cegs/partials/_envios_montar_pacote.html' %}
+        <a href="{% url 'montar_pacote' %}" class="ui-btn ui-btn-ghost" title="Empacotar sem pedido do joiner (ex.: entrega em mãos)">
+            <i data-lucide="package-plus" class="w-4 h-4" stroke-width="1.75"></i>Montar pacote{% if montar_pacote_joiners %} ({{ montar_pacote_joiners }}){% endif %}</a>
     </div>
 </header>

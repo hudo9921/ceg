@@ -481,7 +481,7 @@ class EnviosNacionaisDashboardView(StaffRequiredMixin, View):
             'feedback_filter': feedback_filter,
             'search_query': search_query,
             'configuracao_envio': ConfiguracaoEnvio.get_for_gom(request.active_gom),
-            'joiners_prontos': joiners_prontos(request.active_gom),
+            'montar_pacote_joiners': len(joiners_prontos(request.active_gom)),
         })
 
 
