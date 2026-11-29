@@ -91,15 +91,14 @@
         </div>
     </div>
 
-    <!-- Chips de Acesso Rápido a Joiners com Mais Itens Livres -->
-    {% if participants_with_counts and not selected_participant %}
+    <!-- Atalhos: quem tem itens prontos (pagos e no Brasil); abre já com o empacotamento -->
+    {% if joiners_prontos and not selected_participant %}
         <div class="flex flex-wrap items-center gap-2">
-            <span class="ui-label mr-1">Com itens para empacotar:</span>
-            {% for p in participants_with_counts|slice:":8" %}
-                <a href="{% url 'consulta_joiner' %}?participant_id={{ p.id }}"
-                   class="ui-chip no-underline">
+            <span class="ui-label mr-1">Prontos para empacotar:</span>
+            {% for p in joiners_prontos|slice:":8" %}
+                <a href="{% url 'consulta_joiner' %}?participant_id={{ p.id }}&empacotar=1" class="ui-chip no-underline">
                     <span>{{ p.display_name }}</span>
-                    <span class="ui-mono text-[12px] opacity-70">{{ p.unpacked_slots|add:p.unpacked_mercari }}</span>
+                    <span class="ui-mono text-[12px] opacity-70">{{ p.prontos }}</span>
                 </a>
             {% endfor %}
         </div>

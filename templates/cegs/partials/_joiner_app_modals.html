@@ -46,6 +46,15 @@ window.joinerModalMethods = {
         this.openPackagingModal();
     },
 
+    packReadyFromUrl() {
+        // Vindo de "Montar pacote" (?empacotar=1): abre o empacotamento uma vez e tira o parâmetro do endereço.
+        const url = new URL(location.href);
+        if (url.searchParams.get('empacotar') !== '1') return;
+        url.searchParams.delete('empacotar');
+        history.replaceState(null, '', url);
+        if (this.items.some(it => it.pode_empacotar)) this.packReady();
+    },
+
     openPackagingModal() {
         if (!this.selectedUids.length) return;
         this.packagingModalOpen = true;

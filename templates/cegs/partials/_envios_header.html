@@ -3,7 +3,7 @@
     <div class="space-y-2 max-w-2xl">
         <p class="ui-label">Envios nacionais</p>
         <h1 class="ui-disp text-4xl">Pacotes</h1>
-        <p class="ui-muted text-[15px]">Pedidos dos joiners, cotação de frete, despacho com rastreio, entregas e avaliações.</p>
+        <p class="ui-muted text-[15px]">Pedidos dos joiners, frete, despacho com rastreio, entregas e avaliações.</p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
         <div class="ui-toggle" role="group" aria-label="Como mostrar os pacotes">
@@ -26,6 +26,6 @@
                 <a role="menuitem" href="{{ url_exportar }}?etapa=ENVIADO" class="block rounded-xl px-2.5 py-2 text-sm font-semibold no-underline text-ui-text hover:bg-ui-accent-soft" @click="aberto = false">Enviados (com rastreio)</a>
             </div>
         </div>
-        <a href="{% url 'consulta_joiner' %}" class="ui-btn ui-btn-ghost">Empacotar pelo joiner</a>
+        {% include 'cegs/partials/_envios_montar_pacote.html' %}
     </div>
 </header>
