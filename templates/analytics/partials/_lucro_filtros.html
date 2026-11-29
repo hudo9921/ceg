@@ -1,0 +1,57 @@
+{% comment %}
+Filtros do Lucro por CEG (apps/analytics/lucro_views.py:ler_filtros). GET: o link pode ser compartilhado e o CSV usa os
+mesmos filtros. Mudar um seletor já aplica; datas e busca aplicam com Enter ou "Aplicar".
+{% endcomment %}
+<form method="get" class="ui-card p-4 sm:p-5 space-y-4" aria-label="Filtros" x-data @change="if ($event.target.dataset.auto !== undefined) $el.requestSubmit()">
+    {# Antes dos atalhos: um clique num atalho manda o valor dele depois deste, e o último vale. #}
+    {% if f.periodo != 'datas' and f.periodo != 'tudo' %}<input type="hidden" name="periodo" value="{{ f.periodo }}">{% endif %}
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Período (data de criação da CEG)">
+        <span class="ui-label mr-1 inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5" stroke-width="1.75"></i>Criadas em</span>
+        {% for v, l in periodos %}
+            <button type="submit" name="periodo" value="{{ v }}" class="ui-chip {% if f.periodo == v %}is-on{% endif %}"
+                    {% if f.periodo == v %}aria-pressed="true"{% endif %} @click="$el.form.de.value = ''; $el.form.ate.value = ''">{{ l }}</button>
+        {% endfor %}
+        <span class="inline-flex items-center gap-1.5 {% if f.periodo == 'datas' %}ui-chip is-on{% endif %}">
+            <label class="sr-only" for="lucro-de">De</label>
+            <input id="lucro-de" type="date" name="de" value="{{ f.de }}" class="ui-input !w-auto !py-1.5 text-[13px]" data-auto>
+            <span class="ui-muted text-[13px]">até</span>
+            <label class="sr-only" for="lucro-ate">Até</label>
+            <input id="lucro-ate" type="date" name="ate" value="{{ f.ate }}" class="ui-input !w-auto !py-1.5 text-[13px]" data-auto>
+        </span>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 items-end">
+        <label class="block space-y-1.5 lg:col-span-2"><span class="ui-label">Buscar CEG</span>
+            <span class="relative block">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-3.5 ui-muted" stroke-width="1.75"></i>
+                <input type="search" name="q" value="{{ f.q }}" class="ui-input w-full pl-10" placeholder="Título, era ou grupo">
+            </span></label>
+        <label class="block space-y-1.5"><span class="ui-label">Grupo</span>
+            <select name="grupo" class="ui-input w-full" data-auto>
+                <option value="">Todos os grupos</option>
+                {% for g in grupos %}<option value="{{ g.id }}" {% if f.grupo == g.id|stringformat:'s' %}selected{% endif %}>{{ g.name }}</option>{% endfor %}
+            </select></label>
+        <label class="block space-y-1.5"><span class="ui-label">Situação</span>
+            <select name="situacao" class="ui-input w-full" data-auto>
+                <option value="">Todas</option>
+                {% for v, l in situacoes %}<option value="{{ v }}" {% if f.situacao == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+            </select></label>
+        <label class="block space-y-1.5"><span class="ui-label">Custo</span>
+            <select name="custo" class="ui-input w-full" data-auto>
+                <option value="">Com e sem custo</option>
+                <option value="com" {% if f.custo == 'com' %}selected{% endif %}>Só com custo</option>
+                <option value="sem" {% if f.custo == 'sem' %}selected{% endif %}>Só sem custo</option>
+            </select></label>
+    </div>
+
+    <div class="flex flex-wrap items-end gap-2">
+        <label class="block space-y-1.5"><span class="ui-label">Ordenar por</span>
+            <select name="ordem" class="ui-input w-full" data-auto>
+                {% for v, l in ordens %}<option value="{{ v }}" {% if f.ordem == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+            </select></label>
+        <button type="submit" class="ui-btn ui-btn-primary"><i data-lucide="filter" class="w-4 h-4" stroke-width="1.75"></i>Aplicar</button>
+        {% if f.ativos %}<a href="{% url 'lucro_cegs' %}" class="ui-btn ui-btn-ghost"><i data-lucide="x" class="w-4 h-4" stroke-width="1.75"></i>Limpar filtros</a>{% endif %}
+        <a href="?{% if query %}{{ query }}&{% endif %}formato=csv" class="ui-btn ui-btn-ghost ml-auto" title="Baixa as CEGs filtradas, abre no Excel ou Google Planilhas">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4" stroke-width="1.75"></i>Exportar CSV</a>
+    </div>
+</form>
