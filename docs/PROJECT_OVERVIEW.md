@@ -30,7 +30,7 @@ ceg/
 │   ├── avisos/           # Notificações push no celular (Web Push/VAPID), service worker e manifesto do app
 │   ├── analytics/        # Dashboards gerenciais, DRE de vendas, ocupação e velocidade de claims
 │   ├── auth_otp/         # Autenticação sem senha via WhatsApp (Evolution API v2.3.0)
-│   └── core/             # Controle de acesso único (permissions.py) + matriz de permissões das rotas; demo/ = demonstração local (docs/DEMO.md)
+│   └── core/             # Controle de acesso único (permissions.py) + matriz de permissões das rotas
 ├── templates/            # Arquitetura modular (< 200 linhas) em subpastas com partials/
 ├── static/               # Imagens e assets estáticos
 └── docs/                 # Documentação modularizada do sistema

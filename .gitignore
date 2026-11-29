@@ -35,5 +35,3 @@ mysterious-fermi/
 
 # Cache das APIs usadas por build_catalog_seed
 .catalog_cache/
-demo.sqlite3
-demo.sqlite3-journal
