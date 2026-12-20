@@ -1,0 +1,16 @@
+{% comment %}Passo 1 do login do joiner: e-mail. Conta nova ou antiga, o caminho é o mesmo (apps/participants/login_views.py).{% endcomment %}
+<form action="{% url 'login_otp' %}" method="POST" class="space-y-4">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="send_code">
+    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+
+    <label class="block space-y-1.5">
+        <span class="ui-label">Seu e-mail</span>
+        <input type="email" name="email" required autofocus autocomplete="email" inputmode="email"
+               value="{{ email|default:'' }}" placeholder="voce@email.com" class="ui-input w-full !text-lg">
+        <span class="block ui-muted text-[13px]">Primeira vez? É só usar o seu e-mail: a conta é criada quando você confirmar o código.</span>
+    </label>
+
+    <button type="submit" class="ui-btn ui-btn-primary w-full">
+        <i data-lucide="mail" class="w-4 h-4" stroke-width="1.75"></i>Receber código no e-mail</button>
+</form>

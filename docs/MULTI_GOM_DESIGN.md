@@ -45,7 +45,7 @@ A hierarquia atual não muda (item → `ceg.pix_key`; frete/taxa → caixa → C
 
 ### 2.4. Joiners entre GOMs (LGPD)
 - O GOM só enxerga participantes com **vínculo** com ele: claim, item, voto ou pacote de uma CEG/caixa dele (`Participant.objects.for_gom(gom)`).
-- O cadastro em massa de um WhatsApp que já existe **vincula sem revelar** nada de outro GOM.
+- **A equipe não cria contas** (desde 2026-12-20): o joiner se cadastra com e-mail; a equipe acha a conta pelo telefone **exato** (mostra só o e-mail mascarado) e só aloca quem já existe (`apps/participants/contas.py`).
 - Nome e WhatsApp são do joiner: o GOM só edita os dados de quem ainda nunca fez login. Depois disso, só o próprio joiner altera.
 
 ### 2.6. Arquivo de GOM (começar do zero sem perder nada)

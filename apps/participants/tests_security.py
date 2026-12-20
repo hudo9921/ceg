@@ -12,6 +12,11 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+import re
+
+from django.core import mail
+
+from apps.auth_otp.email_login import enviar_codigo
 from apps.auth_otp.models import WhatsAppOTP
 from apps.auth_otp.services import OTPService, MAX_FAILED_VERIFICATIONS_PER_DAY
 from apps.cegs.models import CEG, CEGItemDefinition, CEGSet, ItemSlot, CEGInterestVote
@@ -21,31 +26,28 @@ from apps.participants.models import Participant, Claim
 
 AJAX = {'HTTP_X_REQUESTED_WITH': 'XMLHttpRequest'}
 PHONE = '5511912345678'
+EMAIL = 'bia@exemplo.com'
 
 
 class OTPLeakTests(TestCase):
-    def test_ajax_send_otp_never_returns_code_in_production(self):
-        res = self.client.post('/me/login/', {'action': 'send_otp', 'phone': PHONE}, **AJAX)
-        data = res.json()
-        self.assertTrue(data['success'])
-        self.assertNotIn('dev_code', data)
-        code = WhatsAppOTP.objects.get(phone=PHONE).code
+    """O código do e-mail nunca aparece na página, a não ser em desenvolvimento com o e-mail no console."""
+    def test_production_never_shows_code(self):
+        res = self.client.post('/me/login/', {'action': 'send_code', 'email': EMAIL}, follow=True)
+        self.assertIsNone(res.context['dev_code'])
+        self.assertEqual(len(mail.outbox), 1)
+        code = re.search(r'([0-9]{6})', mail.outbox[0].body).group(1)
         self.assertNotIn(code, res.content.decode())
 
-    @override_settings(DEBUG=True, WHATSAPP_PROVIDER='evolution')
-    def test_debug_with_real_provider_does_not_expose_code(self):
-        from unittest import mock
-        with mock.patch('apps.auth_otp.services.get_whatsapp_provider') as provider:
-            provider.return_value.send_message.return_value = True
-            res = self.client.post('/me/login/', {'action': 'send_otp', 'phone': PHONE}, **AJAX)
-        self.assertNotIn('dev_code', res.json())
-        res = self.client.get(f'/me/login/?step=verify&phone={PHONE}')
+    @override_settings(DEBUG=True, EMAIL_HOST='smtp.example.com',
+                       EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+    def test_debug_with_real_email_does_not_expose_code(self):
+        res = self.client.post('/me/login/', {'action': 'send_code', 'email': EMAIL}, follow=True)
         self.assertIsNone(res.context['dev_code'])
 
-    @override_settings(DEBUG=True, WHATSAPP_PROVIDER='console')
+    @override_settings(DEBUG=True, EMAIL_HOST='')
     def test_local_dev_console_still_shows_code(self):
-        res = self.client.post('/me/login/', {'action': 'send_otp', 'phone': PHONE}, **AJAX)
-        self.assertEqual(res.json()['dev_code'], WhatsAppOTP.objects.get(phone=PHONE).code)
+        res = self.client.post('/me/login/', {'action': 'send_code', 'email': EMAIL}, follow=True)
+        self.assertRegex(res.context['dev_code'] or '', r'^[0-9]{6}$')
 
 
 class OTPRateLimitTests(TestCase):
@@ -101,10 +103,13 @@ class OTPRateLimitTests(TestCase):
 
 
 class LoginRedirectAndSessionTests(TestCase):
+    def setUp(self):
+        self.conta = Participant.objects.create(name='Bia', whatsapp=PHONE, email=EMAIL)
+
     def _verify(self, next_url):
-        _, _, code = OTPService.send_otp(PHONE)
+        _, _, code = enviar_codigo(EMAIL)
         return self.client.post('/me/login/', {
-            'action': 'verify_otp', 'phone': PHONE, 'code': code, 'next': next_url,
+            'action': 'verify_code', 'email': EMAIL, 'code': code, 'next': next_url,
         })
 
     def test_protocol_relative_next_is_rejected(self):
@@ -129,7 +134,7 @@ class LoginRedirectAndSessionTests(TestCase):
         self.assertNotEqual(before, self.client.session.session_key)
         self.assertEqual(
             self.client.session['participant_id'],
-            Participant.objects.get(whatsapp=PHONE).id,
+            self.conta.id,
         )
 
     def test_logout_clears_participant(self):

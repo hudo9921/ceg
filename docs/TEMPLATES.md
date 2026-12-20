@@ -17,7 +17,7 @@
   `|thumb` aponta para a versão WebP de 640 px (só para imagens hospedadas por nós; URLs externas passam intactas) e `data-full` é o fallback automático se a miniatura faltar. Banners do topo da página e telas de recorte usam a imagem original, sem lazy.
 - **Sem CDN de terceiros:** novas bibliotecas vão para `static/vendor/` (com versão no nome) e são referenciadas com `{% static %}`; o teste `apps.core.tests_security_headers` falha se um template carregar script externo.
 - **Zero Emojis Brutos:** Substituir ícones de texto/emojis por componentes Lucide equivalentes. Exceção: o texto gerado para colar em redes sociais ("Gerar Texto"). Ainda há símbolos soltos (✓, ✕, ★, ⚠) em telas antigas, como `_joiner_package_card.html`, `_status_section_pagos_cards.html`, `_caixa_detail_tab_rateio.html` e `_joiner_item_row.html`; troque por Lucide ao mexer nelas.
-- **Arquivos acima de 200 linhas (dívida antiga, não aumentar):** `_detail_admin_modals.html` (~1850), `_detail_app_script.html` (~1710), `_creations_app_script.html` (~1310), `base.html` (~700), `_crop_studio_modal.html`, `_bulk_create_app_script.html`, `_creations_action_cards.html` e `_allocator_app_matrix.html`. Ao alterar um deles, mova o trecho mexido para um partial novo (como `_detail_era_picker.html`).
+- **Arquivos acima de 200 linhas (dívida antiga, não aumentar):** `_detail_admin_modals.html` (~1850), `_detail_app_script.html` (~1710), `_creations_app_script.html` (~1310), `base.html` (~700), `_crop_studio_modal.html`, `_creations_action_cards.html` e `_allocator_app_matrix.html`. Ao alterar um deles, mova o trecho mexido para um partial novo (como `_detail_era_picker.html`).
 - **Micro-interações:** Sombras sutis (`shadow-xs`, `shadow-sm`), botões elásticos com `active:scale-[0.98]` e gradientes em pílula.
 
 ---
@@ -220,8 +220,7 @@
   - `components/_busca_rapida.html`: busca rápida da equipe (Ctrl+K / ⌘K, "Buscar" no menu do painel e lupa no topo do celular). Páginas do menu filtradas no navegador; joiners (`pedidos.ver`), CEGs, caixas e pacotes de `/painel/busca/` (`apps/goms/busca.py`), cada grupo só com a permissão da área. Joiner abre o painel lateral.
   - `components/_menu_mais.html`: folha do "Mais" no celular com o que a barra lateral tem e não cabe nas abas (Repasses, GOMs, Seguindo, painel do GOM, plataforma, conta).
   - As seções e qual está ativa vêm de `apps/core/context_processors.frontend` (`joiner_nav`, `nav_section`).
-- **Cadastro em Massa de Participantes (`bulk_create.html` — 30 linhas):**
-  - `_bulk_create_header.html`, `_bulk_create_tabs_nav.html`, `_bulk_create_tab_paste.html`, `_bulk_create_tab_table.html`, `_bulk_create_tab_recent.html`, `_bulk_create_toast.html`, `_bulk_create_app_script.html`.
+- **Cadastro em Massa de Participantes:** removido em 2026-12-20 (a equipe não cria contas de joiner).
 - **Gestão do Bot WhatsApp (`whatsapp_manager.html` — 21 linhas):**
   - `_whatsapp_header.html`, `_whatsapp_status_device.html`, `_whatsapp_test_send.html`, `_whatsapp_app_script.html`.
   - `_whatsapp_resumo.html`: desde quando/por que o bot caiu e códigos de login pedidos/usados (24 h, 7 dias, últimos com telefone mascarado), de `apps/auth_otp/status.py`. O menu da plataforma mostra "off" no Bot do WhatsApp quando está desconectado (cache de 60 s).
@@ -269,11 +268,11 @@
   - `_layout.html`: moldura comum (ícone, título, botão Sair); `_token_field.html`: campo do código + botão.
   - `setup.html` (QR code + chave manual), `verify.html` (código do app ou de recuperação), `backup_codes.html` (exibidos uma única vez), `manage.html` (status e gerar novos códigos).
   - `templates/admin/base_site.html`: adiciona o link "Segurança (2FA)" na barra do Django Admin.
-- **Identificação por WhatsApp (`login_otp.html` — 145 linhas):**
-  - Tela compacta de autenticação OTP com detecção de DDI internacional e 100% Lucide Icons.
+- **Entrar com e-mail (`login_otp.html`):** passo do e-mail (`_login_email.html`) e passo do código (`_login_code.html`, caixa "Modo dev" só em desenvolvimento).
+- **Completar cadastro (`participants/cadastro.html`):** nome e telefone obrigatórios, apelido e @ opcionais; aparece depois do primeiro login.
 
 ### Telas de entrada no visual novo (P5a)
-- `participants/login_otp.html` + `partials/_login_phone.html` / `_login_code.html`: entrar com WhatsApp (número → código).
+- `participants/login_otp.html` + `partials/_login_email.html` / `_login_code.html`: entrar com e-mail (e-mail → código); `participants/cadastro.html`.
 - `core/two_factor/_layout.html`: moldura de login da equipe, convite e 2FA (`ui-card`); `_token_field.html`: campo do código.
 - `goms/login.html`, `goms/invite_accept.html`, `core/two_factor/setup|verify|backup_codes|manage.html`.
 - `goms/public_page.html` + `partials/_loja_*.html`: página pública do GOM (loja). `participants/privacidade.html`: política.

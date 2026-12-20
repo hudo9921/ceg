@@ -1,4 +1,4 @@
-from apps.goms.joiners import apply_profile_updates
+from apps.participants.contas import conta_da_reserva
 import logging
 from decimal import Decimal
 from typing import List, Dict, Any, Optional
@@ -73,7 +73,7 @@ class PollingDemandService:
             raise PollingError("Nenhum integrante/item selecionado para votar.")
 
         cleaned_phone = clean_phone_number(phone)
-        if not cleaned_phone:
+        if not cleaned_phone and participant is None:
             raise PollingError("Número de WhatsApp inválido.")
 
         name_clean = (name or "").strip()
@@ -83,19 +83,8 @@ class PollingDemandService:
 
         with transaction.atomic():
             # 1. Localiza ou cria o participante
-            participant, created = Participant.objects.get_or_create(
-                whatsapp=cleaned_phone,
-                defaults={
-                    'name': name_clean or f"Participante {cleaned_phone[-4:]}",
-                    'username': username_clean,
-                    'social_handle': social_clean,
-                }
-            )
-
-            # Atualiza dados cadastrais se fornecidos
-            # Cadastro do joiner que já fez login é dele (apps.goms.joiners).
-            apply_profile_updates(participant, name=name_clean, username=username_clean,
-                                  social_handle=social_clean)
+            # Quem vota: a conta recebida (ou a deste telefone). Nunca cria conta (apps/participants/contas.py).
+            participant = conta_da_reserva(participant, cleaned_phone, erro=PollingError)
 
             # 2. Valida itens pertencentes a esta CEG
             valid_items = list(

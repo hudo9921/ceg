@@ -14,198 +14,9 @@ from .items_panel import build_items, repasses_por_vaga, repasses_recebidos, sta
 from apps.goms.arquivo import corte_avisos
 
 from .gom_panel import gom_pix_defaults, goms_summary, mercari_pix_by_gom, shipping_configs_by_gom
-from .services import BulkParticipantService
-from apps.auth_otp.models import WhatsAppOTP
-from apps.auth_otp.services import OTPService
 from .session_auth import (
     login_participant, logout_participant, safe_next_url, get_client_ip, can_expose_dev_otp,
 )
-from apps.core.permissions import StaffRequiredMixin
-
-
-class BulkParticipantCreateView(StaffRequiredMixin, View):
-    """
-    Interface para cadastro de participantes em massa.
-    Permite colar linhas (Excel, Sheets, CSV, TSV) ou usar grade dinâmica interativa,
-    com suporte robusto a números brasileiros (DDD 9 dígitos) e internacionais (+DDI).
-    """
-    gom_permission = 'pedidos.editar'
-
-    def get(self, request):
-        known = Participant.objects.for_gom(request.active_gom)
-        recent_participants = known.order_by('-created_at')[:25]
-        total_participants = known.count()
-        with_twitter = known.exclude(social_handle='').count()
-
-        return render(request, 'participants/bulk_create.html', {
-            'recent_participants': recent_participants,
-            'total_participants': total_participants,
-            'with_twitter': with_twitter,
-        })
-
-    def post(self, request):
-        is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.content_type == 'application/json'
-
-        if request.content_type == 'application/json':
-            try:
-                data = json.loads(request.body.decode('utf-8'))
-            except Exception:
-                return JsonResponse({'success': False, 'message': 'JSON inválido.'}, status=400)
-            action = data.get('action', 'save')
-            raw_text = data.get('raw_text', '')
-            items = data.get('items', [])
-            default_ddi = str(data.get('default_ddi', '55')).strip() or '55'
-            update_existing = bool(data.get('update_existing', True))
-        else:
-            action = request.POST.get('action', 'save')
-            raw_text = request.POST.get('raw_text', '')
-            items_json = request.POST.get('items_json', '')
-            items = json.loads(items_json) if items_json else []
-            default_ddi = str(request.POST.get('default_ddi', '55')).strip() or '55'
-            update_existing = request.POST.get('update_existing', 'true').lower() in ('true', '1', 'yes', 'on')
-
-        # Ação 1: Apenas pré-visualizar / parsear linhas coladas
-        if action == 'parse':
-            parsed_items = BulkParticipantService.parse_pasted_text(raw_text, default_ddi=default_ddi)
-            # Verifica quais já existem no banco
-            for item in parsed_items:
-                if item.get('whatsapp'):
-                    existing = Participant.objects.filter(whatsapp=item['whatsapp']).first()
-                    item['already_exists'] = bool(existing)
-                    item['existing_name'] = existing.name if existing else ''
-                    item['existing_handle'] = existing.social_handle if existing else ''
-                else:
-                    item['already_exists'] = False
-                    item['existing_name'] = ''
-                    item['existing_handle'] = ''
-            return JsonResponse({'success': True, 'items': parsed_items, 'total': len(parsed_items)})
-
-        # Ação 2: Salvar no banco (direto do texto colado ou do array de itens)
-        if not items and raw_text:
-            items = BulkParticipantService.parse_pasted_text(raw_text, default_ddi=default_ddi)
-
-        if not items:
-            msg = "Nenhum participante válido foi informado para cadastro."
-            if is_ajax:
-                return JsonResponse({'success': False, 'message': msg}, status=400)
-            messages.error(request, msg)
-            return redirect('bulk_participant_create')
-
-        report = BulkParticipantService.bulk_create_or_update(
-            items=items,
-            update_existing=update_existing,
-            default_ddi=default_ddi,
-            gom=request.active_gom,
-        )
-
-        created_c = report['created_count']
-        updated_c = report['updated_count']
-        errors_c = report['errors_count']
-
-        success_msg = f"Sucesso: {created_c} novo(s) participante(s) cadastrado(s)"
-        if updated_c:
-            success_msg += f" e {updated_c} atualizado(s)"
-        success_msg += "."
-
-        if errors_c:
-            success_msg += f" ({errors_c} linha(s) ignorada(s) por dados incompletos)."
-
-        if is_ajax:
-            return JsonResponse({
-                'success': True,
-                'message': success_msg,
-                'created_count': created_c,
-                'updated_count': updated_c,
-                'errors_count': errors_c,
-                'errors': report['errors'],
-            })
-
-        messages.success(request, success_msg)
-        return redirect('bulk_participant_create')
-
-
-
-
-class LoginOtpView(View):
-    def get(self, request):
-        next_url = safe_next_url(request, request.GET.get('next', ''), default='')
-        if request.session.get('participant_id'):
-            return redirect(next_url or 'my_claims')
-        phone = request.GET.get('phone', '').strip()
-        step = request.GET.get('step', 'phone')
-
-        formatted_phone_display = ""
-        if phone:
-            cleaned = clean_phone_number(phone)
-            dummy = Participant(whatsapp=cleaned)
-            formatted_phone_display = dummy.formatted_phone
-
-        dev_code = None
-        if can_expose_dev_otp() and step == 'verify' and phone:
-            cleaned = clean_phone_number(phone)
-            latest = WhatsAppOTP.objects.filter(phone=cleaned, is_used=False).first()
-            if latest and latest.is_valid():
-                dev_code = latest.code
-
-        return render(request, 'participants/login_otp.html', {
-            'phone': phone,
-            'formatted_phone': formatted_phone_display,
-            'step': step,
-            'next_url': next_url,
-            'dev_code': dev_code,
-        })
-
-    def post(self, request):
-        action = request.POST.get('action')
-        phone = request.POST.get('phone', '').strip()
-        next_url = safe_next_url(
-            request, request.POST.get('next', '') or request.GET.get('next', ''), default=''
-        )
-        is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
-
-        if action == 'send_otp':
-            success, msg, dev_code = OTPService.send_otp(phone, ip_address=get_client_ip(request))
-            if is_ajax:
-                payload = {'success': success, 'message': msg}
-                if can_expose_dev_otp():
-                    payload['dev_code'] = dev_code
-                return JsonResponse(payload)
-            if success:
-                messages.success(request, msg)
-                query = f"step=verify&phone={clean_phone_number(phone)}"
-                if next_url:
-                    from urllib.parse import quote
-                    query += f"&next={quote(next_url)}"
-                return redirect(f"/me/login/?{query}")
-            else:
-                messages.error(request, msg)
-                return render(request, 'participants/login_otp.html', {'phone': phone, 'step': 'phone', 'next_url': next_url})
-
-        elif action == 'verify_otp':
-            code = request.POST.get('code', '').strip()
-            success, msg, participant = OTPService.verify_otp(phone, code)
-
-            target_redirect = next_url or '/me/'
-
-            if is_ajax:
-                if success and participant:
-                    login_participant(request, participant)
-                    return JsonResponse({'success': True, 'message': msg, 'redirect_url': target_redirect})
-                return JsonResponse({'success': False, 'message': msg})
-
-            if success and participant:
-                login_participant(request, participant)
-                messages.success(request, f"Bem-vindo(a), {participant.display_name}!")
-                return redirect(target_redirect)
-            else:
-                messages.error(request, msg)
-                return render(request, 'participants/login_otp.html', {
-                    'phone': phone,
-                    'step': 'verify',
-                    'next_url': next_url
-                })
-
-        return redirect('login_otp')
 
 
 class ProfileUpdateView(View):
@@ -235,7 +46,12 @@ class ProfileUpdateView(View):
         participant.name = name
         participant.username = username
         participant.social_handle = social_handle
-        participant.save(update_fields=['name', 'username', 'social_handle'])
+        campos = ['name', 'username', 'social_handle']
+        telefone = clean_phone_number(request.POST.get('whatsapp', '').strip())
+        if telefone and len(telefone) >= 10:  # contato informado pelo joiner (a equipe acha a conta por ele)
+            participant.whatsapp = telefone
+            campos.append('whatsapp')
+        participant.save(update_fields=campos)
 
         messages.success(request, f"✨ Perfil atualizado com sucesso, {participant.display_name}!")
         return redirect('my_claims')
@@ -1155,7 +971,7 @@ class ConfirmarEntregaPacoteView(View):
     def post(self, request, pacote_id):
         participant_id = request.session.get('participant_id')
         if not participant_id:
-            messages.error(request, "Você precisa estar conectado com seu WhatsApp para confirmar a entrega.")
+            messages.error(request, "Entre na sua conta para confirmar a entrega.")
             return redirect('login_otp')
 
         participant = get_object_or_404(Participant, id=participant_id)
@@ -1191,7 +1007,7 @@ class SolicitarEnvioNacionalView(View):
     def post(self, request):
         participant_id = request.session.get('participant_id')
         if not participant_id:
-            messages.error(request, "Você precisa estar conectado com seu WhatsApp para solicitar o envio.")
+            messages.error(request, "Entre na sua conta para solicitar o envio.")
             return redirect('login_otp')
 
         participant = get_object_or_404(Participant, id=participant_id)

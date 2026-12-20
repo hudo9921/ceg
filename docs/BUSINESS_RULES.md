@@ -121,6 +121,14 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 
 ## 🔐 7. Identidade do Joiner & Login por OTP
 
+> **Desde 2026-12-20 o login é por código no e-mail** (`apps/auth_otp/email_login.py`). O e-mail
+> (`Participant.email`, único) é a identidade; o telefone é só contato e pode repetir. Limites: 3 códigos por e-mail a
+> cada 15 min, 10 por dia, 20 por IP por hora, 5 tentativas por código e 10 erros por dia travam o e-mail. O código só
+> aparece na tela com `DEBUG=True` e sem `EMAIL_HOST`. Contas sem e-mail são deslogadas e contas sem nome/telefone vão
+> para `/me/cadastro/`. **A equipe nunca cria conta de joiner:** reservas, votos, compras avulsas e o alocador recebem
+> um `participant` já existente, escolhido por id (`participant_id`) ou pelo telefone exato
+> (`apps/participants/contas.py`). As regras abaixo sobre WhatsApp ficaram como histórico.
+
 1. **Fonte única de identidade:**
    - O `participant_id` da sessão só é gravado por `apps/participants/session_auth.py:login_participant()`, chamado após verificar o OTP. A chave da sessão é rotacionada (`cycle_key`) nesse momento.
    - Claims (`ClaimSlotView`, `BulkClaimView`) e votos de enquete (`CEGVoteView`) de joiners usam **sempre** o WhatsApp da sessão. O campo `whatsapp` do request é ignorado; só o staff pode reservar ou votar em nome de outro número.

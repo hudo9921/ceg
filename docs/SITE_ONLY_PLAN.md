@@ -1,6 +1,6 @@
 # Tudo no site — Plano (sem Google Forms e sem WhatsApp)
 
-> Status: **S1, S2 e S5 entregues** (2026-11-25); **S4 (push) entregue** em 2026-11-26 (`apps/avisos`; trocar de domínio exige o joiner ativar de novo). S3 (login) espera o domínio definitivo. Decisões já tomadas: pagamento pelo **modelo A** (Pix com valor exato +
+> Status: **S1, S2 e S5 entregues** (2026-11-25); **S4 (push) entregue** em 2026-11-26 (`apps/avisos`; trocar de domínio exige o joiner ativar de novo). **S3 entregue em versão enxuta** em 2026-12-20: login só por código no e-mail (Google e passkey ficam para depois). Decisões já tomadas: pagamento pelo **modelo A** (Pix com valor exato +
 > confirmação do GOM); login com **Google, passkey e código por e-mail**; **uma conta só** para joiner e equipe.
 > Primeiro passo: protótipo de Pagar → Gerar Pix → QR e da fila "Recebi" do GOM (board **PagamentosV2** do canvas).
 
@@ -70,6 +70,16 @@ exportação/anonimização LGPD incluem os endereços. O link do Google Forms s
 - A configuração de formulário (`ConfiguracaoEnvio.link_formulario_google`) sai da aba Envio; as instruções ficam.
 
 ## 4. S3 — Login novo (uma conta, várias entradas)
+
+> **Entregue (2026-12-20), versão enxuta:** o joiner entra só com **código no e-mail** (`/me/login/`,
+> `apps/auth_otp/email_login.py`, modelo `EmailOTP` guarda só o hash do código). O e-mail é a identidade
+> (`Participant.email`, único); o telefone virou só contato (não é mais único). Todos começam do zero: contas antigas
+> (sem e-mail) não entram mais e quem entra pela primeira vez completa o cadastro em `/me/cadastro/` (nome e telefone
+> obrigatórios; `CadastroPendenteMiddleware`). **A equipe não cria contas:** acha joiners pelo telefone exato
+> (`apps/participants/contas.py`) e só aloca quem já tem conta. O cadastro em massa saiu. Envio por SMTP do Gmail
+> (gratuito) com `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` e
+> `DEFAULT_FROM_EMAIL` no `.env`; sem `EMAIL_HOST` o e-mail vai para o console. O plano original segue abaixo.
+
 - **Uma conta por pessoa** (`User`), ligada ao `Participant`. Ser da equipe de um GOM é um papel na conta
   (`GomMembership`), sem login separado.
 - Entradas: **Google** (OAuth, gratuito), **passkey** (WebAuthn) e **código por e-mail** (envio num plano gratuito,

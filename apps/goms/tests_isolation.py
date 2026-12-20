@@ -108,7 +108,12 @@ class CrossGomIsolationTests(RouteFixtures, TestCase):
         self.assertEqual(res.context['all_participants'], [])
 
     def test_joiner_lookup_and_participant_lists_are_scoped(self):
+        # A busca acha a CONTA pelo telefone completo (a equipe aloca quem já tem conta), nunca por pedaço,
+        # e não traz nada do GOM A além de nome, @ e um pedaço do e-mail (apps/participants/contas.py).
         res = self.client.get('/api/participants/lookup/', {'phone': self.joiner.whatsapp})
+        self.assertTrue(res.json()['found'])
+        self.assertNotIn('@', res.json()['email'].split('***')[0])
+        res = self.client.get('/api/participants/lookup/', {'phone': self.joiner.whatsapp[-8:]})
         self.assertFalse(res.json()['found'])
         self.assertFalse(Participant.objects.for_gom(self.gom_b).filter(pk=self.joiner.pk).exists())
         self.assertTrue(Participant.objects.for_gom(self.gom_a).filter(pk=self.joiner.pk).exists())
