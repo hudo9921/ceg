@@ -100,6 +100,21 @@ class ArquivoGomTests(RouteFixtures, TestCase):
         remove_member(m_juno, val)
         self.assertFalse(GomMembership.objects.get(user=juno, gom=self.gom).is_active)
 
+    def test_aviso_de_gom_arquivado_nao_vai_por_push_nem_aparece(self):
+        from unittest import mock
+
+        from apps.participants.models import ParticipantNotification
+        novo, _ = arquivar(self.gom)
+        self._como_joiner()
+        with mock.patch('apps.avisos.push.para_joiner') as push:
+            ParticipantNotification.objects.create(participant=self.joiner, gom=self.gom, title='Velho', message='x')
+            push.assert_not_called()
+            ParticipantNotification.objects.create(participant=self.joiner, gom=novo, title='Novo', message='x')
+            ParticipantNotification.objects.create(participant=self.joiner, title='Plataforma', message='x')
+            self.assertEqual(push.call_count, 2)
+        titulos = [n.title for n in self.client.get('/me/').context['notifications']]
+        self.assertEqual(sorted(titulos), ['Novo', 'Plataforma'])
+
     def test_comando_so_mostra_sem_confirmar(self):
         out = StringIO()
         call_command('arquivar_gom', 'valcegs', '--equipe', 'Val:OWNER', 'Lisa:ADMIN', stdout=out)

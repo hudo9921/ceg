@@ -46,10 +46,10 @@ def checar_vaga(slot, dono, ignorar=None):
         raise RepasseError('Esta vaga já tem um repasse em andamento.')
 
 
-def _notificar_joiner(participante, titulo, mensagem):
+def _notificar_joiner(participante, titulo, mensagem, gom_id=None):
     from apps.participants.models import ParticipantNotification
     if participante:
-        ParticipantNotification.objects.create(participant=participante, title=titulo, message=mensagem, categoria='repasses',
+        ParticipantNotification.objects.create(participant=participante, title=titulo, message=mensagem, categoria='repasses', gom_id=gom_id,
                                                notification_type=ParticipantNotification.NotificationType.CLAIM_UPDATE)
 
 
@@ -84,7 +84,7 @@ def criar(dono, slot, whatsapp='', publico=False, recado=''):
         rep.save()
     if rep.para:
         _notificar_joiner(rep.para, 'Querem repassar um item para você',
-                          f'{dono.display_name} quer repassar {descricao(slot)} para você. Aceite ou recuse em Meus itens.')
+                          f'{dono.display_name} quer repassar {descricao(slot)} para você. Aceite ou recuse em Meus itens.', gom_id=rep.gom_id)
     return rep
 
 
@@ -112,7 +112,7 @@ def responder(rep, participante, aceitar):
     if aceitar:
         _notificar_gom(rep)
     else:
-        _notificar_joiner(rep.de, 'Repasse recusado', f'{participante.display_name} recusou {descricao(rep.slot)}.')
+        _notificar_joiner(rep.de, 'Repasse recusado', f'{participante.display_name} recusou {descricao(rep.slot)}.', gom_id=rep.gom_id)
     return rep
 
 
@@ -128,7 +128,7 @@ def pedir_publico(rep, participante):
         rep.save()
     _notificar_gom(rep)
     _notificar_joiner(rep.de, 'Pediram sua vaga',
-                      f'{participante.display_name} pediu {descricao(rep.slot)}. Agora o GOM decide.')
+                      f'{participante.display_name} pediu {descricao(rep.slot)}. Agora o GOM decide.', gom_id=rep.gom_id)
     return rep
 
 
@@ -140,7 +140,7 @@ def cancelar(rep, participante):
         rep.status, rep.resolvido_em = Repasse.Status.CANCELADO, timezone.now()
         rep.save()
     if rep.para:
-        _notificar_joiner(rep.para, 'Repasse cancelado', f'{rep.de.display_name} desistiu de repassar {descricao(rep.slot)}.')
+        _notificar_joiner(rep.para, 'Repasse cancelado', f'{rep.de.display_name} desistiu de repassar {descricao(rep.slot)}.', gom_id=rep.gom_id)
     return rep
 
 
@@ -166,9 +166,9 @@ def aprovar(rep, usuario):
         AuditService.log_event(AuditLog.EventType.SLOT_ASSIGNED, f'Repasse aprovado: de {rep.de.display_name} '
                                f'para {rep.para.display_name}', actor=usuario, participant=rep.para, slot=slot,
                                old_value=rep.de.whatsapp, new_value=rep.para.whatsapp, metadata={'repasse': rep.pk})
-    _notificar_joiner(rep.de, 'Repasse aprovado', f'{descricao(slot)} agora é de {rep.para.display_name}.')
+    _notificar_joiner(rep.de, 'Repasse aprovado', f'{descricao(slot)} agora é de {rep.para.display_name}.', gom_id=rep.gom_id)
     _notificar_joiner(rep.para, 'Item recebido por repasse',
-                      f'{descricao(slot)} agora é seu.' + (' Confira o que falta pagar em Meus itens.' if pendencias(slot) else ''))
+                      f'{descricao(slot)} agora é seu.' + (' Confira o que falta pagar em Meus itens.' if pendencias(slot) else ''), gom_id=rep.gom_id)
     return rep
 
 
@@ -187,7 +187,7 @@ def recusar(rep, usuario, motivo=''):
                                                                          usuario, motivo)
         rep.save()
     texto = f'O GOM recusou o repasse de {descricao(rep.slot)}.' + (f' Motivo: {motivo}' if motivo else '')
-    _notificar_joiner(quem, 'Repasse recusado', texto)
+    _notificar_joiner(quem, 'Repasse recusado', texto, gom_id=rep.gom_id)
     _notificar_joiner(rep.de, 'Repasse recusado',
-                      texto + (' A vaga continua disponível para outra pessoa.' if rep.publico else ''))
+                      texto + (' A vaga continua disponível para outra pessoa.' if rep.publico else ''), gom_id=rep.gom_id)
     return rep

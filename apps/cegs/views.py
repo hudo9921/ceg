@@ -1748,7 +1748,7 @@ class DeleteSetView(StaffRequiredMixin, View):
             )
 
             ParticipantNotification.objects.create(
-                participant=p,
+                participant=p, gom_id=ceg.gom_id,
                 title=f"Set #{set_number} Cancelado — {ceg.title}",
                 message=notification_message,
                 notification_type=ParticipantNotification.NotificationType.SET_CANCELLED,

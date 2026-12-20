@@ -520,6 +520,9 @@ class ParticipantNotification(models.Model):
         default=NotificationType.SET_CANCELLED,
         db_index=True
     )
+    # GOM do aviso (vazio = da plataforma). Aviso de GOM arquivado não vai por push nem aparece no /me/ (apps/goms/arquivo.py).
+    gom = models.ForeignKey('goms.Gom', on_delete=models.SET_NULL, null=True, blank=True, related_name='+',
+                            verbose_name='GOM')
     is_read = models.BooleanField('Lida', default=False, db_index=True)
     created_at = models.DateTimeField('Criado em', auto_now_add=True, db_index=True)
     read_at = models.DateTimeField('Lida em', null=True, blank=True)

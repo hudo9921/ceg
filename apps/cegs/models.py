@@ -254,7 +254,7 @@ class Caixa(models.Model):
                     msg += f"\nCódigo de Rastreio: {self.codigo_rastreio}"
 
                 ParticipantNotification.objects.create(
-                    participant=p,
+                    participant=p, gom_id=self.gom_id,
                     title=title,
                     message=msg,
                     notification_type=ParticipantNotification.NotificationType.CLAIM_UPDATE,
@@ -274,7 +274,7 @@ class Caixa(models.Model):
                     msg += f"\nCódigo de Rastreio: {self.codigo_rastreio}"
 
                 ParticipantNotification.objects.create(
-                    participant=p,
+                    participant=p, gom_id=self.gom_id,
                     title=title,
                     message=msg,
                     notification_type=ParticipantNotification.NotificationType.CLAIM_UPDATE,
@@ -1377,7 +1377,7 @@ class PacoteNacional(models.Model):
         total = self.total_itens
         rastreio_txt = f" Código de rastreio: {self.codigo_rastreio}." if self.codigo_rastreio else ""
         ParticipantNotification.objects.create(
-            participant=self.participant,
+            participant=self.participant, gom_id=self.gom_id,
             title=f"📦 Seu pacote ({self.identificador}) foi enviado nacionalmente!",
             message=f"Olá, {self.participant.display_name}! Seu pacote com {total} item(ns) foi despachado via {self.transportadora}.{rastreio_txt} Acompanhe pelo seu painel!",
             notification_type=ParticipantNotification.NotificationType.ENVIO_NACIONAL
@@ -1436,7 +1436,7 @@ class PacoteNacional(models.Model):
 
         if by == 'ADMIN':
             ParticipantNotification.objects.create(
-                participant=self.participant,
+                participant=self.participant, gom_id=self.gom_id,
                 title=f"🎉 Seu pacote ({self.identificador}) foi marcado como entregue!",
                 message=f"Seu pacote com {self.total_itens} item(ns) foi concluído. Não se esqueça de deixar seu feedback e avaliação no seu painel!",
                 notification_type=ParticipantNotification.NotificationType.ENVIO_NACIONAL
@@ -1490,7 +1490,7 @@ class PacoteNacional(models.Model):
             titulo = f'Pacote {self.identificador} sem frete'
             texto = 'O GOM vai preparar o seu pacote. Não há frete a pagar.'
         ParticipantNotification.objects.create(
-            participant=self.participant, title=titulo, message=texto,
+            participant=self.participant, title=titulo, message=texto, gom_id=self.gom_id,
             notification_type=ParticipantNotification.NotificationType.GENERAL, categoria='pagamentos')
         AuditLog.objects.create(
             gom_id=self.gom_id, event_type=AuditLog.EventType.OTHER, actor=actor,

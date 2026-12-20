@@ -8,9 +8,15 @@ URL_JOINER = {'ENVIO_NACIONAL': '/me/?tab=envios', 'SET_CANCELLED': '/me/?tab=it
 URL_CATEGORIA = {'pagamentos': '/me/?tab=pagar'}
 
 
+def _gom_fora_do_ar(gom_id):
+    """GOM arquivado ou desativado (consulta o banco: o objeto em memória pode estar velho)."""
+    from apps.goms.models import Gom
+    return bool(gom_id) and Gom.objects.filter(pk=gom_id, is_active=False).exists()
+
+
 @receiver(post_save, sender='participants.ParticipantNotification')
 def push_joiner(sender, instance, created, **kwargs):
-    if created:
+    if created and not _gom_fora_do_ar(instance.gom_id):  # GOM arquivado: sem push
         from .preferencias import categoria_joiner
         from .push import para_joiner
         para_joiner(instance.participant, instance.title, instance.message,
