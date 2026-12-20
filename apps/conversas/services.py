@@ -88,5 +88,5 @@ def _avisar(conversa, autor, texto):
     elif autor == Mensagem.Autor.GOM:
         from apps.participants.models import ParticipantNotification
         ParticipantNotification.objects.create(
-            participant=conversa.participant, notification_type=ParticipantNotification.NotificationType.GENERAL,
+            participant=conversa.participant, gom_id=conversa.gom_id, notification_type=ParticipantNotification.NotificationType.GENERAL,
             title=f'{conversa.gom.name} respondeu', message=f'{conversa.assunto}: {preview}', categoria='mensagens')

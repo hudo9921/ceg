@@ -767,7 +767,7 @@ class MyClaimsView(View):
         is_placeholder_name = participant.name.startswith('Participante ')
 
         # Notificações do participante
-        avisos = participant.notifications.all()
+        avisos = participant.notifications.exclude(gom__is_active=False)  # sem avisos de GOM arquivado
         corte = corte_avisos(participant)
         if corte:  # avisos de antes do arquivamento do GOM falam de itens do arquivo
             avisos = avisos.filter(created_at__gt=corte)

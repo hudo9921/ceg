@@ -339,7 +339,7 @@ class PollingDemandService:
                             )
                             notifications_to_create.append(
                                 ParticipantNotification(
-                                    participant=vote.participant,
+                                    participant=vote.participant, gom_id=ceg.gom_id,
                                     title=title_notif,
                                     message=msg_notif,
                                     notification_type=ParticipantNotification.NotificationType.CLAIM_UPDATE,
@@ -398,7 +398,7 @@ class PollingDemandService:
             if notifications_to_create:
                 ParticipantNotification.objects.bulk_create(notifications_to_create)
                 from apps.avisos.push import para_joiner  # bulk_create não dispara o sinal do push
-                for n in notifications_to_create:
+                for n in notifications_to_create if ceg.gom.is_active else []:  # GOM arquivado: sem push
                     para_joiner(n.participant, n.title, n.message, '/me/?tab=itens', categoria='pagamentos')
 
         # Fora da transação: dispara mensagens WhatsApp
