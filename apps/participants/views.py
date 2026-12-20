@@ -11,6 +11,8 @@ from .models import Participant, Claim, ParticipantNotification, clean_phone_num
 from .charges import attach_pix_state, build_charges
 from .models import UF_CHOICES
 from .items_panel import build_items, repasses_por_vaga, repasses_recebidos, stage_options
+from apps.goms.arquivo import corte_avisos
+
 from .gom_panel import gom_pix_defaults, goms_summary, mercari_pix_by_gom, shipping_configs_by_gom
 from .services import BulkParticipantService
 from apps.auth_otp.models import WhatsAppOTP
@@ -251,7 +253,8 @@ class MyClaimsView(View):
             request.session.pop('participant_id', None)
             return redirect('login_otp')
 
-        claims = participant.claims.select_related(
+        # O que é de GOM arquivado ou desativado some do painel (apps/goms/arquivo.py); a exportação LGPD traz tudo.
+        claims = participant.claims.filter(slot__set__ceg__gom__is_active=True).select_related(
             'slot__set__ceg__era__group',
             'slot__set__ceg__caixa',
             'slot__set__ceg__gom',
@@ -265,12 +268,12 @@ class MyClaimsView(View):
         paid_claims_count = sum(1 for c in claims_list if c.status == Claim.Status.PAID)
 
         # Itens Individuais (Mercari) vinculados ao participante
-        itens_individuais = participant.itens_individuais.select_related('caixa', 'pacote_nacional', 'gom').order_by('-created_at')
+        itens_individuais = participant.itens_individuais.filter(gom__is_active=True).select_related('caixa', 'pacote_nacional', 'gom').order_by('-created_at')
         itens_individuais_list = list(itens_individuais)
         itens_individuais_count = len(itens_individuais_list)
 
         # Pacotes Nacionais de envio do participante
-        pacotes_nacionais = list(participant.pacotes_nacionais.select_related('gom').prefetch_related(
+        pacotes_nacionais = list(participant.pacotes_nacionais.filter(gom__is_active=True).select_related('gom').prefetch_related(
             'slots__item_definition__tipo_item',
             'slots__set__ceg__era__group',
             'itens_individuais__tipo_item'
@@ -764,7 +767,11 @@ class MyClaimsView(View):
         is_placeholder_name = participant.name.startswith('Participante ')
 
         # Notificações do participante
-        notifications = list(participant.notifications.all()[:25])
+        avisos = participant.notifications.all()
+        corte = corte_avisos(participant)
+        if corte:  # avisos de antes do arquivamento do GOM falam de itens do arquivo
+            avisos = avisos.filter(created_at__gt=corte)
+        notifications = list(avisos[:25])
         unread_notifications_count = sum(1 for n in notifications if not n.is_read)
 
         itens_frete_unpaid_total = sum(it.frete_inter for it in itens_individuais_list if it.frete_inter and not it.frete_inter_pago)

@@ -71,7 +71,9 @@ def invite_accept(request, token):
         return render(request, 'goms/invite_accept.html', {'invalid': True}, status=404)
 
     user = request.user if request.user.is_authenticated else None
-    form = None if user else InviteSignupForm(request.POST or None)
+    # O nome do convite (ex.: "Juno") já vem como sugestão de usuário; a pessoa pode trocar.
+    sugestao = invite.name if invite.name and ' ' not in invite.name.strip() else ''
+    form = None if user else InviteSignupForm(request.POST or None, initial={'username': sugestao.strip()})
     if request.method == 'POST':
         if user is None and form.is_valid():
             user = form.save()
@@ -210,7 +212,7 @@ def platform_goms(request):
             except TeamRuleError as exc:
                 messages.error(request, str(exc))
         elif action in ('owner_invite', 'toggle'):
-            gom = get_object_or_404(Gom, pk=request.POST.get('gom_id'))
+            gom = get_object_or_404(Gom, pk=request.POST.get('gom_id'), arquivado=False)  # arquivo não volta ao ar
             if action == 'owner_invite':
                 _invite, token = GomInvite.create_with_token(
                     gom=gom, role=GomMembership.Role.OWNER, name='GOM principal', created_by=request.user)

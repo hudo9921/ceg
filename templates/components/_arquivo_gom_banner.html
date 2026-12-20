@@ -1,0 +1,22 @@
+{% comment %}
+Faixa para a equipe quando o GOM ativo é um arquivo (apps/goms/arquivo.py): os dados antigos continuam aqui,
+mas o público e os joiners não veem nada. O botão leva ao GOM que continua (onde ficam as CEGs novas).
+{% endcomment %}
+{% if active_gom.arquivado and request.is_gom_staff %}
+<div class="w-full border-b border-ui-line" style="background: color-mix(in srgb, var(--ui-accent) 12%, var(--ui-surface)); backdrop-filter: blur(8px)" role="status" aria-label="Você está no arquivo">
+    <div class="max-w-7xl mx-auto px-4 lg:px-10 py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <p class="flex items-center gap-2 min-w-0">
+            <i data-lucide="archive" class="w-4 h-4 shrink-0" stroke-width="1.75"></i>
+            <span>Você está no <b>arquivo</b> ({{ active_gom.name }}). Só a equipe vê estes dados: joiners e público não veem nada daqui.</span>
+        </p>
+        {% if active_gom.continua_em_id %}
+            <form method="post" action="{% url 'gom_switch' %}">
+                {% csrf_token %}
+                <input type="hidden" name="gom_id" value="{{ active_gom.continua_em_id }}">
+                <button type="submit" class="ui-btn ui-btn-ghost ui-btn-sm">
+                    <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="1.75"></i>Ir para {{ active_gom.continua_em.name }}</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
