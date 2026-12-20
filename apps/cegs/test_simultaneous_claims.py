@@ -16,6 +16,7 @@ from apps.cegs.services import (
 )
 from apps.groups.models import KpopGroup, Era
 from apps.participants.models import Participant, Claim
+from apps.participants.testing import conta_de_teste
 
 
 class SimultaneousClaimSimulationTests(TransactionTestCase):
@@ -99,7 +100,7 @@ class SimultaneousClaimSimulationTests(TransactionTestCase):
                     slot_id=target_slot.id,
                     name=f"Participante {user_id}",
                     phone=f"551198888{user_id:04d}",
-                    social_handle=f"@user_{user_id}"
+                    social_handle=f"@user_{user_id}", participant=conta_de_teste(phone=f"551198888{user_id:04d}", name=f"Participante {user_id}", social_handle=f"@user_{user_id}")
                 )
                 results.append((user_id, claim))
             except AddedToWaitingListError as e:
@@ -153,7 +154,7 @@ class SimultaneousClaimSimulationTests(TransactionTestCase):
                     slot_id=target_slot.id,
                     name=f"Participante {user_id}",
                     phone=f"551197777{user_id:04d}",
-                    social_handle=f"@user_{user_id}"
+                    social_handle=f"@user_{user_id}", participant=conta_de_teste(phone=f"551197777{user_id:04d}", name=f"Participante {user_id}", social_handle=f"@user_{user_id}")
                 )
                 results.append((user_id, claim))
             except AddedToWaitingListError as e:
@@ -205,7 +206,7 @@ class SimultaneousClaimSimulationTests(TransactionTestCase):
                     slot_id=slot_set1.id,
                     name=f"Participante {user_id}",
                     phone=f"551196666{user_id:04d}",
-                    social_handle=f"@user_{user_id}"
+                    social_handle=f"@user_{user_id}", participant=conta_de_teste(phone=f"551196666{user_id:04d}", name=f"Participante {user_id}", social_handle=f"@user_{user_id}")
                 )
                 results.append((user_id, claim))
             except AddedToWaitingListError as e:
@@ -273,7 +274,7 @@ class SimultaneousClaimSimulationTests(TransactionTestCase):
                     slot_id=target_slot.id,
                     name=f"Participante {user_id}",
                     phone=f"551195555{user_id:04d}",
-                    social_handle=f"@user_{user_id}"
+                    social_handle=f"@user_{user_id}", participant=conta_de_teste(phone=f"551195555{user_id:04d}", name=f"Participante {user_id}", social_handle=f"@user_{user_id}")
                 )
                 results.append((user_id, claim))
             except Exception as e:
@@ -303,7 +304,7 @@ class SimultaneousClaimSimulationTests(TransactionTestCase):
             slot_id=slot1.id,
             name="Participante Titular",
             phone="5511999990001",
-            social_handle="@titular"
+            social_handle="@titular", participant=conta_de_teste(phone="5511999990001", name="Participante Titular", social_handle="@titular")
         )
         self.assertIsNotNone(claim1)
 
@@ -313,7 +314,7 @@ class SimultaneousClaimSimulationTests(TransactionTestCase):
                 slot_id=slot1.id,
                 name="Participante da Fila",
                 phone="5511999990002",
-                social_handle="@fila"
+                social_handle="@fila", participant=conta_de_teste(phone="5511999990002", name="Participante da Fila", social_handle="@fila")
             )
         self.assertEqual(ctx.exception.position, 1)
 
@@ -352,7 +353,7 @@ class SimultaneousClaimSimulationTests(TransactionTestCase):
             slot_id=slot1.id,
             name="Participante 1",
             phone="5511999990001",
-            social_handle="@user1"
+            social_handle="@user1", participant=conta_de_teste(phone="5511999990001", name="Participante 1", social_handle="@user1")
         )
 
         # 2. Participante 2 entra na fila de espera
@@ -361,7 +362,7 @@ class SimultaneousClaimSimulationTests(TransactionTestCase):
                 slot_id=slot1.id,
                 name="Participante 2 (Fila)",
                 phone="5511999990002",
-                social_handle="@user2"
+                social_handle="@user2", participant=conta_de_teste(phone="5511999990002", name="Participante 2 (Fila)", social_handle="@user2")
             )
         except AddedToWaitingListError:
             pass
@@ -393,14 +394,14 @@ class SimultaneousClaimSimulationTests(TransactionTestCase):
             slot_id=slots[0].id,
             name="Alice",
             phone="5511999990010",
-            social_handle="@alice"
+            social_handle="@alice", participant=conta_de_teste(phone="5511999990010", name="Alice", social_handle="@alice")
         )
         try:
             ClaimService.claim_slot(
                 slot_id=slots[0].id,
                 name="Bob",
                 phone="5511999990020",
-                social_handle="@bob"
+                social_handle="@bob", participant=conta_de_teste(phone="5511999990020", name="Bob", social_handle="@bob")
             )
         except AddedToWaitingListError:
             pass

@@ -1,0 +1,105 @@
+"""
+Entrada do joiner por código no e-mail (/me/login/) e "Complete seu cadastro" (/me/cadastro/).
+
+Fluxo: e-mail → código de 6 números → entrou. Conta nova (primeira vez com esse e-mail) completa nome, telefone,
+usuário e @ antes de usar o site (CadastroPendenteMiddleware). Regras e limites em apps/auth_otp/email_login.py.
+"""
+from urllib.parse import quote
+
+from django.contrib import messages
+from django.shortcuts import redirect, render
+from django.views import View
+
+from apps.auth_otp.email_login import cadastro_completo, confirmar_codigo, enviar_codigo, normalizar_email
+
+from .models import clean_phone_number
+from .session_auth import (
+    can_expose_dev_otp, get_client_ip, get_session_participant, login_participant, safe_next_url,
+)
+
+DEV_CODE_KEY = 'dev_login_code'  # só em desenvolvimento (can_expose_dev_otp)
+
+
+class LoginView(View):
+    template = 'participants/login_otp.html'
+
+    def get(self, request):
+        next_url = safe_next_url(request, request.GET.get('next', ''), default='')
+        if get_session_participant(request):
+            return redirect(next_url or 'my_claims')
+        email = normalizar_email(request.GET.get('email', ''))
+        step = 'verify' if email and request.GET.get('step') == 'verify' else 'email'
+        dev_code = request.session.get(DEV_CODE_KEY) if can_expose_dev_otp() and step == 'verify' else None
+        return render(request, self.template, {'email': email, 'step': step, 'next_url': next_url,
+                                               'dev_code': dev_code})
+
+    def post(self, request):
+        action = request.POST.get('action')
+        email = request.POST.get('email', '').strip()
+        next_url = safe_next_url(request, request.POST.get('next', '') or request.GET.get('next', ''), default='')
+
+        if action == 'send_code':
+            ok, msg, codigo = enviar_codigo(email, ip=get_client_ip(request))
+            if not ok:
+                messages.error(request, msg)
+                return render(request, self.template, {'email': email, 'step': 'email', 'next_url': next_url})
+            if can_expose_dev_otp():
+                request.session[DEV_CODE_KEY] = codigo
+            messages.success(request, msg)
+            query = f'step=verify&email={quote(normalizar_email(email))}'
+            if next_url:
+                query += f'&next={quote(next_url)}'
+            return redirect(f'/me/login/?{query}')
+
+        if action == 'verify_code':
+            ok, msg, participant = confirmar_codigo(email, request.POST.get('code', ''))
+            if not ok:
+                messages.error(request, msg)
+                return render(request, self.template, {'email': normalizar_email(email), 'step': 'verify',
+                                                       'next_url': next_url})
+            request.session.pop(DEV_CODE_KEY, None)
+            login_participant(request, participant)
+            if not cadastro_completo(participant):
+                destino = '/me/cadastro/' + (f'?next={quote(next_url)}' if next_url else '')
+                return redirect(destino)
+            messages.success(request, f'Bem-vindo(a), {participant.display_name}!')
+            return redirect(next_url or '/me/')
+
+        return redirect('login_otp')
+
+
+class CadastroView(View):
+    """Primeira entrada: nome e telefone obrigatórios; usuário e @ opcionais. O telefone é só contato."""
+    template = 'participants/cadastro.html'
+
+    def _contexto(self, request, participant, dados=None, erros=None):
+        dados = dados or {'name': participant.name, 'username': participant.username,
+                          'whatsapp': participant.whatsapp, 'social_handle': participant.social_handle}
+        return {'p': participant, 'dados': dados, 'erros': erros or {},
+                'next_url': safe_next_url(request, request.GET.get('next') or request.POST.get('next', ''), default='')}
+
+    def get(self, request):
+        participant = get_session_participant(request)
+        if participant is None:
+            return redirect('login_otp')
+        return render(request, self.template, self._contexto(request, participant))
+
+    def post(self, request):
+        participant = get_session_participant(request)
+        if participant is None:
+            return redirect('login_otp')
+        dados = {k: request.POST.get(k, '').strip() for k in ('name', 'username', 'whatsapp', 'social_handle')}
+        erros = {}
+        if not dados['name']:
+            erros['name'] = 'Diga seu nome.'
+        telefone = clean_phone_number(dados['whatsapp'])
+        if not telefone or len(telefone) < 10:
+            erros['whatsapp'] = 'Telefone com DDD (de fora do Brasil, comece com + e o código do país).'
+        if erros:
+            return render(request, self.template, self._contexto(request, participant, dados, erros))
+        participant.name, participant.username = dados['name'], dados['username']
+        participant.whatsapp, participant.social_handle = telefone, dados['social_handle']
+        participant.save(update_fields=['name', 'username', 'whatsapp', 'social_handle'])
+        messages.success(request, f'Cadastro pronto, {participant.display_name}!')
+        contexto = self._contexto(request, participant)
+        return redirect(contexto['next_url'] or '/me/')

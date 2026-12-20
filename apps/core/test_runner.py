@@ -66,3 +66,8 @@ def _legacy_joiner_known_by_valcegs(sender, instance, created, **kwargs):
     if created:
         from apps.goms.scoping import default_gom_id
         instance.known_by_goms.add(default_gom_id())
+        # Toda conta agora entra pelo e-mail (apps/auth_otp/email_login.py). Fixtures criam o joiner só com
+        # telefone: ganham um e-mail de teste. Testes de conta antiga (sem e-mail) apagam o e-mail com update().
+        if not instance.email:
+            instance.email = f'joiner{instance.pk}@teste.local'
+            type(instance).objects.filter(pk=instance.pk).update(email=instance.email)

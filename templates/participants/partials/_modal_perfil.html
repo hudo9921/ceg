@@ -1,4 +1,4 @@
-{% comment %}Editar perfil do joiner (nome, apelido, @) e privacidade (LGPD). WhatsApp vem do login e não muda aqui.{% endcomment %}
+{% comment %}Editar perfil do joiner (nome, apelido, @, telefone) e privacidade (LGPD). O e-mail vem do login e não muda aqui.{% endcomment %}
 <div x-show="profileModalOpen" x-cloak class="ui-scrim flex items-end sm:items-center justify-center p-0 sm:p-4"
      @click.self="profileModalOpen = false" @keydown.escape.window="profileModalOpen = false">
     <div class="ui-sheet sm:!rounded-ui-card w-full sm:max-w-md max-h-[92vh] overflow-y-auto space-y-5" role="dialog" aria-modal="true" aria-labelledby="perfil-title">
@@ -29,10 +29,15 @@
                 <input type="text" name="social_handle" class="ui-input w-full" value="{{ participant.social_handle|default:'' }}" placeholder="Ex.: @jihyolover">
                 <span class="block ui-muted text-[13px]">Aparece na lista de reservas de cada set.</span>
             </label>
+            <label class="block space-y-1.5">
+                <span class="ui-label">Telefone / WhatsApp</span>
+                <input type="tel" name="whatsapp" required inputmode="tel" autocomplete="tel" class="ui-input w-full" value="{{ participant.whatsapp|default:'' }}">
+                <span class="block ui-muted text-[13px]">O GOM acha sua conta por este número.</span>
+            </label>
             <div class="ui-well flex items-center justify-between gap-3 p-3">
-                <span>
-                    <span class="block ui-label">WhatsApp</span>
-                    <span class="block ui-mono font-bold">{{ participant.formatted_phone }}</span>
+                <span class="min-w-0">
+                    <span class="block ui-label">E-mail de entrada</span>
+                    <span class="block ui-mono font-bold break-all">{{ participant.email }}</span>
                 </span>
                 <span class="ui-status ui-ok">Confirmado por código</span>
             </div>

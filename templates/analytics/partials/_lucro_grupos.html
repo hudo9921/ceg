@@ -1,0 +1,23 @@
+{% comment %}Lucro por CEG → resumo por grupo (lucro_views._por_grupo), com os filtros aplicados. Clicar filtra pelo grupo.{% endcomment %}
+{% if por_grupo|length > 1 %}
+<section class="ui-card p-4 sm:p-5 space-y-3" aria-labelledby="lucro-grupos">
+    <h2 id="lucro-grupos" class="font-semibold m-0">Por grupo</h2>
+    <ul class="list-none p-0 m-0 space-y-2.5">
+        {% for g in por_grupo|slice:":8" %}
+            <li>
+                <a href="?{% if query %}{{ query }}&{% endif %}grupo={{ g.id }}" class="block no-underline text-ui-text group/linha" title="Ver só {{ g.nome }}">
+                    <span class="flex flex-wrap items-baseline justify-between gap-x-3 text-[14px]">
+                        <span class="font-semibold group-hover/linha:underline">{{ g.nome }} <span class="ui-muted font-normal text-[12px]">· {{ g.cegs }} CEG{{ g.cegs|pluralize }}</span></span>
+                        <span class="ui-mono">R$ {{ g.vendido|floatformat:2 }}
+                            {% if g.com_custo %}<span class="{% if g.lucro < 0 %}ui-danger{% else %}ui-ok{% endif %}"> · lucro R$ {{ g.lucro|floatformat:2 }}</span>{% endif %}</span>
+                    </span>
+                    <span class="block h-2 mt-1 rounded-full overflow-hidden" style="background: var(--ui-line)" aria-hidden="true">
+                        <span class="block h-full rounded-full" style="width: {{ g.barra }}%; background: var(--ui-accent)"></span>
+                    </span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+    {% if por_grupo|length > 8 %}<p class="ui-muted text-[12px] m-0">Mais {{ por_grupo|length|add:"-8" }} grupo(s): use o filtro de grupo.</p>{% endif %}
+</section>
+{% endif %}

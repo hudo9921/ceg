@@ -93,6 +93,8 @@ def repasses_recebidos(participant):
     from apps.repasses.services import descricao, pendencias, recebidos
     lista = []
     for r in recebidos(participant):
+        if not r.slot.set.ceg.gom.is_active:  # vaga de GOM arquivado: o joiner não vê mais esses itens
+            continue
         faltam = pendencias(r.slot)
         lista.append({'id': r.pk, 'de': r.de.display_name, 'item': descricao(r.slot), 'gom': r.slot.set.ceg.gom.name,
                       'recado': r.recado, 'pendencias': [{'nome': n, 'valor': f'{v:.2f}'} for n, v in faltam],

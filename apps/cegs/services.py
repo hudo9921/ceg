@@ -7,7 +7,7 @@ from decimal import Decimal
 from django.db import transaction, OperationalError
 from django.utils import timezone
 from apps.cegs.models import CEGItemDefinition, ItemSlot, CEG, ClaimAttemptLog, ItemWaitingList
-from apps.goms.joiners import apply_profile_updates
+from apps.participants.contas import conta_da_reserva
 from apps.participants.models import Participant, Claim, clean_phone_number
 
 logger = logging.getLogger('cegs.concurrency')
@@ -136,7 +136,7 @@ class AddedToWaitingListError(SlotUnavailableError):
 
 class ClaimService:
     @staticmethod
-    def claim_slot(slot_id: int, name: str, phone: str, social_handle: str = "", notes: str = "", username: str = "", bypass_status_check: bool = False) -> Claim:
+    def claim_slot(slot_id: int, name: str = "", phone: str = "", social_handle: str = "", notes: str = "", username: str = "", bypass_status_check: bool = False, participant=None) -> Claim:
         """
         Executa a reserva atômica de um ItemSlot com proteção de concorrência.
         Garante que apenas 1 pessoa consiga reservar o slot físico no segundo zero
@@ -152,17 +152,18 @@ class ClaimService:
                 notes=notes,
                 username=username,
                 bypass_status_check=bypass_status_check,
+                participant=participant,
             )
 
     @staticmethod
-    def _claim_slot_internal(slot_id: int, name: str, phone: str, social_handle: str = "", notes: str = "", username: str = "", bypass_status_check: bool = False) -> Claim:
-        cleaned_phone = clean_phone_number(phone)
-        if not cleaned_phone:
-            raise CEGError("Número de WhatsApp inválido.")
+    def _claim_slot_internal(slot_id: int, name: str = "", phone: str = "", social_handle: str = "", notes: str = "", username: str = "", bypass_status_check: bool = False, participant=None) -> Claim:
+        # Quem reserva: a conta recebida (ou a deste telefone). Nunca cria conta (apps/participants/contas.py).
+        conta = conta_da_reserva(participant, phone, erro=CEGError)
+        cleaned_phone = conta.whatsapp
 
-        name_clean = name.strip()
-        username_clean = username.strip()
-        social_clean = social_handle.strip()
+        name_clean = name.strip() or conta.name
+        username_clean = username.strip() or conta.username
+        social_clean = social_handle.strip() or conta.social_handle
         attempt_number = _get_next_attempt_number(slot_id)
 
         item_name = f"Slot #{slot_id}"
@@ -177,17 +178,7 @@ class ClaimService:
 
             try:
                 # Prepara/localiza o participante dentro da transação e retry de concorrência
-                participant, created = Participant.objects.get_or_create(
-                    whatsapp=cleaned_phone,
-                    defaults={
-                        'name': name_clean,
-                        'username': username_clean,
-                        'social_handle': social_clean,
-                    }
-                )
-                # Cadastro do joiner que já fez login é dele (apps.goms.joiners).
-                apply_profile_updates(participant, name=name_clean, username=username_clean,
-                                      social_handle=social_clean)
+                participant = conta
 
                 # 1. Bloqueio seletivo de linha e transação atômica completa
                 with transaction.atomic():
@@ -594,12 +585,13 @@ class ClaimService:
         ceg,
         item_def_id: int,
         quantity: int,
-        name: str,
-        phone: str,
+        name: str = "",
+        phone: str = "",
         social_handle: str = "",
         notes: str = "",
         username: str = "",
-        bypass_status_check: bool = False
+        bypass_status_check: bool = False,
+        participant=None,
     ):
         """
         Aloca e reserva 'quantity' unidades de um item avulso para um participante.
@@ -610,13 +602,12 @@ class ClaimService:
         if quantity <= 0:
             raise CEGError("A quantidade solicitada deve ser maior que zero.")
 
-        cleaned_phone = clean_phone_number(phone)
-        if not cleaned_phone:
-            raise CEGError("Número de WhatsApp inválido.")
+        conta = conta_da_reserva(participant, phone, erro=CEGError)  # nunca cria conta
+        cleaned_phone = conta.whatsapp
 
-        name_clean = name.strip()
-        username_clean = username.strip()
-        social_clean = social_handle.strip()
+        name_clean = name.strip() or conta.name
+        username_clean = username.strip() or conta.username
+        social_clean = social_handle.strip() or conta.social_handle
 
         # Validação de abertura / standby
         if not bypass_status_check:
@@ -631,17 +622,7 @@ class ClaimService:
 
         with _claim_mutex:
             # Obtém ou cria o participante
-            participant, created = Participant.objects.get_or_create(
-                whatsapp=cleaned_phone,
-                defaults={
-                    'name': name_clean,
-                    'username': username_clean,
-                    'social_handle': social_clean,
-                }
-            )
-            # Cadastro do joiner que já fez login é dele (apps.goms.joiners).
-            apply_profile_updates(participant, name=name_clean, username=username_clean,
-                                  social_handle=social_clean)
+            participant = conta
 
             created_claims = []
             with transaction.atomic():

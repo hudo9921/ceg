@@ -1,4 +1,4 @@
-from apps.goms.joiners import apply_profile_updates
+from apps.participants.contas import conta_da_reserva
 import logging
 from decimal import Decimal
 from typing import List, Dict, Any, Optional
@@ -73,7 +73,7 @@ class PollingDemandService:
             raise PollingError("Nenhum integrante/item selecionado para votar.")
 
         cleaned_phone = clean_phone_number(phone)
-        if not cleaned_phone:
+        if not cleaned_phone and participant is None:
             raise PollingError("Número de WhatsApp inválido.")
 
         name_clean = (name or "").strip()
@@ -83,19 +83,8 @@ class PollingDemandService:
 
         with transaction.atomic():
             # 1. Localiza ou cria o participante
-            participant, created = Participant.objects.get_or_create(
-                whatsapp=cleaned_phone,
-                defaults={
-                    'name': name_clean or f"Participante {cleaned_phone[-4:]}",
-                    'username': username_clean,
-                    'social_handle': social_clean,
-                }
-            )
-
-            # Atualiza dados cadastrais se fornecidos
-            # Cadastro do joiner que já fez login é dele (apps.goms.joiners).
-            apply_profile_updates(participant, name=name_clean, username=username_clean,
-                                  social_handle=social_clean)
+            # Quem vota: a conta recebida (ou a deste telefone). Nunca cria conta (apps/participants/contas.py).
+            participant = conta_da_reserva(participant, cleaned_phone, erro=PollingError)
 
             # 2. Valida itens pertencentes a esta CEG
             valid_items = list(
@@ -339,7 +328,7 @@ class PollingDemandService:
                             )
                             notifications_to_create.append(
                                 ParticipantNotification(
-                                    participant=vote.participant,
+                                    participant=vote.participant, gom_id=ceg.gom_id,
                                     title=title_notif,
                                     message=msg_notif,
                                     notification_type=ParticipantNotification.NotificationType.CLAIM_UPDATE,
@@ -398,7 +387,7 @@ class PollingDemandService:
             if notifications_to_create:
                 ParticipantNotification.objects.bulk_create(notifications_to_create)
                 from apps.avisos.push import para_joiner  # bulk_create não dispara o sinal do push
-                for n in notifications_to_create:
+                for n in notifications_to_create if ceg.gom.is_active else []:  # GOM arquivado: sem push
                     para_joiner(n.participant, n.title, n.message, '/me/?tab=itens', categoria='pagamentos')
 
         # Fora da transação: dispara mensagens WhatsApp

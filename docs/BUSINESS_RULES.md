@@ -121,6 +121,14 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 
 ## 🔐 7. Identidade do Joiner & Login por OTP
 
+> **Desde 2026-12-20 o login é por código no e-mail** (`apps/auth_otp/email_login.py`). O e-mail
+> (`Participant.email`, único) é a identidade; o telefone é só contato e pode repetir. Limites: 3 códigos por e-mail a
+> cada 15 min, 10 por dia, 20 por IP por hora, 5 tentativas por código e 10 erros por dia travam o e-mail. O código só
+> aparece na tela com `DEBUG=True` e sem `EMAIL_HOST`. Contas sem e-mail são deslogadas e contas sem nome/telefone vão
+> para `/me/cadastro/`. **A equipe nunca cria conta de joiner:** reservas, votos, compras avulsas e o alocador recebem
+> um `participant` já existente, escolhido por id (`participant_id`) ou pelo telefone exato
+> (`apps/participants/contas.py`). As regras abaixo sobre WhatsApp ficaram como histórico.
+
 1. **Fonte única de identidade:**
    - O `participant_id` da sessão só é gravado por `apps/participants/session_auth.py:login_participant()`, chamado após verificar o OTP. A chave da sessão é rotacionada (`cycle_key`) nesse momento.
    - Claims (`ClaimSlotView`, `BulkClaimView`) e votos de enquete (`CEGVoteView`) de joiners usam **sempre** o WhatsApp da sessão. O campo `whatsapp` do request é ignorado; só o staff pode reservar ou votar em nome de outro número.
@@ -206,10 +214,19 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 
 ## Lucro por CEG
 
-- O GOM informa o que pagou pelos itens da CEG: moeda (R$, won, iene, dólar, yuan), valor, câmbio digitado por ele
-  (R$ por 1 unidade) e taxas extras em R$. `CEG.custo_brl = valor × câmbio + taxas` (em reais, câmbio = 1).
+- O GOM informa o que pagou pelos itens da CEG: moeda (R$, won, iene, dólar, yuan), câmbio digitado por ele
+  (R$ por 1 unidade) e taxas extras em R$, em um de dois modos (`CEG.custo_modo`, conta em `apps/cegs/custos.py`):
+  - **Valor total** (`TOTAL`): `custo_valor` é quanto pagou por tudo.
+  - **Por item** (`ITENS`): `CEGItemDefinition.custo_unitario` × unidades vendidas (pedidos não cancelados, a mesma
+    base do "vendido"). Item vendido sem custo conta como zero; nenhum item com custo = CEG sem custo.
+  - `custo_brl = valor na moeda × câmbio + taxas` (em reais, câmbio = 1). Trocar de modo não apaga o outro.
+- Won e iene não têm centavos: "186.000" e "186,000" valem 186 mil. Nas outras moedas, como em reais ("6,50").
+- O custo pode ser informado na página da CEG (botão Custo, total ou por item) ou na linha do relatório (só total).
+  As duas pedem `analytics.ver`.
 - Relatórios → Lucro por CEG: vendido (claims não cancelados) e recebido (pagos) dos itens contra o custo; lucro e margem
   só para CEGs com custo. Frete internacional e taxa ficam de fora (repassados ao joiner pela caixa).
+- Filtros do relatório: grupo, data de criação da CEG, situação (em andamento, encerradas, canceladas), com/sem custo,
+  busca e ordem; totais, resumo por grupo e CSV usam o mesmo filtro.
 
 ## Conversas e reservas da Vitrine
 

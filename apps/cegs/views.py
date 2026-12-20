@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.views import View
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.contrib import messages
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -61,7 +61,8 @@ class HomeView(View):
         # 2. Busca CEGs abertas
         raw_open_cegs = list(
             CEG.objects.filter(
-                Q(status=CEG.Status.OPEN) | Q(status=CEG.Status.SCHEDULED, opens_at__lte=now)
+                Q(status=CEG.Status.OPEN) | Q(status=CEG.Status.SCHEDULED, opens_at__lte=now),
+                gom__is_active=True,  # GOM desativado ou arquivado (apps/goms/arquivo.py) some da Home
             ).select_related('era__group', 'gom').order_by('-created_at')
         )
         enrich_cegs_with_availability(raw_open_cegs)
@@ -74,13 +75,14 @@ class HomeView(View):
         scheduled_cegs = list(
             CEG.objects.filter(
                 status=CEG.Status.SCHEDULED,
-                opens_at__gt=now
+                opens_at__gt=now,
+                gom__is_active=True,
             ).select_related('era__group', 'gom').order_by('opens_at')
         )
         enrich_cegs_with_availability(scheduled_cegs)
 
         closed_cegs = CEG.objects.filter(
-            status__in=[CEG.Status.CLOSED, CEG.Status.COMPLETED]
+            status__in=[CEG.Status.CLOSED, CEG.Status.COMPLETED], gom__is_active=True,
         ).select_related('era__group')[:6]
 
         # 4. Agrupa os grupos, eras e integrantes presentes nas CEGs abertas para os filtros da Home
@@ -245,7 +247,7 @@ def _segue_grupo(request, ceg):
 
 def _ceg_staff_can(request):
     keys = {'editar': 'ceg.editar', 'excluir': 'ceg.excluir', 'pagar': 'pag.confirmar', 'pedidos': 'pedidos.editar',
-            'espera': 'ceg.espera', 'valores': 'caixas.valores'}
+            'espera': 'ceg.espera', 'valores': 'caixas.valores', 'custo': 'analytics.ver'}
     return {name: has_gom_permission(request, key) for name, key in keys.items()}
 
 
@@ -257,6 +259,8 @@ class CEGDetailView(View):
         )
         # Controles de gestão só para a equipe do GOM dono desta CEG.
         manage = can_manage(request, ceg)
+        if not ceg.gom.is_active and not manage:  # GOM arquivado/desativado: só a equipe dele vê
+            raise Http404
 
         now = timezone.now()
         if ceg.status == CEG.Status.SCHEDULED and ceg.opens_at and ceg.opens_at <= now:
@@ -484,6 +488,9 @@ class CEGDetailView(View):
 
         from apps.repasses.views import com_valores, disponiveis
 
+        from .custo_views import contexto_custo
+        staff_can = _ceg_staff_can(request) if manage else {}
+
         return render(request, 'cegs/detail.html', {
             **rules_context(request, ceg.gom),
             'brand_gom': ceg.gom,
@@ -494,7 +501,9 @@ class CEGDetailView(View):
             'ceg': ceg,
             'is_gom_staff': manage,
             # O que este admin pode fazer nesta CEG (apps.goms.permissions); o servidor confere de novo.
-            'staff_can': _ceg_staff_can(request) if manage else {},
+            'staff_can': staff_can,
+            # Janela "Custo" (custo_views.py): só para quem vê o Lucro por CEG.
+            'custo_ctx': contexto_custo(ceg) if staff_can.get('custo') else None,
             'sets': regular_sets,
             'avulso_set': avulso_set,
             'avulso_slots': avulso_slots,
@@ -532,10 +541,25 @@ class CEGDetailView(View):
 
 
 
+def _quem_reserva(ceg, sessao, is_staff, participant_id, telefone):
+    """Quem recebe o item. Joiner: a conta da sessão. Equipe: a conta escolhida (id) ou a única com o telefone.
+    Ninguém cria conta por aqui (apps/participants/contas.py). Devolve (participant, erro)."""
+    from apps.participants.contas import joiner_escolhido
+    from apps.participants.models import clean_phone_number
+    outro = telefone and (sessao is None or clean_phone_number(telefone) != sessao.whatsapp)
+    if is_staff and (participant_id or outro):
+        return joiner_escolhido(ceg.gom, participant_id=participant_id, telefone=telefone)
+    if sessao is not None:
+        return sessao, None
+    return None, 'Escolha o joiner que vai receber o item.'
+
+
 class ClaimSlotView(View):
     def post(self, request, slot_id):
         slot = get_object_or_404(ItemSlot.objects.select_related('set__ceg'), id=slot_id)
         ceg = slot.set.ceg
+        if not ceg.gom.is_active and not can_manage(request, ceg):
+            raise Http404
 
         # Detecta AJAX logo no início para garantir resposta JSON em todos os caminhos
         is_ajax = (
@@ -554,9 +578,9 @@ class ClaimSlotView(View):
                     'success': False,
                     'requires_auth': True,
                     'redirect_url': f"/me/login/?next=/ceg/{ceg.slug}/",
-                    'message': 'Por favor, autentique com seu WhatsApp para realizar reservas.'
+                    'message': 'Entre na sua conta para reservar.'
                 }, status=401)
-            messages.error(request, 'Você precisa autenticar com seu WhatsApp para realizar reservas.')
+            messages.error(request, 'Entre na sua conta para reservar.')
             return redirect(f"/me/login/?next=/ceg/{ceg.slug}/")
 
         name = request.POST.get('name', '').strip()
@@ -566,6 +590,7 @@ class ClaimSlotView(View):
         notes = request.POST.get('notes', '').strip()
 
         # 2. Se for participante comum logado, aproveita os dados cadastrados na sessão
+        p = None
         if logged_id:
             from apps.participants.models import Participant
             try:
@@ -601,15 +626,19 @@ class ClaimSlotView(View):
                     messages.error(request, f'Leia e aceite as regras do {ceg.gom.name} antes do primeiro claim.')
                     return redirect('ceg_detail', slug=ceg.slug)
 
+        alvo, erro = _quem_reserva(ceg, p, is_staff, request.POST.get('participant_id'), whatsapp)
+        if erro:
+            if is_ajax:
+                return JsonResponse({'success': False, 'message': erro}, status=400)
+            messages.error(request, erro)
+            return redirect('ceg_detail', slug=ceg.slug)
+
         try:
             claim = ClaimService.claim_slot(
                 slot_id=slot.id,
-                name=name,
-                phone=whatsapp,
-                social_handle=social_handle,
                 notes=notes,
-                username=username,
                 bypass_status_check=is_staff,  # Admin pode reservar em qualquer status de CEG
+                participant=alvo,
             )
             if hasattr(claim, 'auto_fallback_from_set') and claim.auto_fallback_from_set:
                 success_msg = (
@@ -670,7 +699,9 @@ class BulkClaimView(View):
     Retorna: {results: [{slot_id, item_name, set_number, success, is_waiting_list, position, message}, ...]}
     """
     def post(self, request, slug):
-        ceg = get_object_or_404(CEG, slug=slug)
+        ceg = get_object_or_404(CEG.objects.select_related('gom'), slug=slug)
+        if not ceg.gom.is_active and not can_manage(request, ceg):
+            raise Http404
         logged_id = request.session.get('participant_id')
         # poderes de staff só na CEG do próprio GOM e com permissão de editar pedidos
         is_staff = can_manage(request, ceg) and has_gom_permission(request, 'pedidos.editar')
@@ -680,7 +711,7 @@ class BulkClaimView(View):
                 'success': False,
                 'requires_auth': True,
                 'redirect_url': f"/me/login/?next=/ceg/{ceg.slug}/",
-                'message': 'Por favor, autentique com seu WhatsApp para realizar reservas.'
+                'message': 'Entre na sua conta para reservar.'
             }, status=401)
 
         try:
@@ -704,6 +735,7 @@ class BulkClaimView(View):
             return JsonResponse({'success': False, 'message': 'Nenhum slot ou item selecionado.'}, status=400)
 
         # Preenche com dados da sessão se for participante logado
+        p = None
         if logged_id:
             from apps.participants.models import Participant
             try:
@@ -732,31 +764,10 @@ class BulkClaimView(View):
                 gate = rules_gate(p, ceg.gom, accept=bool(body.get('accept_rules')))
                 if gate is not None:
                     return gate
-        elif is_staff and not whatsapp:
-            # Fallback para staff autenticado quando nenhum joiner for selecionado na lista
-            from apps.participants.models import Participant
-            p = Participant.objects.filter(username=request.user.username).first()
-            if not p and request.user.email:
-                p = Participant.objects.filter(email=request.user.email).first()
-            if p and p.whatsapp:
-                whatsapp = p.whatsapp
-                name = name or p.name
-                username = username or p.username
-                social_handle = social_handle or p.social_handle
-            else:
-                staff_name = request.user.get_full_name() or request.user.username or "Admin Staff"
-                staff_part, _ = Participant.objects.get_or_create(
-                    whatsapp="5511999990000",
-                    defaults={
-                        'name': staff_name,
-                        'username': request.user.username,
-                        'social_handle': f"@{request.user.username}",
-                    }
-                )
-                whatsapp = staff_part.whatsapp
-                name = name or staff_part.name
-                username = username or staff_part.username
-                social_handle = social_handle or staff_part.social_handle
+        # Equipe sem joiner escolhido não reserva mais "para si": escolhe quem recebe (ninguém cria conta aqui).
+        alvo, erro = _quem_reserva(ceg, p, is_staff, body.get('participant_id'), whatsapp)
+        if erro:
+            return JsonResponse({'success': False, 'message': erro}, status=400)
 
         results = []
 
@@ -784,12 +795,9 @@ class BulkClaimView(View):
             try:
                 claim = ClaimService.claim_slot(
                     slot_id=slot.id,
-                    name=name,
-                    phone=whatsapp,
-                    social_handle=social_handle,
                     notes=notes,
-                    username=username,
                     bypass_status_check=is_staff,
+                    participant=alvo,
                 )
                 results.append({
                     'slot_id': slot_id,
@@ -864,12 +872,9 @@ class BulkClaimView(View):
                     ceg=ceg,
                     item_def_id=idef.id,
                     quantity=qty,
-                    name=name,
-                    phone=whatsapp,
-                    social_handle=social_handle,
                     notes=notes,
-                    username=username,
                     bypass_status_check=is_staff,
+                    participant=alvo,
                 )
                 for c in claims:
                     results.append({
@@ -1735,7 +1740,7 @@ class DeleteSetView(StaffRequiredMixin, View):
             )
 
             ParticipantNotification.objects.create(
-                participant=p,
+                participant=p, gom_id=ceg.gom_id,
                 title=f"Set #{set_number} Cancelado — {ceg.title}",
                 message=notification_message,
                 notification_type=ParticipantNotification.NotificationType.SET_CANCELLED,

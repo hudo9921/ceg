@@ -62,6 +62,7 @@ class ItemIndividualTests(TestCase):
         )
 
     def test_create_item_individual_with_url(self):
+        Participant.objects.create(name='Momo Stan', whatsapp='5511988881234', email='momo@exemplo.com')  # já tem conta
         url = reverse('create_item_individual')
         data = {
             'nome': 'Photocard Jihyo Hare Hare Holo',

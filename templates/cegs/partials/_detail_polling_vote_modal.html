@@ -98,7 +98,7 @@
                 </div>
                 <div>
                     <label class="block font-bold mb-1">WhatsApp com DDD (números) *</label>
-                    <input type="text" x-model="formWhatsapp" required placeholder="Ex: 11999998888"
+                    <input type="text" x-model="formWhatsapp" @input="formParticipantId = ''" required placeholder="Ex: 11999998888"
                         class="ui-input w-full font-mono">
                 </div>
                 <div>
@@ -112,7 +112,7 @@
                 class="flex items-center gap-3 p-3 bg-purple-50 dark:bg-white/[0.03] rounded-2xl border border-purple-200 dark:border-white/10 text-xs hover:border-purple-400 dark:hover:border-cyber-neon transition">
                 <i data-lucide="smartphone" class="w-5 h-5 text-purple-600 dark:text-cyber-neon shrink-0" stroke-width="1.75"></i>
                 <span class="">
-                    <span class="block font-black">Entre com seu WhatsApp para votar</span>
+                    <span class="block font-black">Entre na sua conta para votar</span>
                     Enviamos um código de 6 dígitos para confirmar que o número é seu.
                 </span>
             </a>

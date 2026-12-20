@@ -12,6 +12,7 @@ from apps.cegs.services import ClaimService, CEGNotOpenYetError, SlotUnavailable
 from apps.participants.models import Participant, Claim
 from apps.auth_otp.services import OTPService
 from apps.analytics.services import AnalyticsService
+from apps.participants.testing import conta_de_teste
 
 
 def _real_png_bytes():
@@ -74,7 +75,7 @@ class CEGConcurrencyAndStandbyTests(TransactionTestCase):
             ClaimService.claim_slot(
                 slot_id=self.future_slot.id,
                 name='User Antecipado',
-                phone='5511999990001'
+                phone='5511999990001', participant=conta_de_teste(phone='5511999990001', name='User Antecipado')
             )
 
     def test_successful_single_claim(self):
@@ -84,7 +85,7 @@ class CEGConcurrencyAndStandbyTests(TransactionTestCase):
             name='Beatriz Kpop',
             phone='5511988887777',
             social_handle='@biakpop',
-            username='Bia'
+            username='Bia', participant=conta_de_teste(phone='5511988887777', name='Beatriz Kpop', social_handle='@biakpop', username='Bia')
         )
         self.assertIsNotNone(claim)
         self.assertEqual(claim.status, Claim.Status.PENDING)
@@ -121,7 +122,7 @@ class CEGConcurrencyAndStandbyTests(TransactionTestCase):
                     slot_id=self.slot.id,
                     name=f'User {user_idx}',
                     phone=f'551199999000{user_idx}',
-                    social_handle=f'@user{user_idx}'
+                    social_handle=f'@user{user_idx}', participant=conta_de_teste(phone=f'551199999000{user_idx}', name=f'User {user_idx}', social_handle=f'@user{user_idx}')
                 )
                 results.append(c)
             except Exception as e:
@@ -170,7 +171,7 @@ class CEGConcurrencyAndStandbyTests(TransactionTestCase):
             slot_id=slot2.id,
             name='Participante Primeiro',
             phone='5511911111111',
-            social_handle='@primeiro'
+            social_handle='@primeiro', participant=conta_de_teste(phone='5511911111111', name='Participante Primeiro', social_handle='@primeiro')
         )
         self.assertIsNotNone(claim1)
 
@@ -180,7 +181,7 @@ class CEGConcurrencyAndStandbyTests(TransactionTestCase):
                 slot_id=slot2.id,
                 name='Participante Segundo',
                 phone='5511922222222',
-                social_handle='@segundo'
+                social_handle='@segundo', participant=conta_de_teste(phone='5511922222222', name='Participante Segundo', social_handle='@segundo')
             )
 
         # 3ª tentativa: Também perde a disputa
@@ -189,7 +190,7 @@ class CEGConcurrencyAndStandbyTests(TransactionTestCase):
                 slot_id=slot2.id,
                 name='Participante Terceiro',
                 phone='5511933333333',
-                social_handle='@terceiro'
+                social_handle='@terceiro', participant=conta_de_teste(phone='5511933333333', name='Participante Terceiro', social_handle='@terceiro')
             )
 
         # Consulta o histórico ordenado gravado no banco
@@ -408,7 +409,7 @@ class ViewsAndAnalyticsIntegrationTests(TestCase):
         claim = ClaimService.claim_slot(
             slot_id=slot.id,
             name='Teste Analitica',
-            phone='5511999991234'
+            phone='5511999991234', participant=conta_de_teste(phone='5511999991234', name='Teste Analitica')
         )
         claim.mark_as_paid()
 
@@ -2076,7 +2077,7 @@ class CEGAvailableSlotsKeepOpenTests(TestCase):
         claim = ClaimService.claim_slot(
             slot_id=self.slot.id,
             name='Test User',
-            phone='5511999887766'
+            phone='5511999887766', participant=conta_de_teste(phone='5511999887766', name='Test User')
         )
         self.assertIsNotNone(claim)
         self.slot.refresh_from_db()
@@ -2088,7 +2089,7 @@ class CEGAvailableSlotsKeepOpenTests(TestCase):
         ClaimService.claim_slot(
             slot_id=self.slot.id,
             name='Test User',
-            phone='5511999887766'
+            phone='5511999887766', participant=conta_de_teste(phone='5511999887766', name='Test User')
         )
         # Agora não há vagas disponíveis
         self.assertFalse(self.ceg.is_open_for_claims)
@@ -2136,7 +2137,7 @@ class CEGProgrammedClaimUnlockTests(TestCase):
             slot_id=self.slot.id,
             name='Winter Fan',
             phone='5511999998888',
-            social_handle='@winter_fan'
+            social_handle='@winter_fan', participant=conta_de_teste(phone='5511999998888', name='Winter Fan', social_handle='@winter_fan')
         )
         self.assertIsNotNone(claim)
         self.assertEqual(claim.status, Claim.Status.PENDING)

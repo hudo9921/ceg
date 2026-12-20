@@ -1,7 +1,7 @@
 import json
 import logging
 from django.views import View
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.contrib import messages
 from apps.core.permissions import StaffRequiredMixin, has_gom_permission
@@ -23,15 +23,17 @@ class CEGVoteView(View):
         # poderes de staff só na CEG do próprio GOM e com permissão de editar pedidos
         is_staff = can_manage(request, ceg) and has_gom_permission(request, 'pedidos.editar')
         p = get_session_participant(request)
+        if not ceg.gom.is_active and not can_manage(request, ceg):  # GOM arquivado
+            raise Http404
 
-        # Joiners precisam estar autenticados via OTP; a identidade vem SOMENTE da sessão.
+        # Joiners precisam estar autenticados pelo código do e-mail; a identidade vem SOMENTE da sessão.
         # Apenas o staff pode registrar votos em nome de outro número.
         if not p and not is_staff:
             return JsonResponse({
                 'success': False,
                 'requires_auth': True,
                 'redirect_url': f"/me/login/?next=/ceg/{ceg.slug}/",
-                'message': 'Por favor, autentique com seu WhatsApp para votar.'
+                'message': 'Entre na sua conta para votar.'
             }, status=401)
 
         if ceg.status != CEG.Status.POLLING:
@@ -59,18 +61,11 @@ class CEGVoteView(View):
         social_handle = body.get('social_handle', '').strip()
         notes = body.get('notes', '').strip()
 
-        if p:
-            if not is_staff or not whatsapp:
-                whatsapp = p.whatsapp
-            name = name or p.name
-            username = username or p.username
-            social_handle = social_handle or p.social_handle
-
-        if not whatsapp:
-            return JsonResponse({
-                'success': False,
-                'message': 'Por favor, informe seu número de WhatsApp para confirmar os votos.'
-            }, status=400)
+        # Quem vota: a conta da sessão ou, para a equipe, a conta escolhida. Ninguém cria conta por aqui.
+        from .views import _quem_reserva
+        alvo, erro = _quem_reserva(ceg, p, is_staff, body.get('participant_id'), whatsapp)
+        if erro:
+            return JsonResponse({'success': False, 'message': erro}, status=400)
 
         if not item_def_ids:
             return JsonResponse({
@@ -82,11 +77,8 @@ class CEGVoteView(View):
             result = PollingDemandService.record_votes(
                 ceg=ceg,
                 item_def_ids=item_def_ids,
-                name=name,
-                phone=whatsapp,
-                username=username,
-                social_handle=social_handle,
                 notes=notes,
+                participant=alvo,
                 actor=request.user if request.user.is_authenticated else None,
             )
 

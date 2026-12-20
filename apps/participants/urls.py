@@ -1,22 +1,21 @@
 from django.urls import path
 
-from . import colecao, enderecos_views, seguindo_views
+from . import colecao, enderecos_views, login_views, seguindo_views
 from .privacy_views import ExportMyDataView, RequestDataDeletionView
 from .views import (
-    LoginOtpView, MyClaimsView, LogoutView, ProfileUpdateView,
+    MyClaimsView, LogoutView, ProfileUpdateView,
     MarkNotificationReadView, MarkAllNotificationsReadView,
-    BulkParticipantCreateView, ConfirmarEntregaPacoteView,
+    ConfirmarEntregaPacoteView,
     SolicitarEnvioNacionalView, CancelarSolicitacaoEnvioView
 )
 
 urlpatterns = [
-    path('login/', LoginOtpView.as_view(), name='login_otp'),
+    path('login/', login_views.LoginView.as_view(), name='login_otp'),
+    path('cadastro/', login_views.CadastroView.as_view(), name='joiner_cadastro'),
     path('enderecos/salvar/', enderecos_views.salvar, name='endereco_salvar'),
     path('enderecos/<int:endereco_id>/excluir/', enderecos_views.excluir, name='endereco_excluir'),
     path('cep/<str:cep>/', enderecos_views.cep, name='endereco_cep'),
     path('profile/', ProfileUpdateView.as_view(), name='update_profile'),
-    path('participantes/em-massa/', BulkParticipantCreateView.as_view(), name='bulk_participant_create'),
-    path('cadastros-em-massa/', BulkParticipantCreateView.as_view(), name='bulk_participant_create_alias'),
     path('notifications/<int:notification_id>/read/', MarkNotificationReadView.as_view(), name='mark_notification_read'),
     path('notifications/read-all/', MarkAllNotificationsReadView.as_view(), name='mark_all_notifications_read'),
     path('pacotes/<int:pacote_id>/confirmar-entrega/', ConfirmarEntregaPacoteView.as_view(), name='confirmar_entrega_pacote'),

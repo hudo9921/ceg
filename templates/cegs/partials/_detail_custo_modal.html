@@ -1,0 +1,84 @@
+{% comment %}
+Janela "Custo" da CEG (apps/cegs/custo_views.py): o GOM informa quanto pagou, no total ou por item, e vê custo em R$,
+lucro e margem na hora. Abre pelo botão "Custo" da equipe (evento abrir-custo) ou com ?custo=1.
+Só aparece com custo_ctx (permissão analytics.ver). Script: _detail_custo_script.html.
+{% endcomment %}
+{% if custo_ctx %}
+{{ custo_ctx|json_script:"custo-ceg-dados" }}
+<div x-data="custoCeg()" @abrir-custo.window="aberto = true" @keydown.escape.window="aberto = false">
+<div x-show="aberto" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-xs flex items-start sm:items-center justify-center p-4 sm:p-6">
+    <form method="post" action="{% url 'salvar_custo_ceg' ceg.slug %}" @click.outside="aberto = false"
+          class="ui-card max-w-2xl w-full p-5 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto" aria-labelledby="custo-titulo">
+        {% csrf_token %}
+        <input type="hidden" name="custo_modo" :value="modo">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <h2 id="custo-titulo" class="ui-disp text-xl m-0">Custo da CEG</h2>
+                <p class="ui-muted text-[13px] m-0">Quanto você pagou pelos itens. Frete internacional e taxa ficam de fora: vão para o joiner pela caixa.</p>
+            </div>
+            <button type="button" class="ui-icon-btn" @click="aberto = false" aria-label="Fechar"><i data-lucide="x" class="w-4 h-4" stroke-width="1.75"></i></button>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-3">
+            <label class="block space-y-1.5"><span class="ui-label">Moeda da compra</span>
+                <select name="custo_moeda" x-model="moeda" class="ui-input w-full">
+                    {% for v, l in custo_ctx.moedas %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
+                </select></label>
+            <label class="block space-y-1.5" x-show="moeda !== 'BRL'"><span class="ui-label">Câmbio (R$ por 1)</span>
+                <input name="custo_cambio" x-model="cambio" inputmode="decimal" class="ui-input w-full" placeholder="Ex.: 0,0041"></label>
+            <label class="block space-y-1.5"><span class="ui-label">Taxas extras (R$)</span>
+                <input name="custo_taxas_brl" x-model="taxas" inputmode="decimal" class="ui-input w-full" placeholder="Proxy, IOF…"></label>
+        </div>
+
+        <div class="ui-toggle w-full sm:w-auto" role="group" aria-label="Como informar o custo">
+            <button type="button" class="px-4 flex-1" :class="modo === 'TOTAL' && 'is-on'" :aria-pressed="(modo === 'TOTAL').toString()" @click="modo = 'TOTAL'">Valor total</button>
+            <button type="button" class="px-4 flex-1" :class="modo === 'ITENS' && 'is-on'" :aria-pressed="(modo === 'ITENS').toString()" @click="modo = 'ITENS'">Por item</button>
+        </div>
+
+        <label class="block space-y-1.5" x-show="modo === 'TOTAL'"><span class="ui-label">Valor pago por tudo (<span x-text="simbolo()"></span>)</span>
+            <input name="custo_valor" x-model="valor" inputmode="decimal" class="ui-input w-full" placeholder="Ex.: 186000"></label>
+
+        <div x-show="modo === 'ITENS'" class="space-y-2">
+            <p class="ui-muted text-[13px] m-0">Custo de <strong>uma unidade</strong> de cada item, em <span x-text="simbolo()"></span>. O total multiplica pelas unidades vendidas (pedidos não cancelados).</p>
+            <div class="flex flex-wrap gap-2 items-end">
+                <label class="block space-y-1.5 flex-1 min-w-[10rem]"><span class="ui-label">Mesmo custo para todos</span>
+                    <input x-model="todos" inputmode="decimal" class="ui-input w-full" placeholder="Ex.: 3000"></label>
+                <button type="button" class="ui-btn ui-btn-ghost" @click="aplicarTodos()" :disabled="!todos">Aplicar a todos</button>
+            </div>
+            <ul class="list-none p-0 m-0 divide-y divide-ui-line border border-ui-line rounded-2xl max-h-80 overflow-y-auto">
+                <template x-for="it in itens" :key="it.id">
+                    <li class="flex items-center gap-3 px-3 py-2">
+                        <span class="flex-1 min-w-0">
+                            <span class="block font-semibold text-[14px] truncate" x-text="it.nome"></span>
+                            <span class="ui-muted text-[12px]" x-text="(it.integrante ? it.integrante + ' · ' : '') + it.vendidas + (it.vendidas === 1 ? ' vendida' : ' vendidas')"></span>
+                        </span>
+                        <label class="sr-only" :for="'custo-item-' + it.id" x-text="'Custo de ' + it.nome"></label>
+                        <input :id="'custo-item-' + it.id" :name="'item_' + it.id" x-model="it.custo" inputmode="decimal" class="ui-input !w-32 text-right" placeholder="—">
+                    </li>
+                </template>
+            </ul>
+            <p class="ui-muted text-[12px] m-0" x-show="semCusto() > 0" x-text="semCusto() + ' item(ns) vendido(s) sem custo: entram como zero.'"></p>
+        </div>
+
+        <label class="block space-y-1.5"><span class="ui-label">Anotação (opcional)</span>
+            <input name="custo_obs" x-model="obs" maxlength="200" class="ui-input w-full" placeholder="Ex.: 30 álbuns no Weverse, cartão Nubank"></label>
+
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-2" aria-label="Resultado" aria-live="polite">
+            <div class="ui-well p-3"><p class="ui-label m-0">Vendido</p><p class="ui-mono font-bold m-0 whitespace-nowrap text-[15px]" x-text="brl(vendido)"></p></div>
+            <div class="ui-well p-3"><p class="ui-label m-0">Custo</p><p class="ui-mono font-bold m-0 whitespace-nowrap text-[15px]" x-text="custoBrl() === null ? '—' : brl(custoBrl())"></p></div>
+            <div class="ui-well p-3"><p class="ui-label m-0">Lucro</p>
+                <p class="ui-mono font-bold m-0 whitespace-nowrap text-[15px]" :class="lucro() === null ? '' : (lucro() < 0 ? 'ui-danger' : 'ui-ok')" x-text="lucro() === null ? '—' : brl(lucro())"></p></div>
+            <div class="ui-well p-3"><p class="ui-label m-0">Margem</p><p class="ui-mono font-bold m-0 whitespace-nowrap text-[15px]" x-text="margem() === null ? '—' : margem() + '%'"></p></div>
+        </section>
+        <p class="ui-danger text-[13px] m-0 flex items-center gap-1.5" x-show="faltaCambio()">
+            <i data-lucide="alert-triangle" class="w-4 h-4" stroke-width="1.75"></i>Informe o câmbio para converter para reais.</p>
+
+        <div class="flex flex-wrap justify-end gap-2">
+            <button type="button" class="ui-btn ui-btn-ghost" @click="aberto = false">Cancelar</button>
+            <button type="submit" class="ui-btn ui-btn-primary" :disabled="faltaCambio()"><i data-lucide="save" class="w-4 h-4" stroke-width="1.75"></i>Salvar custo</button>
+        </div>
+    </form>
+</div>
+</div>
+{% include 'cegs/partials/_detail_custo_script.html' %}
+{% endif %}

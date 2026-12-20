@@ -42,3 +42,22 @@ class WhatsAppOTP(models.Model):
         if timezone.now() > self.expires_at:
             return False
         return True
+
+
+class EmailOTP(models.Model):
+    """Código de entrada por e-mail (apps/auth_otp/email_login.py). Só o hash do código fica guardado."""
+    email = models.EmailField('E-mail', max_length=254, db_index=True)
+    code_hash = models.CharField('Hash do código', max_length=64)
+    expires_at = models.DateTimeField('Expira em')
+    attempts = models.PositiveIntegerField('Tentativas incorretas', default=0)
+    ip_address = models.GenericIPAddressField('IP de origem', null=True, blank=True)
+    is_used = models.BooleanField('Usado', default=False)
+    created_at = models.DateTimeField('Criado em', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Código de entrada por e-mail'
+        verbose_name_plural = 'Códigos de entrada por e-mail'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Código para {self.email} (usado: {self.is_used})"

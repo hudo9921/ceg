@@ -1,0 +1,32 @@
+"""
+Sessão do joiner depois do login por e-mail (apps/participants/login_views.py):
+- conta antiga, só com WhatsApp (sem e-mail), não entra mais: a sessão dela é encerrada;
+- conta nova sem nome ou telefone vai para /me/cadastro/ antes de usar o site.
+"""
+from urllib.parse import quote
+
+from django.http import JsonResponse
+from django.shortcuts import redirect
+
+from .session_auth import SESSION_KEY, get_session_participant, logout_participant
+
+LIVRES = ('/me/cadastro/', '/me/logout/', '/me/login/', '/static/', '/media/', '/sw.js', '/manifest.webmanifest',
+          '/privacidade', '/termos')
+
+
+class CadastroPendenteMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.session.get(SESSION_KEY):
+            participant = get_session_participant(request)
+            if participant is not None and not participant.email:
+                logout_participant(request)  # conta antiga (WhatsApp): agora só se entra pelo e-mail
+            elif participant is not None and not (participant.name and participant.whatsapp):
+                if not request.path.startswith(LIVRES):
+                    if request.method != 'GET':
+                        return JsonResponse({'success': False, 'message': 'Complete seu cadastro antes de continuar.',
+                                             'redirect_url': '/me/cadastro/'}, status=403)
+                    return redirect(f'/me/cadastro/?next={quote(request.get_full_path())}')
+        return self.get_response(request)

@@ -41,6 +41,11 @@
         <i data-lucide="receipt" class="w-4 h-4" stroke-width="1.75"></i><span>Taxas e prazos</span>
     </button>
     {% endif %}
+    {% if staff_can.custo %}
+    <button type="button" @click="$dispatch('abrir-custo')" class="ui-btn ui-btn-sm bg-ui-surface text-ui-text" title="Quanto você pagou pelos itens e o lucro desta CEG">
+        <i data-lucide="calculator" class="w-4 h-4" stroke-width="1.75"></i><span>Custo</span>
+    </button>
+    {% endif %}
     {% if staff_can.pedidos %}
     <a href="{% url 'ceg_bulk_allocator' slug=ceg.slug %}" class="ui-btn ui-btn-sm bg-ui-surface text-ui-text" title="Alocar joiners em massa nos próximos sets">
         <i data-lucide="users" class="w-4 h-4" stroke-width="1.75"></i><span>Alocar joiners</span>

@@ -254,7 +254,7 @@ class Caixa(models.Model):
                     msg += f"\nCódigo de Rastreio: {self.codigo_rastreio}"
 
                 ParticipantNotification.objects.create(
-                    participant=p,
+                    participant=p, gom_id=self.gom_id,
                     title=title,
                     message=msg,
                     notification_type=ParticipantNotification.NotificationType.CLAIM_UPDATE,
@@ -274,7 +274,7 @@ class Caixa(models.Model):
                     msg += f"\nCódigo de Rastreio: {self.codigo_rastreio}"
 
                 ParticipantNotification.objects.create(
-                    participant=p,
+                    participant=p, gom_id=self.gom_id,
                     title=title,
                     message=msg,
                     notification_type=ParticipantNotification.NotificationType.CLAIM_UPDATE,
@@ -601,6 +601,9 @@ class CEG(models.Model):
     custo_taxas_brl = models.DecimalField('Taxas extras (R$)', max_digits=10, decimal_places=2, null=True, blank=True,
                                           help_text='Proxy, IOF, tarifa do cartão…')
     custo_obs = models.CharField('Anotação do custo', max_length=200, blank=True)
+    # TOTAL: custo_valor é o total pago. ITENS: soma de CEGItemDefinition.custo_unitario × unidades vendidas (cegs/custos.py).
+    CUSTO_MODOS = [('TOTAL', 'Valor total'), ('ITENS', 'Por item')]
+    custo_modo = models.CharField('Como informar o custo', max_length=5, choices=CUSTO_MODOS, default='TOTAL')
 
     prazo_pagamento_taxa_aduaneira = models.DateTimeField(
         'Prazo de Pagamento da Taxa Aduaneira',
@@ -654,14 +657,9 @@ class CEG(models.Model):
 
     @property
     def custo_brl(self):
-        """Custo dos itens em reais (valor × câmbio + taxas), ou None se o GOM não informou."""
-        from decimal import Decimal
-        if self.custo_valor is None:
-            return None
-        rate = Decimal('1') if self.custo_moeda == 'BRL' else self.custo_cambio
-        if rate is None:
-            return None
-        return (self.custo_valor * rate + (self.custo_taxas_brl or Decimal('0'))).quantize(Decimal('0.01'))
+        """Custo dos itens em reais (apps/cegs/custos.py), ou None se o GOM não informou."""
+        from .custos import custos_brl
+        return custos_brl([self])[self.id]
 
     def _resolve_pix(self, kind: str) -> tuple[str, str]:
         """
@@ -1072,6 +1070,8 @@ class CEGItemDefinition(models.Model):
         default=0.00
     )
     image_url = models.URLField('URL da Foto / Prévia', max_length=500, blank=True)
+    custo_unitario = models.DecimalField('Custo por unidade', max_digits=14, decimal_places=2, null=True, blank=True,
+                                         help_text='Na moeda da compra da CEG (custo_moeda). Usado quando custo_modo = ITENS.')
     order_index = models.PositiveIntegerField('Ordem de Exibição', default=0)
     sub_category = models.CharField(
         'Subcategoria',
@@ -1377,7 +1377,7 @@ class PacoteNacional(models.Model):
         total = self.total_itens
         rastreio_txt = f" Código de rastreio: {self.codigo_rastreio}." if self.codigo_rastreio else ""
         ParticipantNotification.objects.create(
-            participant=self.participant,
+            participant=self.participant, gom_id=self.gom_id,
             title=f"📦 Seu pacote ({self.identificador}) foi enviado nacionalmente!",
             message=f"Olá, {self.participant.display_name}! Seu pacote com {total} item(ns) foi despachado via {self.transportadora}.{rastreio_txt} Acompanhe pelo seu painel!",
             notification_type=ParticipantNotification.NotificationType.ENVIO_NACIONAL
@@ -1436,7 +1436,7 @@ class PacoteNacional(models.Model):
 
         if by == 'ADMIN':
             ParticipantNotification.objects.create(
-                participant=self.participant,
+                participant=self.participant, gom_id=self.gom_id,
                 title=f"🎉 Seu pacote ({self.identificador}) foi marcado como entregue!",
                 message=f"Seu pacote com {self.total_itens} item(ns) foi concluído. Não se esqueça de deixar seu feedback e avaliação no seu painel!",
                 notification_type=ParticipantNotification.NotificationType.ENVIO_NACIONAL
@@ -1490,7 +1490,7 @@ class PacoteNacional(models.Model):
             titulo = f'Pacote {self.identificador} sem frete'
             texto = 'O GOM vai preparar o seu pacote. Não há frete a pagar.'
         ParticipantNotification.objects.create(
-            participant=self.participant, title=titulo, message=texto,
+            participant=self.participant, title=titulo, message=texto, gom_id=self.gom_id,
             notification_type=ParticipantNotification.NotificationType.GENERAL, categoria='pagamentos')
         AuditLog.objects.create(
             gom_id=self.gom_id, event_type=AuditLog.EventType.OTHER, actor=actor,

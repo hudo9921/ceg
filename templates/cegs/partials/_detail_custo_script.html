@@ -1,0 +1,41 @@
+{% comment %}Conta da janela "Custo" (_detail_custo_modal.html), igual a apps/cegs/custos.py: moeda × câmbio + taxas.{% endcomment %}
+<script>
+function custoCeg() {
+    const d = JSON.parse(document.getElementById('custo-ceg-dados').textContent);
+    const SIMBOLOS = { BRL: 'R$', KRW: '₩', JPY: '¥', USD: 'US$', CNY: '¥' };
+    return {
+        aberto: new URLSearchParams(location.search).get('custo') === '1',
+        modo: d.modo, moeda: d.moeda, valor: d.valor, cambio: d.cambio, taxas: d.taxas, obs: d.obs,
+        itens: d.itens, vendido: Number(d.vendido) || 0, todos: '',
+        // Won e iene não têm centavos ("186.000" = 186 mil); nas outras, com vírgula o ponto é milhar.
+        num(texto, semCentavos) {
+            let s = String(texto ?? '').replace(/R\$|\s/g, '');
+            if (!s) return null;
+            if (semCentavos) s = s.replace(/[.,]/g, '');
+            else if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+            const n = Number(s);
+            return Number.isFinite(n) && n >= 0 ? n : null;
+        },
+        semCentavos() { return this.moeda === 'KRW' || this.moeda === 'JPY'; },
+        simbolo() { return SIMBOLOS[this.moeda] || this.moeda; },
+        taxa() { return this.moeda === 'BRL' ? 1 : this.num(this.cambio, false); },
+        naMoeda() {
+            if (this.modo === 'TOTAL') return this.num(this.valor, this.semCentavos());
+            const com = this.itens.filter(it => this.num(it.custo, this.semCentavos()) !== null);
+            if (!com.length) return null;
+            return com.reduce((t, it) => t + this.num(it.custo, this.semCentavos()) * it.vendidas, 0);
+        },
+        faltaCambio() { return this.naMoeda() !== null && !this.taxa(); },
+        custoBrl() {
+            const v = this.naMoeda(), t = this.taxa();
+            if (v === null || !t) return null;
+            return Math.round((v * t + (this.num(this.taxas, false) || 0)) * 100) / 100;
+        },
+        lucro() { const c = this.custoBrl(); return c === null ? null : this.vendido - c; },
+        margem() { const l = this.lucro(); return l === null || !this.vendido ? null : Math.round(l / this.vendido * 100); },
+        semCusto() { return this.itens.filter(it => it.vendidas && this.num(it.custo, this.semCentavos()) === null).length; },
+        aplicarTodos() { this.itens.forEach(it => { it.custo = this.todos; }); },
+        brl(v) { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); },
+    };
+}
+</script>

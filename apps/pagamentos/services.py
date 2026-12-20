@@ -233,7 +233,7 @@ def _audit(cobranca, actor, label):
 
 def _notify_joiner(cobranca, title, message, categoria='importante'):
     from apps.participants.models import ParticipantNotification
-    ParticipantNotification.objects.create(participant=cobranca.participant, title=title, message=message, categoria=categoria,
+    ParticipantNotification.objects.create(participant=cobranca.participant, gom_id=cobranca.gom_id, title=title, message=message, categoria=categoria,
                                            notification_type=ParticipantNotification.NotificationType.GENERAL)
 
 

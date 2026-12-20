@@ -69,6 +69,12 @@ class Gom(models.Model):
     # Mensagens: as respostas prontas padrão já foram gravadas (apps/conversas/respostas.py).
     respostas_iniciadas = models.BooleanField(default=False, editable=False)
     is_active = models.BooleanField('Ativo', default=True)
+    # Arquivo (apps/goms/arquivo.py): GOM antigo guardado só para a equipe. Fica inativo para o público e para os joiners,
+    # mas a equipe do GOM que continua (continua_em) segue entrando nele pelo seletor do painel.
+    arquivado = models.BooleanField('Arquivo', default=False)
+    arquivado_em = models.DateTimeField('Arquivado em', null=True, blank=True)
+    continua_em = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, related_name='arquivos',
+                                    verbose_name='Continua no GOM')
     created_at = models.DateTimeField('Criado em', auto_now_add=True)
 
     class Meta:

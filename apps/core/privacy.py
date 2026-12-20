@@ -182,21 +182,21 @@ def anonymize_participant(participant, actor=None, force: bool = False):
     Remove os dados pessoais do joiner mantendo os registros financeiros/operacionais.
     Sem `force`, recusa enquanto houver pendências (AnonymizationBlocked).
     """
-    from apps.auth_otp.models import WhatsAppOTP
+    from apps.auth_otp.models import EmailOTP, WhatsAppOTP
     from apps.cegs.models import AuditLog, GOMNotification
 
     reasons = open_obligations(participant)
     if reasons and not force:
         raise AnonymizationBlocked(reasons)
 
-    old_name, old_phone = participant.name, participant.whatsapp
+    old_name, old_phone, old_email = participant.name, participant.whatsapp, participant.email
     old_labels = {v for v in (old_name, participant.username, participant.display_name) if v}
 
     # update() em vez de save(): o save() normaliza o WhatsApp para apenas dígitos, e o
     # marcador precisa conter letras para nunca coincidir com um número usado no login OTP.
     type(participant).objects.filter(pk=participant.pk).update(
         name=ANONYMIZED_NAME, username='', social_handle='', notes='',
-        whatsapp=f'removido-{participant.pk}',
+        whatsapp=f'removido-{participant.pk}', email=None,
     )
     participant.refresh_from_db()
 
@@ -206,6 +206,8 @@ def anonymize_participant(participant, actor=None, force: bool = False):
     participant.conversas.all().delete()
     participant.notifications.all().delete()
     WhatsAppOTP.objects.filter(phone=old_phone).delete()
+    if old_email:
+        EmailOTP.objects.filter(email=old_email).delete()
     AuditLog.objects.filter(participant=participant).update(
         participant_name=ANONYMIZED_NAME, participant_phone='', metadata={},
     )

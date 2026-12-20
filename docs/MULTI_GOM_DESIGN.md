@@ -45,8 +45,17 @@ A hierarquia atual não muda (item → `ceg.pix_key`; frete/taxa → caixa → C
 
 ### 2.4. Joiners entre GOMs (LGPD)
 - O GOM só enxerga participantes com **vínculo** com ele: claim, item, voto ou pacote de uma CEG/caixa dele (`Participant.objects.for_gom(gom)`).
-- O cadastro em massa de um WhatsApp que já existe **vincula sem revelar** nada de outro GOM.
+- **A equipe não cria contas** (desde 2026-12-20): o joiner se cadastra com e-mail; a equipe acha a conta pelo telefone **exato** (mostra só o e-mail mascarado) e só aloca quem já existe (`apps/participants/contas.py`).
 - Nome e WhatsApp são do joiner: o GOM só edita os dados de quem ainda nunca fez login. Depois disso, só o próprio joiner altera.
+
+### 2.6. Arquivo de GOM (começar do zero sem perder nada)
+`python manage.py arquivar_gom <slug> --equipe Val:OWNER Juno:ADMIN Lisa:ADMIN --site https://<domínio> --confirmar` (sem `--confirmar` só mostra o que faria). Código em `apps/goms/arquivo.py`.
+- O GOM atual **vira o arquivo**: mesmo id e todos os dados (CEGs, caixas, vitrine, pacotes, cobranças, auditoria), nome "<nome> (arquivo)", endereço `<slug>-arquivo`, `is_active=False`, `arquivado=True` e `continua_em` apontando para o novo.
+- Nasce um **GOM novo** com o nome e o endereço antigos e as configurações: Pix, regras, padrões de CEG, marca, formas de envio, respostas prontas e os aceites das regras (com a data original). Sem CEGs, caixas, vitrine nem joiners conhecidos.
+- **Público e joiners não veem o arquivo**: os lugares públicos filtram `gom__is_active=True` (Home, página da CEG e claims dão 404, vitrine, página do GOM, agenda, procurar, repasses); o `/me/`, a coleção, as mensagens e os pedidos de repasse também. Cada aviso do joiner guarda o GOM (`ParticipantNotification.gom`): aviso de GOM arquivado não vai por push (`apps/avisos/signals.py`) nem aparece no `/me/`. Os avisos antigos, de antes desse campo, saem do `/me/` pela data do arquivamento (`corte_avisos`). A exportação de dados (LGPD) continua trazendo tudo.
+- **A equipe continua vendo**: `apps.goms.access` aceita membro de GOM arquivado; o seletor mostra o GOM novo primeiro e o arquivo depois, com a faixa `components/_arquivo_gom_banner.html`. Quem entra, muda de papel/permissões ou sai da equipe do GOM novo recebe o mesmo no arquivo (`espelhar_no_arquivo`). Em Plataforma > GOMs o arquivo não pode ser reativado nem receber convite de dono.
+- Os convites usam o nome como sugestão de usuário (Val, Juno, Lisa); cada pessoa escolhe a senha e ativa o 2FA. As contas antigas continuam só no arquivo, até alguém removê-las em Equipe.
+- Depois de rodar no servidor, **reinicie o app**: `default_gom_id()` fica guardado na memória de cada processo e passa a ser o GOM novo.
 
 ## 3. Autorização
 

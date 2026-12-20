@@ -28,7 +28,7 @@ class VitrineListView(View):
     """
 
     def get(self, request):
-        queryset = ItemVitrine.objects.select_related('tipo_item', 'group', 'era', 'origem_caixa', 'gom')
+        queryset = ItemVitrine.objects.filter(gom__is_active=True).select_related('tipo_item', 'group', 'era', 'origem_caixa', 'gom')
 
         # 1. Filtro de Status (padrão: apenas DISPONIVEL)
         status_filter = request.GET.get('status', 'DISPONIVEL').strip().upper()
@@ -95,9 +95,9 @@ class VitrineListView(View):
             queryset = queryset.order_by('-destaque', '-created_at')
 
         # Contadores gerais
-        total_disponiveis = ItemVitrine.objects.filter(status=ItemVitrine.Status.DISPONIVEL).count()
-        total_reservados = ItemVitrine.objects.filter(status=ItemVitrine.Status.RESERVADO).count()
-        total_vendidos = ItemVitrine.objects.filter(status=ItemVitrine.Status.VENDIDO).count()
+        total_disponiveis = ItemVitrine.objects.filter(gom__is_active=True).filter(status=ItemVitrine.Status.DISPONIVEL).count()
+        total_reservados = ItemVitrine.objects.filter(gom__is_active=True).filter(status=ItemVitrine.Status.RESERVADO).count()
+        total_vendidos = ItemVitrine.objects.filter(gom__is_active=True).filter(status=ItemVitrine.Status.VENDIDO).count()
 
         # Itens para renderização no template (suporta filtragem instantânea no client-side)
         itens = list(queryset)
@@ -106,7 +106,7 @@ class VitrineListView(View):
 
         tipos_item = TipoItem.objects.all().order_by('nome')
         # Filtros só com o que existe na Vitrine (o catálogo inteiro tem centenas de grupos e milhares de eras).
-        usados = ItemVitrine.objects.values_list('group_id', 'era_id')
+        usados = ItemVitrine.objects.filter(gom__is_active=True).values_list('group_id', 'era_id')
         group_ids = {g for g, _ in usados if g}
         era_ids = {e for _, e in usados if e}
         groups = KpopGroup.objects.filter(id__in=group_ids).prefetch_related('members').order_by('name')
@@ -124,7 +124,7 @@ class VitrineListView(View):
             members_by_group[g.id] = m_list
             all_members_set.update(m_list)
 
-        vitrine_members = ItemVitrine.objects.exclude(integrante='').values_list('integrante', flat=True).distinct()
+        vitrine_members = ItemVitrine.objects.filter(gom__is_active=True).exclude(integrante='').values_list('integrante', flat=True).distinct()
         for vm in vitrine_members:
             if vm and vm.strip():
                 all_members_set.add(vm.strip())

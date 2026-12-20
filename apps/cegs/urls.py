@@ -70,6 +70,7 @@ from .allocator_views import (
 from .audit_views import AuditDashboardView
 from .caixinhas_views import caixinhas_abertas
 from .montar_pacote_views import MontarPacoteView
+from .custo_views import SalvarCustoCEGView
 from .vitrine_views import (
     VitrineListView,
     VitrineItemCreateView,
@@ -88,7 +89,6 @@ from .gom_notifications_views import (
     MarkGOMNotificationReadView,
     MarkAllGOMNotificationsReadView,
 )
-from apps.participants.views import BulkParticipantCreateView
 
 urlpatterns = [
     path('', HomeView.as_view(), name='home'),
@@ -99,6 +99,7 @@ urlpatterns = [
     path('ceg/<slug:slug>/consolidate-polling/', ConsolidatePollingView.as_view(), name='consolidate_polling'),
     path('ceg/<slug:slug>/polling-summary/', CEGPollingSummaryAPIView.as_view(), name='ceg_polling_summary_api'),
     path('ceg/<slug:slug>/edit/', UpdateCEGView.as_view(), name='update_ceg'),
+    path('ceg/<slug:slug>/custo/', SalvarCustoCEGView.as_view(), name='salvar_custo_ceg'),
     path('ceg/<slug:slug>/update-fees/', UpdateCEGFeesView.as_view(), name='update_ceg_fees'),
     path('ceg/<slug:slug>/logs-espera/', CEGLogsAndWaitingListView.as_view(), name='ceg_logs_espera'),
     path('ceg/<slug:slug>/bulk-manage-items/', BulkManageCEGItemsView.as_view(), name='bulk_manage_ceg_items'),
@@ -115,7 +116,6 @@ urlpatterns = [
     path('slots/<int:slot_id>/manage/', ManageSlotView.as_view(), name='manage_slot'),
     path('sets/<int:set_id>/delete/', DeleteSetView.as_view(), name='delete_set'),
     path('creations/', CreationsHubView.as_view(), name='creations_hub'),
-    path('creations/participantes/em-massa/', BulkParticipantCreateView.as_view(), name='creations_bulk_participant'),
     path('creations/group/create/', CreateGroupView.as_view(), name='create_group'),
     path('creations/group/update/', UpdateGroupView.as_view(), name='update_group'),
     path('creations/era/create/', CreateEraView.as_view(), name='create_era'),

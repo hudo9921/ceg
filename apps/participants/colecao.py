@@ -39,7 +39,8 @@ def itens(participant):
     from apps.cegs.models import ItemIndividual
 
     cartas = []
-    claims = (Claim.objects.filter(participant=participant, slot__pacote_nacional__status=ENTREGUE)
+    claims = (Claim.objects.filter(participant=participant, slot__pacote_nacional__status=ENTREGUE,
+                                  slot__set__ceg__gom__is_active=True)  # sem GOM arquivado
               .exclude(status=Claim.Status.CANCELLED)
               .select_related('slot__item_definition', 'slot__set__ceg__era__group'))
     for c in claims:
@@ -47,7 +48,8 @@ def itens(participant):
         cartas.append({'grupo': ceg.era.group.name, 'grupo_id': ceg.era.group_id, 'era': ceg.era.name,
                        'nome': d.name, 'membro': d.member_name or '', 'origem': origem(ceg),
                        'img': d.image_url or ceg.display_image_url})
-    for i in ItemIndividual.objects.filter(comprador=participant, pacote_nacional__status=ENTREGUE):
+    for i in ItemIndividual.objects.filter(comprador=participant, pacote_nacional__status=ENTREGUE,
+                                            gom__is_active=True):
         cartas.append({'grupo': 'Pedidos individuais', 'grupo_id': 0, 'era': 'Mercari e lojas', 'nome': i.nome,
                        'membro': '', 'origem': 'Pedido individual', 'img': i.image_display_url})
     grupos = OrderedDict()
