@@ -57,7 +57,8 @@ def joiner_lista(request):
     participant, deny = _joiner(request)
     if deny:
         return deny
-    conversas = list(Conversa.objects.filter(participant=participant).select_related('gom'))
+    # Conversas de GOM arquivado ficam só com a equipe (apps/goms/arquivo.py).
+    conversas = list(Conversa.objects.filter(participant=participant, gom__is_active=True).select_related('gom'))
     cur = next((c for c in conversas if str(c.id) == request.GET.get('c')), None)
     return _page(request, conversas, cur, 'joiner', 'conversas/joiner.html')
 
@@ -192,7 +193,7 @@ def vitrine_reservar(request, slug):
     participant, deny = _joiner(request)
     if deny:
         return deny
-    item = get_object_or_404(ItemVitrine.objects.select_related('gom'), slug=slug)
+    item = get_object_or_404(ItemVitrine.objects.select_related('gom'), slug=slug, gom__is_active=True)
     try:
         _reserva, conversa = reservar(item, participant)
     except ReservaError as exc:
@@ -242,7 +243,7 @@ def vitrine_comprar(request, slug):
     participant, deny = _joiner(request)
     if deny:
         return deny
-    item = get_object_or_404(ItemVitrine.objects.select_related('gom'), slug=slug)
+    item = get_object_or_404(ItemVitrine.objects.select_related('gom'), slug=slug, gom__is_active=True)
     try:
         reserva, conversa = reservar(item, participant)
     except ReservaError as exc:

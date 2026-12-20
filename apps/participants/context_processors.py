@@ -18,7 +18,7 @@ def current_participant(request):
             participant = Participant.objects.get(id=participant_id)
             context['logged_participant'] = participant
             from apps.conversas.models import Conversa
-            context['joiner_unread_mensagens'] = Conversa.objects.filter(participant=participant, nao_lidas_joiner__gt=0).count()
+            context['joiner_unread_mensagens'] = Conversa.objects.filter(participant=participant, nao_lidas_joiner__gt=0, gom__is_active=True).count()
         except Participant.DoesNotExist:
             request.session.pop('participant_id', None)
 

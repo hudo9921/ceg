@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.views import View
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.contrib import messages
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -61,7 +61,8 @@ class HomeView(View):
         # 2. Busca CEGs abertas
         raw_open_cegs = list(
             CEG.objects.filter(
-                Q(status=CEG.Status.OPEN) | Q(status=CEG.Status.SCHEDULED, opens_at__lte=now)
+                Q(status=CEG.Status.OPEN) | Q(status=CEG.Status.SCHEDULED, opens_at__lte=now),
+                gom__is_active=True,  # GOM desativado ou arquivado (apps/goms/arquivo.py) some da Home
             ).select_related('era__group', 'gom').order_by('-created_at')
         )
         enrich_cegs_with_availability(raw_open_cegs)
@@ -74,13 +75,14 @@ class HomeView(View):
         scheduled_cegs = list(
             CEG.objects.filter(
                 status=CEG.Status.SCHEDULED,
-                opens_at__gt=now
+                opens_at__gt=now,
+                gom__is_active=True,
             ).select_related('era__group', 'gom').order_by('opens_at')
         )
         enrich_cegs_with_availability(scheduled_cegs)
 
         closed_cegs = CEG.objects.filter(
-            status__in=[CEG.Status.CLOSED, CEG.Status.COMPLETED]
+            status__in=[CEG.Status.CLOSED, CEG.Status.COMPLETED], gom__is_active=True,
         ).select_related('era__group')[:6]
 
         # 4. Agrupa os grupos, eras e integrantes presentes nas CEGs abertas para os filtros da Home
@@ -257,6 +259,8 @@ class CEGDetailView(View):
         )
         # Controles de gestão só para a equipe do GOM dono desta CEG.
         manage = can_manage(request, ceg)
+        if not ceg.gom.is_active and not manage:  # GOM arquivado/desativado: só a equipe dele vê
+            raise Http404
 
         now = timezone.now()
         if ceg.status == CEG.Status.SCHEDULED and ceg.opens_at and ceg.opens_at <= now:
@@ -541,6 +545,8 @@ class ClaimSlotView(View):
     def post(self, request, slot_id):
         slot = get_object_or_404(ItemSlot.objects.select_related('set__ceg'), id=slot_id)
         ceg = slot.set.ceg
+        if not ceg.gom.is_active and not can_manage(request, ceg):
+            raise Http404
 
         # Detecta AJAX logo no início para garantir resposta JSON em todos os caminhos
         is_ajax = (
@@ -675,7 +681,9 @@ class BulkClaimView(View):
     Retorna: {results: [{slot_id, item_name, set_number, success, is_waiting_list, position, message}, ...]}
     """
     def post(self, request, slug):
-        ceg = get_object_or_404(CEG, slug=slug)
+        ceg = get_object_or_404(CEG.objects.select_related('gom'), slug=slug)
+        if not ceg.gom.is_active and not can_manage(request, ceg):
+            raise Http404
         logged_id = request.session.get('participant_id')
         # poderes de staff só na CEG do próprio GOM e com permissão de editar pedidos
         is_staff = can_manage(request, ceg) and has_gom_permission(request, 'pedidos.editar')

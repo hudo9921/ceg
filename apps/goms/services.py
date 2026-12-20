@@ -6,6 +6,7 @@ from django.utils.text import slugify
 from django.db import transaction
 from django.utils import timezone
 
+from .arquivo import espelhar_no_arquivo
 from .models import Gom, GomInvite, GomMembership
 
 security_logger = logging.getLogger('security')
@@ -60,6 +61,7 @@ def accept_invite(invite_id, user):
             else:
                 membership.permissions = invite.permissions
             membership.save(update_fields=['is_active', 'role', 'permissions'])
+        espelhar_no_arquivo(membership)
         invite.accepted_at = timezone.now()
         invite.accepted_by = user
         invite.save(update_fields=['accepted_at', 'accepted_by'])
@@ -76,6 +78,7 @@ def change_role(membership, new_role, actor):
         raise TeamRuleError('O GOM precisa de pelo menos um GOM principal.')
     membership.role = new_role
     membership.save(update_fields=['role'])
+    espelhar_no_arquivo(membership)
     security_logger.info("Papel alterado: %s em %s -> %s (por %s)", membership.user.get_username(),
                          membership.gom.slug, new_role, actor.get_username())
 
@@ -94,6 +97,7 @@ def set_permissions(membership, keys, actor):
     membership.permissions_updated_at = timezone.now()
     membership.permissions_updated_by = actor
     membership.save(update_fields=['permissions', 'permissions_updated_at', 'permissions_updated_by'])
+    espelhar_no_arquivo(membership)
     added, removed = sorted(set(new) - before), sorted(before - set(new))
     AuditLog.objects.create(
         gom=membership.gom, event_type=AuditLog.EventType.OTHER, actor=actor,
@@ -113,6 +117,7 @@ def remove_member(membership, actor):
         raise TeamRuleError('Não é possível remover o único GOM principal.')
     membership.is_active = False
     membership.save(update_fields=['is_active'])
+    espelhar_no_arquivo(membership)
     security_logger.info("Membro removido: %s de %s (por %s)", membership.user.get_username(),
                          membership.gom.slug, actor.get_username())
 

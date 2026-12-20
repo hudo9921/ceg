@@ -8,6 +8,7 @@ from functools import wraps
 
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
+from django.db.models import Q
 
 from .models import Gom, GomMembership
 
@@ -21,8 +22,10 @@ def active_memberships(user):
         return []
     cached = getattr(user, '_active_gom_memberships', None)
     if cached is None:
-        cached = list(GomMembership.objects.filter(user=user, is_active=True, gom__is_active=True)
-                      .select_related('gom').order_by('gom__name'))
+        # GOM arquivado fica inativo para o público, mas a equipe continua entrando nele (apps/goms/arquivo.py).
+        cached = list(GomMembership.objects.filter(Q(gom__is_active=True) | Q(gom__arquivado=True),
+                                                   user=user, is_active=True)
+                      .select_related('gom').order_by('gom__arquivado', 'gom__name'))
         user._active_gom_memberships = cached
     return cached
 
@@ -86,7 +89,8 @@ def accessible_goms(user):
     own = [m.gom for m in active_memberships(user)]
     if is_platform_admin(user):
         own_ids = {g.id for g in own}
-        return own + [g for g in Gom.objects.filter(is_active=True).order_by('name') if g.id not in own_ids]
+        outros = Gom.objects.filter(Q(is_active=True) | Q(arquivado=True)).order_by('arquivado', 'name')
+        return own + [g for g in outros if g.id not in own_ids]
     return own
 
 
