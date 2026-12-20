@@ -123,6 +123,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'apps.core.two_factor.StaffTwoFactorMiddleware',
     'apps.goms.access.GomStaffMiddleware',
+    'apps.participants.middleware.CadastroPendenteMiddleware',
     'apps.cegs.middleware.UploadSizeExceptionMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -266,6 +267,18 @@ REST_FRAMEWORK = {
 # Configurações WhatsApp Gateway
 # Opções de WHATSAPP_PROVIDER: 'console', 'evolution', 'zapi'
 WHATSAPP_PROVIDER = os.getenv('WHATSAPP_PROVIDER', 'console')
+
+# E-mail (código de entrada dos joiners, apps/auth_otp/email_login.py). Sem EMAIL_HOST o e-mail sai no console
+# (desenvolvimento). Em produção: Gmail do site com senha de app (smtp.gmail.com, porta 587, TLS).
+EMAIL_HOST = os.getenv('EMAIL_HOST', '')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', True)
+EMAIL_TIMEOUT = 15
+EMAIL_BACKEND = ('django.core.mail.backends.smtp.EmailBackend' if EMAIL_HOST
+                 else 'django.core.mail.backends.console.EmailBackend')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'nao-responda@localhost')
 # Notificações push (apps/avisos): sem VAPID_PRIVATE_KEY, a chave é derivada do SECRET_KEY (apps/avisos/vapid.py).
 VAPID_PRIVATE_KEY = os.getenv('VAPID_PRIVATE_KEY', '')
 VAPID_SUBJECT = os.getenv('VAPID_SUBJECT', 'https://valcegs.duckdns.org')

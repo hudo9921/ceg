@@ -541,6 +541,19 @@ class CEGDetailView(View):
 
 
 
+def _quem_reserva(ceg, sessao, is_staff, participant_id, telefone):
+    """Quem recebe o item. Joiner: a conta da sessão. Equipe: a conta escolhida (id) ou a única com o telefone.
+    Ninguém cria conta por aqui (apps/participants/contas.py). Devolve (participant, erro)."""
+    from apps.participants.contas import joiner_escolhido
+    from apps.participants.models import clean_phone_number
+    outro = telefone and (sessao is None or clean_phone_number(telefone) != sessao.whatsapp)
+    if is_staff and (participant_id or outro):
+        return joiner_escolhido(ceg.gom, participant_id=participant_id, telefone=telefone)
+    if sessao is not None:
+        return sessao, None
+    return None, 'Escolha o joiner que vai receber o item.'
+
+
 class ClaimSlotView(View):
     def post(self, request, slot_id):
         slot = get_object_or_404(ItemSlot.objects.select_related('set__ceg'), id=slot_id)
@@ -565,9 +578,9 @@ class ClaimSlotView(View):
                     'success': False,
                     'requires_auth': True,
                     'redirect_url': f"/me/login/?next=/ceg/{ceg.slug}/",
-                    'message': 'Por favor, autentique com seu WhatsApp para realizar reservas.'
+                    'message': 'Entre na sua conta para reservar.'
                 }, status=401)
-            messages.error(request, 'Você precisa autenticar com seu WhatsApp para realizar reservas.')
+            messages.error(request, 'Entre na sua conta para reservar.')
             return redirect(f"/me/login/?next=/ceg/{ceg.slug}/")
 
         name = request.POST.get('name', '').strip()
@@ -577,6 +590,7 @@ class ClaimSlotView(View):
         notes = request.POST.get('notes', '').strip()
 
         # 2. Se for participante comum logado, aproveita os dados cadastrados na sessão
+        p = None
         if logged_id:
             from apps.participants.models import Participant
             try:
@@ -612,15 +626,19 @@ class ClaimSlotView(View):
                     messages.error(request, f'Leia e aceite as regras do {ceg.gom.name} antes do primeiro claim.')
                     return redirect('ceg_detail', slug=ceg.slug)
 
+        alvo, erro = _quem_reserva(ceg, p, is_staff, request.POST.get('participant_id'), whatsapp)
+        if erro:
+            if is_ajax:
+                return JsonResponse({'success': False, 'message': erro}, status=400)
+            messages.error(request, erro)
+            return redirect('ceg_detail', slug=ceg.slug)
+
         try:
             claim = ClaimService.claim_slot(
                 slot_id=slot.id,
-                name=name,
-                phone=whatsapp,
-                social_handle=social_handle,
                 notes=notes,
-                username=username,
                 bypass_status_check=is_staff,  # Admin pode reservar em qualquer status de CEG
+                participant=alvo,
             )
             if hasattr(claim, 'auto_fallback_from_set') and claim.auto_fallback_from_set:
                 success_msg = (
@@ -693,7 +711,7 @@ class BulkClaimView(View):
                 'success': False,
                 'requires_auth': True,
                 'redirect_url': f"/me/login/?next=/ceg/{ceg.slug}/",
-                'message': 'Por favor, autentique com seu WhatsApp para realizar reservas.'
+                'message': 'Entre na sua conta para reservar.'
             }, status=401)
 
         try:
@@ -717,6 +735,7 @@ class BulkClaimView(View):
             return JsonResponse({'success': False, 'message': 'Nenhum slot ou item selecionado.'}, status=400)
 
         # Preenche com dados da sessão se for participante logado
+        p = None
         if logged_id:
             from apps.participants.models import Participant
             try:
@@ -745,31 +764,10 @@ class BulkClaimView(View):
                 gate = rules_gate(p, ceg.gom, accept=bool(body.get('accept_rules')))
                 if gate is not None:
                     return gate
-        elif is_staff and not whatsapp:
-            # Fallback para staff autenticado quando nenhum joiner for selecionado na lista
-            from apps.participants.models import Participant
-            p = Participant.objects.filter(username=request.user.username).first()
-            if not p and request.user.email:
-                p = Participant.objects.filter(email=request.user.email).first()
-            if p and p.whatsapp:
-                whatsapp = p.whatsapp
-                name = name or p.name
-                username = username or p.username
-                social_handle = social_handle or p.social_handle
-            else:
-                staff_name = request.user.get_full_name() or request.user.username or "Admin Staff"
-                staff_part, _ = Participant.objects.get_or_create(
-                    whatsapp="5511999990000",
-                    defaults={
-                        'name': staff_name,
-                        'username': request.user.username,
-                        'social_handle': f"@{request.user.username}",
-                    }
-                )
-                whatsapp = staff_part.whatsapp
-                name = name or staff_part.name
-                username = username or staff_part.username
-                social_handle = social_handle or staff_part.social_handle
+        # Equipe sem joiner escolhido não reserva mais "para si": escolhe quem recebe (ninguém cria conta aqui).
+        alvo, erro = _quem_reserva(ceg, p, is_staff, body.get('participant_id'), whatsapp)
+        if erro:
+            return JsonResponse({'success': False, 'message': erro}, status=400)
 
         results = []
 
@@ -797,12 +795,9 @@ class BulkClaimView(View):
             try:
                 claim = ClaimService.claim_slot(
                     slot_id=slot.id,
-                    name=name,
-                    phone=whatsapp,
-                    social_handle=social_handle,
                     notes=notes,
-                    username=username,
                     bypass_status_check=is_staff,
+                    participant=alvo,
                 )
                 results.append({
                     'slot_id': slot_id,
@@ -877,12 +872,9 @@ class BulkClaimView(View):
                     ceg=ceg,
                     item_def_id=idef.id,
                     quantity=qty,
-                    name=name,
-                    phone=whatsapp,
-                    social_handle=social_handle,
                     notes=notes,
-                    username=username,
                     bypass_status_check=is_staff,
+                    participant=alvo,
                 )
                 for c in claims:
                     results.append({

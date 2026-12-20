@@ -114,10 +114,15 @@ class Participant(models.Model):
         blank=True,
         help_text='Como você prefere ser chamado(a) no sistema (ex: Bia, Hudo, JihyoStan)'
     )
+    # Login por e-mail (apps/auth_otp/email_login.py): o e-mail confirmado por código é a identidade da conta.
+    # Contas antigas (só WhatsApp) ficam sem e-mail e não entram mais; seguem no arquivo do GOM.
+    email = models.EmailField('E-mail', max_length=254, unique=True, null=True, blank=True)
+    # Telefone é contato informado pelo próprio joiner (não confirmado) e pode repetir entre contas.
+    # A equipe encontra o joiner pelo número completo (apps/cegs/itens_individuais_views.ParticipantLookupAPIView).
     whatsapp = models.CharField(
         'WhatsApp',
         max_length=30,
-        unique=True,
+        blank=True,
         db_index=True,
         help_text='Apenas números com DDD e DDI (ex: 5511999998888 ou 12025550199)'
     )
@@ -152,6 +157,7 @@ class Participant(models.Model):
     def save(self, *args, **kwargs):
         if self.whatsapp:
             self.whatsapp = clean_phone_number(self.whatsapp)
+        self.email = (self.email or '').strip().lower() or None  # vazio vira NULL (o e-mail é único)
         if self.social_handle:
             handle = self.social_handle.strip()
             if handle and not handle.startswith('@'):

@@ -156,11 +156,18 @@ class BulkJoinerAllocatorTestCase(TestCase):
         self.assertTrue(row2['participant_is_new'])
 
     def test_execute_bulk_allocations_and_auto_create_participant(self):
-        """Executa gravação com participante novo e garante padronização canônica e criação do Claim."""
+        """A equipe não cria conta: sem conta com o telefone a linha dá erro; com conta, aloca nela."""
         raw = "Set 1 | Chaeyeon | Camila Mendes | (11) 97777-6666 | @camilam | Pago"
         parsed = BulkJoinerAllocatorService.parse_allocation_text(self.ceg, raw)
         self.assertEqual(parsed['summary']['ready'], 1)
+        res = BulkJoinerAllocatorService.execute_bulk_allocations(
+            self.ceg, parsed['rows'], options={'auto_create_participants': True})
+        self.assertEqual(res['allocated_count'], 0)
+        self.assertFalse(Participant.objects.filter(whatsapp='5511977776666').exists())
 
+        Participant.objects.create(name='Camila Mendes', whatsapp='5511977776666', social_handle='@camilam',
+                                   email='camila@exemplo.com')
+        parsed = BulkJoinerAllocatorService.parse_allocation_text(self.ceg, raw)
         res = BulkJoinerAllocatorService.execute_bulk_allocations(
             self.ceg,
             parsed['rows'],
@@ -168,7 +175,7 @@ class BulkJoinerAllocatorTestCase(TestCase):
         )
         self.assertTrue(res['success'])
         self.assertEqual(res['allocated_count'], 1)
-        self.assertEqual(res['new_participants_count'], 1)
+        self.assertEqual(res['new_participants_count'], 0)
 
         # Checa novo participante no banco
         p = Participant.objects.filter(whatsapp='5511977776666').first()

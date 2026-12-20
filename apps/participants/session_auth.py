@@ -67,5 +67,5 @@ def get_client_ip(request) -> str | None:
 
 
 def can_expose_dev_otp() -> bool:
-    """O código OTP só pode aparecer na tela em desenvolvimento local com o provider console."""
-    return bool(settings.DEBUG) and getattr(settings, 'WHATSAPP_PROVIDER', '') == 'console'
+    """O código só aparece na tela em desenvolvimento local, com o e-mail saindo no console (sem EMAIL_HOST)."""
+    return bool(settings.DEBUG) and not getattr(settings, 'EMAIL_HOST', '')

@@ -61,7 +61,7 @@
                 <span>Comprador do Item (Atribuição)</span>
             </label>
             <span class="text-[10px] font-bold text-slate-400">
-                Pode ser cliente já cadastrado ou novo
+                Só quem já tem conta no site (a pessoa cria entrando com o e-mail)
             </span>
         </div>
 
@@ -90,7 +90,7 @@
             <div class="sm:col-span-5 relative" @click.away="showBuyerNameSuggestions = false">
                 <label class="ui-label block mb-1 flex items-center justify-between">
                     <span>Nome Completo *</span>
-                    <span class="text-[9px] text-pink-600 dark:text-cyber-neon font-black" x-show="buyerNameQuery && !buyerParticipantId">Novo Joiner</span>
+                    <span class="text-[9px] text-pink-600 dark:text-cyber-neon font-black" x-show="buyerNameQuery && !buyerParticipantId">Escolha uma conta</span>
                 </label>
                 <input type="text" name="comprador_nome" required x-model="buyerNameQuery"
                        @input="onBuyerNameInput()"

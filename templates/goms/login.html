@@ -2,7 +2,7 @@
 
 {% block title %}Entrar no painel — CegManager{% endblock %}
 {% block heading %}Entrar no painel{% endblock %}
-{% block lead %}Acesso da equipe dos GOMs. Joiners entram pelo WhatsApp.{% endblock %}
+{% block lead %}Acesso da equipe dos GOMs. Joiners entram com o e-mail.{% endblock %}
 
 {% block body %}
 <form method="post" class="space-y-4">
@@ -15,5 +15,5 @@
     <input type="hidden" name="next" value="{{ next }}">
     <button type="submit" class="ui-btn ui-btn-primary w-full">Entrar</button>
 </form>
-<a href="{% url 'login_otp' %}" class="block text-center ui-muted text-sm hover:underline">Sou joiner: entrar pelo WhatsApp</a>
+<a href="{% url 'login_otp' %}" class="block text-center ui-muted text-sm hover:underline">Sou joiner: entrar com o e-mail</a>
 {% endblock %}

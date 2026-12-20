@@ -89,7 +89,6 @@ from .gom_notifications_views import (
     MarkGOMNotificationReadView,
     MarkAllGOMNotificationsReadView,
 )
-from apps.participants.views import BulkParticipantCreateView
 
 urlpatterns = [
     path('', HomeView.as_view(), name='home'),
@@ -117,7 +116,6 @@ urlpatterns = [
     path('slots/<int:slot_id>/manage/', ManageSlotView.as_view(), name='manage_slot'),
     path('sets/<int:set_id>/delete/', DeleteSetView.as_view(), name='delete_set'),
     path('creations/', CreationsHubView.as_view(), name='creations_hub'),
-    path('creations/participantes/em-massa/', BulkParticipantCreateView.as_view(), name='creations_bulk_participant'),
     path('creations/group/create/', CreateGroupView.as_view(), name='create_group'),
     path('creations/group/update/', UpdateGroupView.as_view(), name='update_group'),
     path('creations/era/create/', CreateEraView.as_view(), name='create_era'),

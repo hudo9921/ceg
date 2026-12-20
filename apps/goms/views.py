@@ -290,7 +290,7 @@ def accept_gom_rules(request, slug):
     participant = Participant.objects.filter(pk=pid).first() if pid else None
     if participant is None:
         return JsonResponse({'success': False, 'requires_auth': True,
-                             'redirect_url': '/me/login/', 'message': 'Entre com seu WhatsApp para aceitar.'}, status=401)
+                             'redirect_url': '/me/login/', 'message': 'Entre na sua conta para aceitar.'}, status=401)
     gom = get_object_or_404(Gom, slug=slug, is_active=True)
     if has_rules(gom):
         accept_rules(participant, gom)

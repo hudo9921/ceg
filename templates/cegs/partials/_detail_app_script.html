@@ -389,6 +389,7 @@ function cegDetailApp() {
          bulkEntregaTipo: 'CAIXINHA',
          formName: '{{ prefilled_name|default:''|escapejs }}',
          formWhatsapp: '{{ prefilled_whatsapp|default:''|escapejs }}',
+         formParticipantId: '',  // conta escolhida pela equipe (o telefone pode repetir entre contas)
          formSocial: '{{ prefilled_social|default:''|escapejs }}',
          formUsername: '{{ prefilled_username|default:''|escapejs }}',
          claimSelectedSlotsAsStaff() {
@@ -435,6 +436,7 @@ function cegDetailApp() {
                  this.formName = '{{ prefilled_name|default:''|escapejs }}';
                  this.formUsername = '{{ prefilled_username|default:''|escapejs }}';
                  this.formWhatsapp = '{{ prefilled_whatsapp|default:''|escapejs }}';
+                 this.formParticipantId = '';
                  this.formSocial = '{{ prefilled_social|default:''|escapejs }}';
                  return;
              }
@@ -443,6 +445,7 @@ function cegDetailApp() {
                  this.formName = p.name || '';
                  this.formUsername = p.username || '';
                  this.formWhatsapp = p.whatsapp || '';
+                 this.formParticipantId = p.id;
                  this.formSocial = p.social_handle || '';
              }
          },
@@ -469,6 +472,7 @@ function cegDetailApp() {
                          })),
                          name: this.formName,
                          whatsapp: this.formWhatsapp,
+                         participant_id: this.formParticipantId || null,
                          social_handle: this.formSocial,
                          username: this.formUsername,
                          entrega_tipo: this.bulkEntregaTipo || 'CAIXINHA',
@@ -587,6 +591,7 @@ function cegDetailApp() {
                          item_definition_ids: this.selectedVoteDefIds.map(i => i.id),
                          name: this.formName,
                          whatsapp: this.formWhatsapp,
+                         participant_id: this.formParticipantId || null,
                          social_handle: this.formSocial,
                          username: this.formUsername,
                          entrega_tipo: this.bulkEntregaTipo || 'CAIXINHA',
@@ -666,6 +671,7 @@ function cegDetailApp() {
          formName: '{{ logged_participant.name|default:''|escapejs }}',
          formUsername: '{{ logged_participant.username|default:''|escapejs }}',
          formWhatsapp: '{{ logged_participant.whatsapp|default:''|escapejs }}',
+         formParticipantId: '',
          formSocial: '{{ logged_participant.social_handle|default:''|escapejs }}',
          // Modal State
          modalOpen: false,
@@ -1372,6 +1378,7 @@ function cegDetailApp() {
     this.formName = '';
     this.formUsername = '';
     this.formWhatsapp = '';
+    this.formParticipantId = '';
     this.formSocial = '';
     return;
     }
@@ -1380,6 +1387,7 @@ function cegDetailApp() {
     this.formName = p.name || '';
     this.formUsername = p.username || '';
     this.formWhatsapp = p.whatsapp || '';
+    this.formParticipantId = p.id;
     this.formSocial = p.social_handle || '';
     }
     },
@@ -1393,6 +1401,7 @@ function cegDetailApp() {
     formData.append('name', this.formName || '');
     formData.append('username', this.formUsername || '');
     formData.append('whatsapp', this.formWhatsapp || '');
+    formData.append('participant_id', this.formParticipantId || '');
     formData.append('social_handle', this.formSocial || '');
     const notesEl = document.getElementById('claimNotesField');
     formData.append('notes', notesEl ? notesEl.value : '');

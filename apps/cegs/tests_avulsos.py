@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from apps.groups.models import KpopGroup, Era
 from apps.participants.models import Participant
 from apps.cegs.models import CEG, CEGSet, CEGItemDefinition, ItemSlot
+from apps.participants.testing import conta_de_teste
 
 
 class ItensAvulsosTestCase(TestCase):
@@ -305,7 +306,7 @@ class ItensAvulsosTestCase(TestCase):
             quantity=2,
             name='Ana DIVE',
             phone='11988887777',
-            social_handle='@ana_dive'
+            social_handle='@ana_dive', participant=conta_de_teste(phone='11988887777', name='Ana DIVE', social_handle='@ana_dive')
         )
         self.assertEqual(len(claims), 2)
         unit_numbers = [c.slot.unit_number for c in claims]
@@ -339,7 +340,7 @@ class ItensAvulsosTestCase(TestCase):
             quantity=2,
             name='Comprador A',
             phone='11911111111',
-            social_handle='@comprador_a'
+            social_handle='@comprador_a', participant=conta_de_teste(phone='11911111111', name='Comprador A', social_handle='@comprador_a')
         )
         self.assertEqual([c.slot.unit_number for c in claims_a], [1, 2])
 
@@ -350,7 +351,7 @@ class ItensAvulsosTestCase(TestCase):
             quantity=2,
             name='Comprador B',
             phone='11922222222',
-            social_handle='@comprador_b'
+            social_handle='@comprador_b', participant=conta_de_teste(phone='11922222222', name='Comprador B', social_handle='@comprador_b')
         )
         self.assertEqual(len(claims_b), 1)
         self.assertEqual(claims_b[0].slot.unit_number, 3)
@@ -363,7 +364,7 @@ class ItensAvulsosTestCase(TestCase):
                 quantity=1,
                 name='Comprador C',
                 phone='11933333333',
-                social_handle='@comprador_c'
+                social_handle='@comprador_c', participant=conta_de_teste(phone='11933333333', name='Comprador C', social_handle='@comprador_c')
             )
 
     def test_bulk_claim_view_with_avulso_claims(self):

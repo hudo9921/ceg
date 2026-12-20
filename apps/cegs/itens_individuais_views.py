@@ -14,6 +14,7 @@ from django.utils.decorators import method_decorator
 from django.utils.dateparse import parse_datetime
 
 from apps.cegs.models import Caixa, ItemIndividual, TipoItem
+from apps.participants.contas import joiner_escolhido
 from apps.participants.models import Participant, clean_phone_number
 from apps.core.permissions import StaffRequiredMixin
 
@@ -36,33 +37,32 @@ def parse_optional_decimal(v_str):
 
 
 class ParticipantLookupAPIView(StaffRequiredMixin, View):
-    """Retorna dados de participante existente pelo telefone para preenchimento ágil."""
+    """Acha a conta do joiner pelo telefone COMPLETO (nunca por pedaço: não dá para listar a base).
+    Mostra nome, @ e um pedaço do e-mail para a equipe conferir. A equipe não cria conta (apps/participants/contas.py)."""
     gom_permission = ('pedidos.ver', 'pedidos.editar')
 
     def get(self, request):
-        phone_raw = request.GET.get('phone', '').strip()
-        if not phone_raw:
+        from apps.participants.contas import SEM_CONTA, VARIAS_CONTAS, contas_por_telefone, email_mascarado
+
+        cleaned = clean_phone_number(request.GET.get('phone', '').strip())
+        if not cleaned:
             return JsonResponse({'found': False})
-
-        cleaned = clean_phone_number(phone_raw)
-        p = None
-        if cleaned:
-            known = Participant.objects.for_gom(request.active_gom)  # só joiners que este GOM conhece
-            p = known.filter(whatsapp=cleaned).first()
-            if not p and len(cleaned) >= 8:
-                p = known.filter(whatsapp__endswith=cleaned[-8:]).first()
-
-        if p:
-            return JsonResponse({
-                'found': True,
-                'id': p.id,
-                'name': p.name,
-                'username': p.username,
-                'whatsapp': p.whatsapp,
-                'formatted_phone': p.formatted_phone,
-                'social_handle': p.social_handle,
-            })
-        return JsonResponse({'found': False})
+        contas = contas_por_telefone(cleaned)
+        if len(contas) > 1:
+            return JsonResponse({'found': False, 'message': VARIAS_CONTAS})
+        p = contas[0] if contas else None
+        if p is None:
+            return JsonResponse({'found': False, 'message': SEM_CONTA})
+        return JsonResponse({
+            'found': True,
+            'id': p.id,
+            'name': p.name,
+            'username': p.username,
+            'whatsapp': p.whatsapp,
+            'formatted_phone': p.formatted_phone,
+            'social_handle': p.social_handle,
+            'email': email_mascarado(p.email),
+        })
 
 
 class CreateItemIndividualView(StaffRequiredMixin, View):
@@ -121,22 +121,13 @@ class CreateItemIndividualView(StaffRequiredMixin, View):
                 messages.error(request, "Número de WhatsApp inválido.")
                 return redirect(next_url or '/creations/?tab=mercari')
 
-            # Cria ou localiza comprador
-            comprador, created = Participant.objects.get_or_create(
-                whatsapp=cleaned_phone,
-                defaults={
-                    'name': comprador_nome or f"Comprador {cleaned_phone[-4:]}",
-                    'username': comprador_username,
-                    'social_handle': comprador_social if comprador_social.startswith('@') or not comprador_social else f"@{comprador_social}",
-                }
-            )
-            if not created:
-                social_fmt = ''
-                if comprador_social:
-                    social_fmt = comprador_social if comprador_social.startswith('@') else f"@{comprador_social}"
-                # Cadastro de quem já fez login é do joiner (apps.goms.joiners).
-                apply_profile_updates(comprador, name=comprador_nome, username=comprador_username,
-                                      social_handle=social_fmt)
+            # Só contas que já existem: a equipe acha o comprador pelo telefone completo (apps/participants/contas.py).
+            comprador, erro = joiner_escolhido(request.active_gom, telefone=cleaned_phone)
+            if erro:
+                if is_ajax:
+                    return JsonResponse({'success': False, 'message': erro}, status=400)
+                messages.error(request, erro)
+                return redirect(next_url or '/creations/?tab=mercari')
             remember(comprador, request.active_gom)
         else:
             # Participante já existente selecionado via dropdown ou lookup (já conhecido pelo GOM)

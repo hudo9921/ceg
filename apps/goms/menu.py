@@ -10,7 +10,7 @@ from .permissions import ANY
 GOM_MENU = [
     ('inicio', 'Início', 'layout-dashboard', 'backoffice_home', (ANY,), ('backoffice_home',)),
     ('cegs', 'CEGs', 'sparkles', 'cegs_status', ('ceg.editar', 'analytics.ver', 'pag.confirmar'), ('cegs_status', 'cegs_status_tab')),
-    ('criar', 'Criar', 'circle-plus', 'creations_hub', ('ceg.editar',), ('creations_hub', 'ceg_bulk_allocator', 'bulk_joiner_allocator_global', 'creations_bulk_participant')),
+    ('criar', 'Criar', 'circle-plus', 'creations_hub', ('ceg.editar',), ('creations_hub', 'ceg_bulk_allocator', 'bulk_joiner_allocator_global')),
     ('pagamentos', 'Pagamentos', 'qr-code', 'pix_fila', ('pag.confirmar',), ('pix_fila', 'pix_cobrar')),
     ('mensagens', 'Mensagens', 'message-square', 'gom_mensagens', ('mensagens.responder',), ('gom_mensagens',)),
     ('caixas', 'Caixas', 'plane', 'caixas_dashboard', ('caixas.editar', 'caixas.valores', 'caixas.etapa'),

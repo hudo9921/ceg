@@ -416,21 +416,12 @@ class BulkJoinerAllocatorService:
                     participant = Participant.objects.for_gom(ceg.gom).filter(id=p_id).first()
 
                 if not participant and auto_create:
-                    phone = row.get('participant_phone') or ''
-                    name = row.get('participant_name') or 'Participante Sem Nome'
-                    handle = row.get('participant_handle') or ''
-
-                    if phone:
-                        cleaned = clean_phone_number(phone)
-                        participant = Participant.objects.filter(whatsapp=cleaned).first()
-
-                    if not participant:
-                        participant = Participant.objects.create(
-                            name=name.strip(),
-                            whatsapp=phone.strip() if phone else '',
-                            social_handle=handle.strip() if handle else '',
-                        )
-                        new_participants_count += 1
+                    # Só contas que já existem, pelo telefone completo; a equipe não cria conta (apps/participants/contas.py).
+                    from apps.participants.contas import joiner_escolhido
+                    participant, erro = joiner_escolhido(ceg.gom, telefone=row.get('participant_phone') or '')
+                    if erro:
+                        errors.append(f"Linha {row.get('line_number')}: {erro}")
+                        continue
 
                 if not participant:
                     errors.append(f"Linha {row.get('line_number')}: Impossível resolver participante.")

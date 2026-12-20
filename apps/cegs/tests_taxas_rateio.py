@@ -96,6 +96,7 @@ class TaxasRateioTests(TestCase):
     def test_item_individual_with_tipo_item(self):
         """Testa criação e edição de ItemIndividual vinculando tipo_item_id e Caixa"""
         tipo_labubu = TipoItem.objects.create(nome="Labubu Exclusivo")
+        Participant.objects.get_or_create(whatsapp="5511988887777", defaults={"name": "Cliente Labubu"})  # já tem conta
 
         # Criação de item individual mercari com tipo_item
         create_url = reverse("create_item_individual")

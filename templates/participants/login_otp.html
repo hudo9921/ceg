@@ -1,15 +1,15 @@
 {% extends 'base.html' %}
 
-{% block title %}Entrar com WhatsApp — CegManager{% endblock %}
+{% block title %}Entrar — CegManager{% endblock %}
 
 {% block content %}
-{% comment %}Entrada do joiner (P5a): WhatsApp → código de 6 dígitos. Sem senha.{% endcomment %}
+{% comment %}Entrada do joiner: e-mail → código de 6 números. Sem senha (apps/participants/login_views.py).{% endcomment %}
 <div class="max-w-md mx-auto py-6 sm:py-10 space-y-5">
     <header class="space-y-2">
         <p class="ui-label">{% if next_url %}Quase lá{% else %}Sua conta{% endif %}</p>
-        <h1 class="ui-disp text-3xl sm:text-4xl">Entrar com WhatsApp</h1>
+        <h1 class="ui-disp text-3xl sm:text-4xl">Entrar com e-mail</h1>
         <p class="ui-muted text-[15px]">
-            {% if next_url %}Confirme seu número e você volta direto para a CEG para pegar seus photocards.{% else %}Sem senha: mandamos um código para o seu WhatsApp e você acessa suas reservas, pagamentos e envios.{% endif %}
+            {% if next_url %}Confirme seu e-mail e você volta direto para a CEG para pegar seus photocards.{% else %}Sem senha: mandamos um código para o seu e-mail e você acessa suas reservas, pagamentos e envios.{% endif %}
         </p>
     </header>
 
@@ -17,7 +17,7 @@
         {% if step == 'verify' %}
             {% include 'participants/partials/_login_code.html' %}
         {% else %}
-            {% include 'participants/partials/_login_phone.html' %}
+            {% include 'participants/partials/_login_email.html' %}
         {% endif %}
     </section>
 

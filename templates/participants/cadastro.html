@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Complete seu cadastro — CegManager{% endblock %}
+
+{% block content %}
+{% comment %}
+Primeira entrada pelo e-mail (apps/participants/login_views.CadastroView): nome e telefone obrigatórios, usuário e @
+opcionais. O telefone é só contato: é por ele que o GOM acha a sua conta para alocar itens.
+{% endcomment %}
+<div class="max-w-md mx-auto py-6 sm:py-10 space-y-5">
+    <header class="space-y-2">
+        <p class="ui-label">Quase lá</p>
+        <h1 class="ui-disp text-3xl sm:text-4xl">Complete seu cadastro</h1>
+        <p class="ui-muted text-[15px]">Você entrou com <span class="ui-mono break-all">{{ p.email }}</span>. Falta só dizer quem você é.</p>
+    </header>
+
+    <form method="post" class="ui-card p-5 sm:p-6 space-y-4">
+        {% csrf_token %}
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+        <label class="block space-y-1.5">
+            <span class="ui-label">Nome *</span>
+            <input type="text" name="name" required maxlength="150" autocomplete="name" value="{{ dados.name }}" class="ui-input w-full">
+            {% if erros.name %}<span class="block ui-danger text-[13px]">{{ erros.name }}</span>{% endif %}
+        </label>
+        <label class="block space-y-1.5">
+            <span class="ui-label">Telefone / WhatsApp *</span>
+            <input type="tel" name="whatsapp" required inputmode="tel" autocomplete="tel" value="{{ dados.whatsapp }}" placeholder="11 91234-5678" class="ui-input w-full">
+            <span class="block ui-muted text-[13px]">Com DDD. O GOM usa este número para achar sua conta e falar com você.</span>
+            {% if erros.whatsapp %}<span class="block ui-danger text-[13px]">{{ erros.whatsapp }}</span>{% endif %}
+        </label>
+        <label class="block space-y-1.5">
+            <span class="ui-label">Como prefere ser chamado(a)</span>
+            <input type="text" name="username" maxlength="60" value="{{ dados.username }}" placeholder="Ex.: Bia" class="ui-input w-full">
+        </label>
+        <label class="block space-y-1.5">
+            <span class="ui-label">@ no Twitter/X ou Instagram</span>
+            <input type="text" name="social_handle" maxlength="100" value="{{ dados.social_handle }}" placeholder="@seuuser" class="ui-input w-full">
+        </label>
+        <button type="submit" class="ui-btn ui-btn-primary w-full">
+            <i data-lucide="check" class="w-4 h-4" stroke-width="1.75"></i>Salvar e continuar</button>
+    </form>
+
+    <p class="ui-muted text-[13px] text-center">
+        <a href="{% url 'logout_participant' %}" class="underline">Sair</a> · <a href="{% url 'privacy_policy' %}" class="underline">Política de privacidade</a>
+    </p>
+</div>
+{% endblock %}
