@@ -80,6 +80,7 @@ def setup_view(request):
 
     return render(request, 'core/two_factor/setup.html', {
         'qr_data_uri': _qr_data_uri(device.config_url),
+        'otpauth_url': device.config_url,
         'secret': base64.b32encode(device.bin_key).decode().rstrip('='),
         'next_url': next_url,
     })

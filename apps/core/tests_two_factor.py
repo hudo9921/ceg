@@ -86,6 +86,12 @@ class StaffTwoFactorTests(TestCase):
         self.client.get(SETUP)
         self.assertEqual(TOTPDevice.objects.filter(user=self.staff).count(), 1)
 
+    def test_setup_has_link_for_phone_app(self):
+        # no celular não dá para ler o QR da própria tela: o botão abre o app autenticador
+        resp = self.client.get(SETUP)
+        self.assertContains(resp, 'href="otpauth://totp/')
+        self.assertContains(resp, 'Abrir no app autenticador')
+
     # --- verificação ------------------------------------------------------------
     def test_verify_with_totp_unlocks_backoffice(self):
         device, _ = self._enroll()
