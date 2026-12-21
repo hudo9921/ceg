@@ -6,19 +6,34 @@
 
 {% block body %}
 <ol class="space-y-4 text-[15px]">
-    <li class="flex gap-3"><span class="ui-num">1</span><span>Instale um aplicativo autenticador: Google Authenticator, Microsoft Authenticator, Authy ou 1Password.</span></li>
+    <li class="flex gap-3"><span class="ui-num">1</span><span>Instale um aplicativo autenticador: Google Authenticator, Microsoft Authenticator, 2FAS ou 1Password.</span></li>
     <li class="flex gap-3">
         <span class="ui-num">2</span>
         <div class="space-y-3 flex-1 min-w-0">
-            <span>No aplicativo, adicione uma conta lendo este QR code:</span>
-            <div class="bg-white p-3 rounded-ui-card w-fit mx-auto"><img src="{{ qr_data_uri }}" alt="QR code para o aplicativo autenticador" class="w-44 h-44"></div>
-            <details class="text-sm">
-                <summary class="cursor-pointer font-semibold">Não consegue ler? Digite a chave</summary>
-                <code class="ui-well block mt-2 p-2.5 ui-mono break-all select-all">{{ secret }}</code>
-            </details>
+            <div class="md:hidden space-y-3">
+                <span>Toque no botão: o aplicativo abre e já adiciona a conta.</span>
+                <a href="{{ otpauth_url }}" class="ui-btn ui-btn-primary w-full justify-center">
+                    <i data-lucide="smartphone" class="w-4 h-4" stroke-width="1.75"></i> Abrir no app autenticador
+                </a>
+                <p class="text-sm ui-muted">Não abriu? Copie a chave abaixo e, no aplicativo, escolha "Inserir chave" (tipo: baseado em tempo).</p>
+            </div>
+            <div class="hidden md:block space-y-3">
+                <span>No aplicativo do celular, adicione uma conta lendo este QR code:</span>
+                <div class="bg-white p-3 rounded-ui-card w-fit mx-auto"><img src="{{ qr_data_uri }}" alt="QR code para o aplicativo autenticador" class="w-44 h-44"></div>
+                <p class="text-sm ui-muted">Não consegue ler? Digite a chave abaixo no aplicativo.</p>
+            </div>
+            <div x-data="{ copiado: false }" class="flex items-stretch gap-2">
+                <code class="ui-well flex-1 min-w-0 p-2.5 ui-mono text-sm break-all select-all">{{ secret }}</code>
+                <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm shrink-0" aria-label="Copiar chave"
+                        @click="navigator.clipboard.writeText('{{ secret }}').then(() => { copiado = true; setTimeout(() => copiado = false, 2000) })">
+                    <i x-show="!copiado" data-lucide="copy" class="w-4 h-4" stroke-width="1.75"></i>
+                    <i x-show="copiado" x-cloak data-lucide="check" class="w-4 h-4" stroke-width="1.75"></i>
+                    <span x-text="copiado ? 'Copiado' : 'Copiar'">Copiar</span>
+                </button>
+            </div>
         </div>
     </li>
-    <li class="flex gap-3"><span class="ui-num">3</span><span>Digite o código de 6 dígitos que aparece no aplicativo.</span></li>
+    <li class="flex gap-3"><span class="ui-num">3</span><span>Volte aqui e digite o código de 6 dígitos que aparece no aplicativo.</span></li>
 </ol>
 <form method="post" class="space-y-4">
     {% csrf_token %}
