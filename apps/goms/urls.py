@@ -8,6 +8,7 @@ urlpatterns = [
     path('entrar/', views.BackofficeLoginView.as_view(), name='backoffice_login'),
     path('painel/', views.backoffice_home, name='backoffice_home'),
     path('painel/busca/', busca.busca, name='painel_busca'),
+    path('painel/primeiros-passos/', views.primeiros_passos, name='gom_primeiros_passos'),
     path('convite/<str:token>/', views.invite_accept, name='gom_invite_accept'),
     path('gom/equipe/', views.team, name='gom_team'),
     path('gom/trocar/', views.switch_gom, name='gom_switch'),

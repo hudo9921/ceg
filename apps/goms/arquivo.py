@@ -20,7 +20,7 @@ from .models import AceiteRegras, Gom, GomInvite, GomMembership
 
 # Campos do Gom que não passam para o GOM novo (identidade, estado e a CEG em destaque, que fica no arquivo).
 NAO_COPIAR = {'id', 'name', 'slug', 'is_active', 'arquivado', 'arquivado_em', 'continua_em', 'created_at',
-              'pagina_ceg_destaque', 'respostas_iniciadas'}
+              'pagina_ceg_destaque', 'respostas_iniciadas', 'passos_pulados'}
 
 
 def visivel_ao_joiner(qs, caminho='gom'):

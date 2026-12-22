@@ -1,0 +1,52 @@
+{% comment %}Primeiros passos do GOM (apps/goms/primeiros_passos.py): se marca sozinho pelos dados; a equipe pode pular cada passo.{% endcomment %}
+{% with pp=primeiros_passos %}
+<section class="ui-card p-5 md:p-6 space-y-4" aria-labelledby="passos-title">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+            <p class="ui-label">Primeiros passos · {{ pp.resolvidos }} de {{ pp.total }}</p>
+            <h2 id="passos-title" class="ui-disp text-2xl">{% if pp.comecando %}Boas-vindas! Vamos deixar o {{ active_gom.name }} pronto{% else %}Falta pouco para o {{ active_gom.name }} ficar pronto{% endif %}</h2>
+            <p class="ui-muted text-sm">Cada passo leva à tela certa. Não precisa seguir a ordem, e dá para pular o que não fizer sentido para você.</p>
+        </div>
+        <form method="post" action="{% url 'gom_primeiros_passos' %}">
+            {% csrf_token %}
+            <input type="hidden" name="acao" value="dispensar">
+            <button type="submit" class="ui-btn ui-btn-ghost ui-btn-sm"><i data-lucide="x" class="w-4 h-4" stroke-width="1.75"></i> Pular tudo</button>
+        </form>
+    </div>
+    <div class="h-2 rounded-full ui-well overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pp.pct }}">
+        <div class="h-full bg-ui-accent rounded-full" style="width: {{ pp.pct }}%"></div>
+    </div>
+    <ol class="grid gap-2 md:grid-cols-2">
+        {% for p in pp.passos %}
+        <li class="flex items-start gap-3 p-3 rounded-ui-ctl {% if p.feito or p.pulado %}opacity-60{% else %}ui-well{% endif %}">
+            <span class="w-8 h-8 flex-none grid place-items-center rounded-full border {% if p.feito %}ui-ok{% endif %}" style="border-color: var(--ui-line)">
+                {% if p.feito %}<i data-lucide="check" class="w-4 h-4" stroke-width="1.75"></i>{% else %}<i data-lucide="{{ p.icone }}" class="w-4 h-4" stroke-width="1.75"></i>{% endif %}
+            </span>
+            <div class="flex-1 min-w-0 space-y-1.5">
+                <p class="font-bold {% if p.feito %}line-through{% endif %}">{{ p.titulo }}{% if p.pulado %} <span class="ui-muted font-normal text-[13px]">· pulado</span>{% endif %}</p>
+                {% if not p.feito %}
+                <p class="ui-muted text-[13px]">{{ p.texto }}</p>
+                <div class="flex flex-wrap items-center gap-2">
+                    {% if not p.pulado %}<a href="{{ p.url }}" class="ui-btn ui-btn-primary ui-btn-sm">{{ p.cta }}</a>{% endif %}
+                    <form method="post" action="{% url 'gom_primeiros_passos' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="passo" value="{{ p.chave }}">
+                        {% if p.pulado %}
+                            <input type="hidden" name="acao" value="voltar">
+                            <button type="submit" class="ui-btn ui-btn-ghost ui-btn-sm"><i data-lucide="undo-2" class="w-4 h-4" stroke-width="1.75"></i> Voltar para a lista</button>
+                        {% elif p.manual %}
+                            <input type="hidden" name="acao" value="visto">
+                            <button type="submit" class="ui-btn ui-btn-ghost ui-btn-sm"><i data-lucide="check" class="w-4 h-4" stroke-width="1.75"></i> Já vi</button>
+                        {% else %}
+                            <input type="hidden" name="acao" value="pular">
+                            <button type="submit" class="ui-btn ui-btn-ghost ui-btn-sm">Pular</button>
+                        {% endif %}
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ol>
+</section>
+{% endwith %}
