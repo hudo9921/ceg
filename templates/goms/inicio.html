@@ -13,6 +13,7 @@
         {% include 'goms/partials/_gom_switcher.html' %}
     </header>
     {% include 'components/_push_card.html' with publico='gom' %}
+    {% if primeiros_passos %}{% include 'goms/partials/_inicio_primeiros_passos.html' %}{% endif %}
 
     {% if tasks %}
     <section class="grid gap-4 md:grid-cols-3" aria-label="Para fazer hoje">

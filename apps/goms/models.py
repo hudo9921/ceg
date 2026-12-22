@@ -68,6 +68,8 @@ class Gom(models.Model):
         help_text='Em branco: sem limite. O joiner vê "peça o envio até dd/mm".')
     # Mensagens: as respostas prontas padrão já foram gravadas (apps/conversas/respostas.py).
     respostas_iniciadas = models.BooleanField(default=False, editable=False)
+    # Primeiros passos do painel (apps/goms/primeiros_passos.py): passos que a equipe preferiu pular.
+    passos_pulados = models.JSONField(default=list, blank=True, editable=False)
     is_active = models.BooleanField('Ativo', default=True)
     # Arquivo (apps/goms/arquivo.py): GOM antigo guardado só para a equipe. Fica inativo para o público e para os joiners,
     # mas a equipe do GOM que continua (continua_em) segue entrando nele pelo seletor do painel.
