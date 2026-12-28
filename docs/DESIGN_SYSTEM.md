@@ -157,10 +157,12 @@ Todas as pendências financeiras do sistema seguem uma linguagem universal:
    - Hover muda só cor, fundo e borda (100 a 300 ms), sem levantar nem crescer.
    - Toque/clique afunda: `active:scale-[0.97]`.
    - Números de entrada, curvas por tema e a regra do Segundo Zero ficam na skill `ceg-design`.
-   - **GSAP (piloto na página da CEG):** `static/vendor/gsap-3.15.1.min.js` + `static/js/motion.js`, carregados só por
-     `cegs/partials/_detail_motion_head.html`. Os photocards do primeiro set (`data-motion-grid`) entram quando a grade
-     aparece na tela (fileiras em cascata de 80 ms, Pearl `expo.out` 800 ms, Chrome `power3.out` 500 ms) e o card
-     reservado afunda e volta (`slots-claimed`). Reduzir movimento, sem JS ou GSAP falhando: tudo aparece pronto.
+   - **GSAP (página da CEG):** `static/vendor/gsap-3.15.1.min.js` + `gsap-scrolltrigger-3.15.1.min.js` + `static/js/motion.js`,
+     carregados só por `cegs/partials/_detail_motion_head.html`. Os photocards de todas as grades (`data-motion-grid`) entram
+     ao chegar na tela e de novo a cada descida (`ScrollTrigger.batch`, `onLeaveBack` prepara a próxima): o card sobe, a
+     foto se revela de baixo para cima e passa o brilho do tema (gloss diagonal no Pearl, scan-line no Chrome, via `--sweep`).
+     A barra de vagas do set acende segmento por segmento. Card reservado afunda, volta e brilha (`slots-claimed`).
+     Reduzir movimento, sem JS ou GSAP falhando: tudo aparece pronto.
 2. **Modais Acrílicos com Backdrop Blur:**
    - Modais nunca devem surgir com telas opacas pretas sólidas.
    - Utilizar sempre `bg-slate-950/80 backdrop-blur-md` com animação de entrada suave (`scale-95 opacity-0` ➔ `scale-100 opacity-100`).
