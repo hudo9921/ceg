@@ -83,6 +83,7 @@
 - [x] Repasse público mostra quem está repassando (o @ ou o apelido, nunca telefone) só para quem entrou no site: a pessoa escolheu anunciar e quem quer a vaga precisa combinar com ela. O formulário avisa isso antes de anunciar.
 - [x] Repasse para uma pessoa é pelo código nick#tag (`apps/participants/nick.py`), nunca pelo telefone: só a conta dona do código vê e aceita. Conferir um código tem limite de 30 por hora por pessoa e devolve só o primeiro nome ou apelido. O código não aparece em página pública (`tests_nick`).
 - [x] Logs sem dado pessoal: a ordem de chegada do Segundo Zero não grava mais nome nem WhatsApp (antes ia um bloco por reserva para o log do Docker), erros de envio de WhatsApp mostram só os 4 últimos números e o bot desligado (`WHATSAPP_PROVIDER=off`) não loga nada da mensagem. A lista de disputas em memória ficou limitada a 500 e sem dado pessoal.
+- [x] Auditoria só com o id da conta: tentativa de reserva (`ClaimAttemptLog.participant`), fila de espera e `AuditLog` guardam o id, e os rótulos dizem "joiner #id". Nome, telefone e @ vêm da conta na hora de mostrar (`quem_nome`, `quem_telefone`, `quem_arroba`), então o dado pessoal fica só no cadastro e a anonimização (LGPD) vale para tudo de uma vez. Os campos de texto ficam só para os registros antigos (arquivo do ValCegs, que não é mexido). Teste: `apps.cegs.tests_audit.AuditoriaSoComIdTests`.
 
 ## Depois deste plano
 - **Fase 5:** endereço/CEP no perfil, pré-preenchendo a solicitação da Caixinha.

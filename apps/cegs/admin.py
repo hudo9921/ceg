@@ -448,9 +448,9 @@ class ItemSlotAdmin(admin.ModelAdmin):
 
 @admin.register(ClaimAttemptLog)
 class ClaimAttemptLogAdmin(admin.ModelAdmin):
-    list_display = ('slot', 'attempt_number', 'participant_name', 'phone', 'social_handle', 'result_badge', 'created_at')
+    list_display = ('slot', 'attempt_number', 'participant', 'participant_name', 'result_badge', 'created_at')
     list_filter = ('result', 'created_at')
-    search_fields = ('participant_name', 'phone', 'social_handle', 'slot__item_definition__name')
+    search_fields = ('participant__name', 'participant__nick', 'participant_name', 'phone', 'slot__item_definition__name')
     readonly_fields = ('slot', 'attempt_number', 'participant_name', 'phone', 'social_handle', 'result', 'details', 'created_at')
 
     def result_badge(self, obj):
@@ -473,9 +473,9 @@ class ClaimAttemptLogAdmin(admin.ModelAdmin):
 
 @admin.register(ItemWaitingList)
 class ItemWaitingListAdmin(admin.ModelAdmin):
-    list_display = ('item_definition', 'position', 'name', 'phone', 'social_handle', 'status_badge', 'allocated_slot', 'created_at')
+    list_display = ('item_definition', 'position', 'participant', 'status_badge', 'allocated_slot', 'created_at')
     list_filter = ('status', 'created_at', 'item_definition__ceg')
-    search_fields = ('name', 'phone', 'social_handle', 'item_definition__name')
+    search_fields = ('participant__name', 'participant__nick', 'name', 'phone', 'item_definition__name')
     readonly_fields = ('created_at', 'promoted_at')
 
     def status_badge(self, obj):
@@ -555,7 +555,7 @@ class PacoteNacionalAdmin(admin.ModelAdmin):
 class AuditLogAdmin(admin.ModelAdmin):
     list_display = ('created_at', 'event_type_badge', 'action_label', 'actor_name', 'participant_name', 'ceg', 'old_value', 'new_value')
     list_filter = ('event_type', 'created_at')
-    search_fields = ('action_label', 'participant_name', 'participant_phone', 'actor_name', 'ceg__title')
+    search_fields = ('action_label', 'participant__name', 'participant__nick', 'participant_name', 'participant_phone', 'actor_name', 'ceg__title')
     readonly_fields = ('created_at', 'event_type', 'actor', 'actor_name', 'participant', 'participant_name', 'participant_phone', 'ceg', 'slot', 'item_individual', 'action_label', 'field_name', 'old_value', 'new_value', 'metadata')
 
     def event_type_badge(self, obj):

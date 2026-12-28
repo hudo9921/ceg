@@ -378,7 +378,7 @@ class CEGDetailView(View):
             from apps.cegs.models import ClaimAttemptLog
             claim_logs_qs = ClaimAttemptLog.objects.filter(
                 slot__set__ceg=ceg
-            ).select_related('slot__item_definition', 'slot__set').order_by('slot_id', 'attempt_number')
+            ).select_related('slot__item_definition', 'slot__set', 'participant').order_by('slot_id', 'attempt_number')
             claim_logs_by_slot = {}
             for cl in claim_logs_qs:
                 sid = cl.slot_id
@@ -387,9 +387,9 @@ class CEGDetailView(View):
                 claim_logs_by_slot[sid].append({
                     'id': cl.id,
                     'attempt_number': cl.attempt_number,
-                    'participant_name': cl.participant_name,
-                    'phone': cl.phone,
-                    'social_handle': cl.social_handle or '',
+                    'participant_name': cl.quem_nome,  # da conta (o log guarda só o id)
+                    'phone': cl.quem_telefone,
+                    'social_handle': cl.quem_arroba or '',
                     'result': cl.result,
                     'result_display': cl.get_result_display(),
                     'details': cl.details or '',
@@ -1371,7 +1371,7 @@ class ManageSlotView(View):
                 if promoted_entry:
                     msg_text = (
                         f"Reserva cancelada. O slot foi repassado com prioridade para o 1º da fila de espera: "
-                        f"{promoted_entry.name} ({promoted_entry.social_handle or promoted_entry.phone})!"
+                        f"{promoted_entry.quem_nome} ({promoted_entry.quem_arroba or promoted_entry.quem_telefone})!"
                     )
                 else:
                     msg_text = "Reserva removida. O slot voltou a ficar disponível."
@@ -1380,7 +1380,7 @@ class ManageSlotView(View):
             elif promote_waiting:
                 promoted_entry = ClaimService.promote_from_waiting_list_on_slot_released(slot)
                 if promoted_entry:
-                    msg_text = f"Participante {promoted_entry.name} promovido da fila de espera para o slot com sucesso!"
+                    msg_text = f"Participante {promoted_entry.quem_nome} promovido da fila de espera para o slot com sucesso!"
                 else:
                     return JsonResponse({'success': False, 'message': 'Não há participantes aguardando na lista de espera para este item.'}, status=400)
 
@@ -1825,7 +1825,7 @@ class CEGLogsAndWaitingListView(View):
         # 1. Logs de tentativas nos slots desta CEG
         logs_qs = ClaimAttemptLog.objects.filter(
             slot__set__ceg=ceg
-        ).select_related('slot__item_definition', 'slot__set').order_by('-created_at')[:150]
+        ).select_related('slot__item_definition', 'slot__set', 'participant').order_by('-created_at')[:150]
 
         logs_data = []
         for l in logs_qs:
@@ -1835,9 +1835,9 @@ class CEGLogsAndWaitingListView(View):
                 'item_name': l.slot.item_definition.name,
                 'set_number': l.slot.set.set_number,
                 'attempt_number': l.attempt_number,
-                'participant_name': l.participant_name,
-                'phone': l.phone,
-                'social_handle': l.social_handle or '',
+                'participant_name': l.quem_nome,
+                'phone': l.quem_telefone,
+                'social_handle': l.quem_arroba or '',
                 'result': l.result,
                 'result_display': l.get_result_display(),
                 'details': l.details,
@@ -1856,9 +1856,9 @@ class CEGLogsAndWaitingListView(View):
                 'item_definition_id': w.item_definition_id,
                 'item_name': w.item_definition.name,
                 'participant_id': w.participant_id,
-                'participant_name': w.name,
-                'phone': w.phone,
-                'social_handle': w.social_handle or '',
+                'participant_name': w.quem_nome,
+                'phone': w.quem_telefone,
+                'social_handle': w.quem_arroba or '',
                 'position': w.position,
                 'status': w.status,
                 'status_display': w.get_status_display(),

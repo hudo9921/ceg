@@ -319,7 +319,7 @@ class SimultaneousClaimSimulationTests(TransactionTestCase):
         self.assertEqual(ctx.exception.position, 1)
 
         waiting_entry = ItemWaitingList.objects.get(item_definition=item_def, status=ItemWaitingList.Status.WAITING)
-        self.assertEqual(waiting_entry.name, "Participante da Fila")
+        self.assertEqual((waiting_entry.name, waiting_entry.quem_nome), ('', "Participante da Fila"))
 
         # 3. Organizador cria o Set 2
         set2 = CEGSet.objects.create(ceg=ceg, set_number=2, is_active=True)
@@ -374,7 +374,7 @@ class SimultaneousClaimSimulationTests(TransactionTestCase):
 
         promoted = ClaimService.promote_from_waiting_list_on_slot_released(slot1)
         self.assertIsNotNone(promoted)
-        self.assertEqual(promoted.name, "Participante 2 (Fila)")
+        self.assertEqual(promoted.quem_nome, "Participante 2 (Fila)")
 
         slot1.refresh_from_db()
         self.assertEqual(slot1.status, ItemSlot.Status.RESERVED)
