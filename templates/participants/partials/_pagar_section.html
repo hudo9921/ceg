@@ -24,7 +24,7 @@ Seção Pagar (P3): tudo o que o joiner deve, agrupado por GOM, cada cobrança c
         <p class="ui-muted text-sm">Marque o que quer pagar e gere o Pix com o valor exato. Depois de pagar, toque em "Já paguei": o GOM confere e a cobrança sai daqui.</p>
         {% include 'participants/partials/_pagar_pix_script.html' %}
     {% else %}
-        <div class="ui-card p-8 text-center space-y-3">
+        <div class="ui-card p-8 text-center space-y-3 relative overflow-hidden" data-motion-brilho>
             <h1 id="pagar-title" class="ui-disp text-2xl">Tudo pago</h1>
             <p class="ui-muted text-[15px]">Você não tem nenhuma cobrança em aberto agora.</p>
             <button type="button" class="ui-btn ui-btn-ghost" @click="activeMainTab = 'reservas'">Ver meus itens</button>

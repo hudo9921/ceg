@@ -2,7 +2,7 @@
 
 {% block title %}{{ ceg.title }} — {{ ceg.era.group.name }} | K-pop CEG{% endblock %}
 
-{% block extra_head %}{% include 'cegs/partials/_detail_motion_head.html' %}{% endblock %}
+{% block extra_head %}{% include 'components/_motion_head.html' %}{% endblock %}
 
 {% block content %}
 <div class="space-y-6 max-w-[1120px] mx-auto pb-36" x-data="cegDetailApp()"

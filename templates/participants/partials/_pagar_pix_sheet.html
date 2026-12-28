@@ -51,7 +51,7 @@ Mais de uma chave Pix na seleção = mais de um Pix (abas). O QR vem do servidor
                         <button type="button" class="ui-btn ui-btn-primary w-full" @click="paguei()" :disabled="busy" x-text="'Já paguei R$ ' + brl(cur().total)"></button>
                     </div>
                 </div>
-                <p x-show="done[cur().ref]" class="ui-status ui-ok !text-[15px]">Avisamos o {{ group.gom.name }}. Assim que conferirem, aparece como pago.</p>
+                <p x-show="done[cur().ref]" class="ui-status ui-ok !text-[15px] relative overflow-hidden" data-motion-brilho>Avisamos o {{ group.gom.name }}. Assim que conferirem, aparece como pago.</p>
             </div>
         </template>
         <button type="button" class="ui-btn ui-btn-ghost w-full" @click="fechar()" x-text="Object.keys(done).length ? 'Fechar' : 'Pagar depois'"></button>
