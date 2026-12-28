@@ -1,0 +1,35 @@
+# Teste de carga do Segundo Zero, LOCAL (nunca no servidor): mesma imagem, mesmo Postgres 16 e mesmo Gunicorn
+# (2 workers x 4 threads) da produção, com memória e CPU limitados para lembrar a VM de 1 GB.
+# Uso: veja scripts/carga/README.md. Nada aqui usa dado real.
+services:
+  db:
+    image: postgres:16-alpine
+    command: [postgres, -c, shared_buffers=128MB, -c, effective_cache_size=512MB, -c, work_mem=4MB, -c, random_page_cost=1.1]
+    environment: {POSTGRES_USER: valcegs, POSTGRES_PASSWORD: carga, POSTGRES_DB: valcegs_db}
+    tmpfs: [/var/lib/postgresql/data]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U valcegs -d valcegs_db"]
+      interval: 2s
+      retries: 30
+  redis:
+    image: redis:alpine
+    command: redis-server --maxmemory 64mb --maxmemory-policy allkeys-lru
+  web:
+    build: ../..
+    environment:
+      DEBUG: "False"
+      SECRET_KEY: carga-local-nao-e-segredo
+      FIELD_ENCRYPTION_KEY: ZmFrZS1jaGF2ZS1zby1wYXJhLWNhcmdhLWxvY2FsLTA=
+      DATABASE_URL: postgres://valcegs:carga@db:5432/valcegs_db
+      REDIS_URL: redis://redis:6379/1
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      GUNICORN_WORKERS: "2"
+      GUNICORN_THREADS: "4"
+    ports: ["127.0.0.1:8010:8000"]
+    mem_limit: 400m
+    cpus: "${CARGA_CPUS:-1.0}"
+    volumes: [".:/carga:ro"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}

@@ -1786,7 +1786,7 @@ class DeleteSetView(StaffRequiredMixin, View):
                     if sent:
                         notified_names.append(p.display_name)
                 except Exception as e:
-                    logger.error(f"Erro ao enviar notificação WhatsApp para {p.whatsapp}: {e}")
+                    logger.error(f"Erro ao enviar notificação WhatsApp para ****{(p.whatsapp or '')[-4:]}: {e}")
 
         # Mensagem de feedback
         msg = f"🗑️ Set #{set_number} excluído com sucesso da CEG '{ceg.title}'."

@@ -9,7 +9,7 @@ Custo: R$ 0 em tudo (nada de serviço pago).
 |---|---|---|---|
 | 0 | Subir o que já está no `develop` (privacidade + repasse mostra quem) | pequeno | **no ar em 2026-12-28** |
 | 1 | Nick#tag e repasse por código | médio | **pronto no `develop`** |
-| 2 | Estabilidade (Redis, fila, alertas, teste de restauração) | médio | — |
+| 2 | Estabilidade (Redis, fila, alertas, teste de restauração) | médio | **pronto no `develop`** (falta criar o monitor) |
 | 3 | Visual: base de movimento + tela piloto | médio | escolha da tela piloto |
 | 4 | Visual: levar o piloto para as outras telas | grande | aprovação do piloto |
 
@@ -71,6 +71,20 @@ O `Participant` já tem o campo `username` (o "apelido" do cadastro). Ele vira o
 ## 2. Estabilidade
 
 Servidor: Oracle grátis com 1 GB de RAM. Cada item abaixo vem com medição antes e depois.
+
+**Resultado (2026-12-28):**
+- Redis: já estava ligado (o `docker-compose.yml` passa `REDIS_URL`); cache e sessões usam ele.
+- Fila separada (django-rq): **não precisou**. O push já sai numa fila dentro do site (`apps/avisos/push.py`), o código
+  por e-mail sai na hora de propósito (a pessoa precisa saber se chegou) e os envios de WhatsApp que travavam telas
+  sumiram com o bot desligado. Um worker a mais gastaria RAM que a VM não tem.
+- Bot de WhatsApp: desligado (`WHATSAPP_PROVIDER=off`, perfil `whatsapp` no compose; dados guardados nos volumes).
+- `/health/` confere banco e Redis; falta criar o monitor externo (conta grátis, feita por você).
+- Teste de restauração: `scripts/teste_restauracao.sh` (57 tabelas, mesmas linhas da produção).
+- Teste de carga: `scripts/carga/README.md`. Nenhuma vaga com dois donos; a espera vem da CPU (100 pessoas com 1/4
+  de CPU: metade em 12 s, a última em 20 s). O botão passa a dizer "Na fila, não feche…" depois de 4 s.
+- Achados no caminho: o log de cada reserva gravava nome e WhatsApp do joiner (tirado) e uma lista em memória
+  crescia sem limite (limitada a 500).
+- E-mails de código do dia aparecem em `/plataforma/goms/`, com aviso a partir de 300.
 
 1. **Redis no Django.** O Redis já roda no servidor, mas o site não usa (falta `REDIS_URL`).
    Ligar o cache e as sessões nele (`cached_db`, que continua salvando no banco). Isso tira consultas repetidas de cada página.

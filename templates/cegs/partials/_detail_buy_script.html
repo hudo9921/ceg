@@ -4,6 +4,7 @@
 function cegBuyMixin() {
     return {
         quickClaimLoading: false,
+        quickClaimSlow: false,  // pedido demorando (muita gente no Segundo Zero): só troca o texto do botão
         claimResultOpen: false,
         claimResults: [],
         claimSummary: null,
@@ -55,6 +56,7 @@ function cegBuyMixin() {
             const store = Alpine.store('claimSelection');
             if (!store.slots.length) return;
             this.quickClaimLoading = true;
+            const lento = setTimeout(() => { this.quickClaimSlow = true; }, 4000);
             try {
                 const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '{{ csrf_token }}';
                 const res = await fetch('/ceg/{{ ceg.slug|escapejs }}/bulk-claim/', {
@@ -90,6 +92,8 @@ function cegBuyMixin() {
             } catch (e) {
                 alert('Sem conexão. Confira a internet e toque de novo.');
             } finally {
+                clearTimeout(lento);
+                this.quickClaimSlow = false;
                 this.quickClaimLoading = false;
             }
         }

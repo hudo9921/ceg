@@ -401,7 +401,7 @@ class PollingDemandService:
                         provider.send_message(wa['phone'], wa['message'])
                         wa_sent_count += 1
                     except Exception as err:
-                        logger.error(f"Erro ao enviar WhatsApp de consolidação de enquete para {wa['phone']}: {err}")
+                        logger.error(f"Erro ao enviar WhatsApp de consolidação de enquete para ****{str(wa['phone'])[-4:]}: {err}")
             except Exception as e:
                 logger.error(f"Erro ao instanciar WhatsApp Provider: {e}")
 

@@ -59,9 +59,12 @@ services:
       redis:
         condition: service_started
 
+  # Bot de WhatsApp (login antigo e avisos). Desligado desde o login por e-mail: só sobe com
+  # `docker compose --profile whatsapp up -d` (e WHATSAPP_PROVIDER=evolution no .env). Os dados ficam nos volumes.
   evolution-api:
     image: evoapicloud/evolution-api:v2.3.0
     container_name: valcegs-evolution
+    profiles: ["whatsapp"]
     restart: unless-stopped
     env_file: .env
     ports:
@@ -90,7 +93,6 @@ services:
       - caddy_config:/config
     depends_on:
       - ceg-web
-      - evolution-api
 
 volumes:
   postgres_data:
