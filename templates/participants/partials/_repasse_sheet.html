@@ -1,6 +1,6 @@
 {% comment %}
 Folha "Repassar item" (repasseSheet, apps/repasses): abre pelo evento `repassar` (botão no item de Meus itens).
-Para uma pessoa (WhatsApp; ela aceita e o GOM aprova) ou disponível para qualquer pessoa (/repasses/).
+Para uma pessoa (código nick#tag dela, conferido antes de enviar; ela aceita e o GOM aprova) ou disponível para qualquer pessoa (/repasses/).
 Com repasse em andamento, mostra a situação e "Cancelar repasse".
 {% endcomment %}
 <div x-data="repasseSheet()" @repassar.window="abrir($event.detail)">
@@ -36,11 +36,19 @@ Com repasse em andamento, mostra a situação e "Cancelar repasse".
                     <button type="button" class="flex-1" role="radio" :aria-checked="(modo === 'pessoa').toString()" :class="modo === 'pessoa' && 'is-on'" @click="modo = 'pessoa'">Para uma pessoa</button>
                     <button type="button" class="flex-1" role="radio" :aria-checked="(modo === 'publico').toString()" :class="modo === 'publico' && 'is-on'" @click="modo = 'publico'">Para qualquer pessoa</button>
                 </div>
-                <label class="block space-y-1.5" x-show="modo === 'pessoa'">
-                    <span class="ui-label">WhatsApp de quem vai receber</span>
-                    <input type="tel" x-model="whatsapp" inputmode="tel" autocomplete="off" placeholder="(11) 99999-8888" class="ui-input w-full">
-                    <span class="block text-[12px] ui-muted">A pessoa aceita em Meus itens (se ainda não tem conta, é só entrar com esse número).</span>
-                </label>
+                <div class="space-y-1.5" x-show="modo === 'pessoa'">
+                    <label for="repasse-codigo" class="ui-label block">Código de quem vai receber</label>
+                    <div class="flex gap-2">
+                        <input id="repasse-codigo" type="text" x-model="codigo" @input="destino = null; erro = ''" @keydown.enter.prevent="conferir()"
+                               autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="bia#4821" class="ui-input w-full ui-mono">
+                        <button type="button" class="ui-btn flex-none" :disabled="enviando || !codigoOk()" @click="conferir()">Conferir</button>
+                    </div>
+                    <span class="block text-[12px] ui-muted">A pessoa acha o código dela em Minha conta. Ela aceita em Meus itens.</span>
+                    <p x-show="destino" x-cloak class="ui-well p-3 m-0 text-sm flex items-center gap-2">
+                        <i data-lucide="user-round-check" class="w-4 h-4 flex-none ui-ok" stroke-width="1.75"></i>
+                        <span>Vai para <b x-text="destino && destino.nome"></b> <span class="ui-mono ui-muted" x-text="destino && '(' + destino.codigo + ')'"></span></span>
+                    </p>
+                </div>
                 <p x-show="modo === 'publico'" class="text-sm ui-muted m-0">A vaga aparece em <a href="{% url 'repasses_disponiveis' %}" class="underline">Repasses</a> e na página da CEG, com o seu {% if logged_participant.social_handle %}@ ({{ logged_participant.social_handle }}){% else %}apelido{% endif %} para quem quiser falar com você. Quem quiser pede, e o GOM aprova.</p>
                 <label class="block space-y-1.5">
                     <span class="ui-label">Recado (opcional)</span>
@@ -49,7 +57,7 @@ Com repasse em andamento, mostra a situação e "Cancelar repasse".
                 <p class="text-[13px] ui-muted m-0">O que ainda falta pagar (item, frete, taxa) passa para quem receber. O acerto de dinheiro entre vocês é com vocês. Nada muda até o GOM aprovar.</p>
                 <div class="flex gap-2 justify-end">
                     <button type="button" class="ui-btn ui-btn-ghost" @click="open = false">Cancelar</button>
-                    <button type="button" class="ui-btn ui-btn-primary" :disabled="enviando || (modo === 'pessoa' && whatsapp.replace(/\D/g, '').length < 10)" @click="enviar()">
+                    <button type="button" class="ui-btn ui-btn-primary" :disabled="enviando || (modo === 'pessoa' && !destino)" @click="enviar()">
                         <i data-lucide="arrow-left-right" class="w-4 h-4" stroke-width="1.75"></i>Pedir repasse
                     </button>
                 </div>
@@ -62,10 +70,10 @@ Com repasse em andamento, mostra a situação e "Cancelar repasse".
 <script>
 function repasseSheet() {
     return {
-        open: false, enviando: false, erro: '', it: { name: '', ceg: '', gom: '' }, modo: 'pessoa', whatsapp: '', recado: '',
+        open: false, enviando: false, erro: '', it: { name: '', ceg: '', gom: '' }, modo: 'pessoa', codigo: '', destino: null, recado: '',
         confirmaCancelar: false,
         abrir(it) {
-            Object.assign(this, { it, open: true, erro: '', modo: 'pessoa', whatsapp: '', recado: '', confirmaCancelar: false });
+            Object.assign(this, { it, open: true, erro: '', modo: 'pessoa', codigo: '', destino: null, recado: '', confirmaCancelar: false });
             this.$nextTick(() => window.dispatchEvent(new Event('icons-refresh')));
         },
         async executar(url, body) {
@@ -84,7 +92,17 @@ function repasseSheet() {
                 AGUARDANDO_GOM: quem + ' aceitou. Agora o GOM decide se aprova.',
             }[r.status] || '';
         },
-        enviar() { this.executar('{% url "repasse_criar" %}', { slot_id: this.it.slot_id, modo: this.modo, whatsapp: this.whatsapp, recado: this.recado }); },
+        codigoOk() { return /^\s*@?[A-Za-z0-9._]{3,20}\s*#\s*\d{4}\s*$/.test(this.codigo); },
+        async conferir() {
+            if (!this.codigoOk()) { this.erro = 'O código tem o formato nick#1234.'; return; }
+            this.enviando = true; this.erro = ''; this.destino = null;
+            try {
+                const data = await repassePost('{% url "repasse_quem" %}', { codigo: this.codigo });
+                if (data.success) { this.destino = data; this.$nextTick(() => window.dispatchEvent(new Event('icons-refresh'))); }
+                else { this.erro = data.message || 'Não deu certo.'; }
+            } catch (e) { this.erro = 'Não deu certo. Tente de novo.'; } finally { this.enviando = false; }
+        },
+        enviar() { this.executar('{% url "repasse_criar" %}', { slot_id: this.it.slot_id, modo: this.modo, codigo: this.destino ? this.destino.codigo : '', recado: this.recado }); },
         cancelar() { this.executar('/me/repasses/' + this.it.repasse.id + '/cancelar/'); },
     };
 }

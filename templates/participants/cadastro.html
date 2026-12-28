@@ -4,19 +4,33 @@
 
 {% block content %}
 {% comment %}
-Primeira entrada pelo e-mail (apps/participants/login_views.CadastroView): nome e telefone obrigatórios, usuário e @
-opcionais. O telefone é só contato: é por ele que o GOM acha a sua conta para alocar itens.
+Primeira entrada pelo e-mail (apps/participants/login_views.CadastroView): nome, telefone e nick obrigatórios, apelido e
+@ opcionais. O telefone é só contato. O nick vira o código nick#tag (apps/participants/nick.py). Contas de antes do
+nick#tag (`so_nick`) passam por aqui uma vez, com o texto explicando por quê.
 {% endcomment %}
 <div class="max-w-md mx-auto py-6 sm:py-10 space-y-5">
     <header class="space-y-2">
+        {% if so_nick %}
+        <p class="ui-label">Novidade</p>
+        <h1 class="ui-disp text-3xl sm:text-4xl">Escolha seu nick</h1>
+        <p class="ui-muted text-[15px]">Agora cada conta tem um código, tipo <span class="ui-mono">bia#4821</span>. É ele que você passa para alguém repassar um item para você.</p>
+        {% else %}
         <p class="ui-label">Quase lá</p>
         <h1 class="ui-disp text-3xl sm:text-4xl">Complete seu cadastro</h1>
         <p class="ui-muted text-[15px]">Você entrou com <span class="ui-mono break-all">{{ p.email }}</span>. Falta só dizer quem você é.</p>
+        {% endif %}
     </header>
 
     <form method="post" class="ui-card p-5 sm:p-6 space-y-4">
         {% csrf_token %}
         {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+        <label class="block space-y-1.5">
+            <span class="ui-label">Seu nick *</span>
+            <input type="text" name="nick" required minlength="3" maxlength="20" pattern="@?[A-Za-z0-9._]{3,20}" autocapitalize="none" autocomplete="off" spellcheck="false"
+                   value="{{ dados.nick }}" placeholder="Ex.: bia.k" class="ui-input w-full ui-mono">
+            <span class="block ui-muted text-[13px]">{{ regra_nick }} O site junta 4 números a ele e forma o seu código{% if p.tag %} (hoje <span class="ui-mono">#{{ p.tag }}</span>){% endif %}.</span>
+            {% if erros.nick %}<span class="block ui-danger text-[13px]">{{ erros.nick }}</span>{% endif %}
+        </label>
         <label class="block space-y-1.5">
             <span class="ui-label">Nome *</span>
             <input type="text" name="name" required maxlength="150" autocomplete="name" value="{{ dados.name }}" class="ui-input w-full">

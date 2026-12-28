@@ -7,8 +7,8 @@ Custo: R$ 0 em tudo (nada de serviço pago).
 
 | # | Etapa | Tamanho | Depende de |
 |---|---|---|---|
-| 0 | Subir o que já está no `develop` (privacidade + repasse mostra quem) | pequeno | OK para o `main` |
-| 1 | Nick#tag e repasse por código | médio | — |
+| 0 | Subir o que já está no `develop` (privacidade + repasse mostra quem) | pequeno | **no ar em 2026-12-28** |
+| 1 | Nick#tag e repasse por código | médio | **pronto no `develop`** |
 | 2 | Estabilidade (Redis, fila, alertas, teste de restauração) | médio | — |
 | 3 | Visual: base de movimento + tela piloto | médio | escolha da tela piloto |
 | 4 | Visual: levar o piloto para as outras telas | grande | aprovação do piloto |

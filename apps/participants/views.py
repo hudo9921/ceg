@@ -47,6 +47,15 @@ class ProfileUpdateView(View):
         participant.username = username
         participant.social_handle = social_handle
         campos = ['name', 'username', 'social_handle']
+        if 'nick' in request.POST:  # trocar o nick mantém a tag quando ela continua livre (apps/participants/nick.py)
+            from . import nick as nicks
+            nick, erro_nick = nicks.validar(request.POST.get('nick', ''))
+            if erro_nick:
+                messages.error(request, erro_nick)
+                return redirect('my_claims')
+            if nick != participant.nick:
+                nicks.definir(participant, nick)
+                campos += ['nick', 'tag']
         telefone = clean_phone_number(request.POST.get('whatsapp', '').strip())
         if telefone and len(telefone) >= 10:  # contato informado pelo joiner (a equipe acha a conta por ele)
             participant.whatsapp = telefone

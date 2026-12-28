@@ -251,10 +251,15 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 ## Repasse de item (`apps/repasses`)
 
 - O joiner passa uma vaga de CEG para outra pessoa em **Meus itens → Repassar**:
-  - **Para uma pessoa:** informa o WhatsApp. A pessoa aceita ou recusa em `/me/` (se ainda não tem conta, vê o
-    pedido quando entrar com aquele número). Depois do aceite, o pedido vai para o GOM.
-  - **Para qualquer pessoa:** a vaga aparece em `/repasses/` e na página da CEG ("Vagas para repasse"). Quem pedir já
-    está aceitando; o pedido vai para o GOM. Se o GOM recusar, a vaga volta a ficar disponível.
+  - **Para uma pessoa:** informa o código **nick#tag** dela (ex.: `bia#4821`, em Minha conta). O site confere o código
+    e mostra "Vai para: Bia" antes de enviar. Só essa conta vê e aceita (nunca "quem tiver o telefone": o telefone não
+    é verificado). Depois do aceite, o pedido vai para o GOM.
+  - **Para qualquer pessoa:** a vaga aparece em `/repasses/` e na página da CEG ("Vagas para repasse"), com o @ (ou
+    apelido) de quem repassa para quem entrou no site, para combinarem. Quem pedir já está aceitando; o pedido vai
+    para o GOM. Se o GOM recusar, a vaga volta a ficar disponível.
+- **Nick#tag** (`apps/participants/nick.py`): nick de 3 a 20 caracteres (letras sem acento, números, `.` e `_`,
+  maiúsculas não contam) + 4 números sorteados; o par é único. Escolhido no cadastro; contas antigas escolhem no
+  próximo acesso. Trocar o nick mantém a tag se ela continuar livre. A equipe do GOM também acha o joiner pelo código.
 - **Só o GOM troca o dono** (painel **Repasses**, `/gom/repasses/`, permissão `pedidos.editar`, com contador no menu).
   Aprovar muda `Claim.participant` e `ItemSlot.claimed_by`, registra no AuditLog (`SLOT_ASSIGNED`) e avisa os dois.
 - **O que falta pagar vai junto** (item, frete internacional, taxa). O acerto de dinheiro entre os dois é com eles.
