@@ -153,9 +153,10 @@ Todas as pendências financeiras do sistema seguem uma linguagem universal:
 
 ## 🎭 7. Física de Movimento, Animação & Transições
 
-1. **Escala Elástica no Toque / Clique:**
-   - Todo card, botão ou pílula interativa deve responder com feedback tátil:
-     `hover:scale-[1.015] active:scale-[0.98] transition-all duration-200 ease-out`.
+1. **Resposta ao Toque / Clique** (revisto em 2026-12-28, ver `.claude/skills/ceg-design` §4):
+   - Hover muda só cor, fundo e borda (100 a 300 ms), sem levantar nem crescer.
+   - Toque/clique afunda: `active:scale-[0.97]`.
+   - Números de entrada, curvas por tema e a regra do Segundo Zero ficam na skill `ceg-design`.
 2. **Modais Acrílicos com Backdrop Blur:**
    - Modais nunca devem surgir com telas opacas pretas sólidas.
    - Utilizar sempre `bg-slate-950/80 backdrop-blur-md` com animação de entrada suave (`scale-95 opacity-0` ➔ `scale-100 opacity-100`).
