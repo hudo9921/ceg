@@ -370,6 +370,8 @@ Para a rodada de testes com joiners antes do lançamento, no site oficial:
 - `gom_teste criar --dono <usuario> [--abre-em 30]`: GOM "Hudo Teste" (`/gom/hudo-teste/`) com chave Pix inexistente
   (`pix-de-teste@example.com`), 5 CEGs marcadas `[TESTE]` (abre em X min para testar o claim, aberta, enquete,
   encerrada com frete a pagar, encerrada com item na caixinha), 2 formas de envio e 3 itens na Vitrine.
+  Os itens levam o nome das integrantes atuais do grupo (`--grupo TWICE`; sem ele, o grupo mais popular do catálogo
+  com 4 ou mais integrantes).
 - `gom_teste dar <nick#tag> ...`: 3 itens para cada testador (item a pagar, frete a pagar, na caixinha).
 - `gom_teste reabrir [--abre-em 10]`: a CEG do claim volta a "abre em X min" com as vagas livres.
 - Só mexe na GOM cuja apresentação começa com "GOM DE TESTE.". Para encerrar, `arquivar_gom`: some para os joiners,

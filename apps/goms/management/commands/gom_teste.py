@@ -21,6 +21,7 @@ from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import Count, F, Q
 from django.utils import timezone
 
 from apps.cegs.models import (CEG, Caixa, CEGItemDefinition, CEGSet, ItemSlot, ItemVitrine, MetodoEnvio)
@@ -32,22 +33,36 @@ SLUG = 'hudo-teste'
 MARCA = 'GOM DE TESTE.'
 PIX = 'pix-de-teste@example.com'
 AVISO = 'CEG de teste: nada aqui é de verdade. Não pague; use "Já paguei" para seguir o fluxo.'
-MEMBROS = ('Ana', 'Bia', 'Cami', 'Duda', 'Eli')
+MEMBROS_RESERVA = ('Ana', 'Bia', 'Cami', 'Duda', 'Eli')
+MAX_ITENS = 9
 
 
-def _era():
-    """Uma era qualquer do catálogo; sem catálogo (banco vazio), cria uma de teste."""
-    era = Era.objects.select_related('group').order_by('-release_date', 'id').first()
+def _integrantes(grupo):
+    return list(grupo.members.filter(is_former=False).values_list('name', flat=True)[:MAX_ITENS])
+
+
+def _era(grupo_nome=''):
+    """A era mais recente de um grupo do catálogo com pelo menos 4 integrantes atuais (o mais popular, ou o
+    grupo pedido). Os itens levam o nome deles. Sem catálogo (banco vazio), cria um grupo de teste."""
+    eras = (Era.objects.select_related('group')
+            .annotate(n=Count('group__members', filter=Q(group__members__is_former=False))).filter(n__gte=4))
+    if grupo_nome:
+        eras = eras.filter(Q(group__name__iexact=grupo_nome) | Q(group__slug__iexact=grupo_nome))
+        if not eras.exists():
+            raise CommandError(f'Não achei o grupo "{grupo_nome}" com integrantes e eras no catálogo.')
+    era = eras.order_by(F('group__popularity_rank').asc(nulls_last=True), F('release_date').desc(nulls_last=True),
+                        'id').first()
     if era:
-        return era
+        return era, _integrantes(era.group)
     grupo, _ = KpopGroup.objects.get_or_create(slug='grupo-teste', defaults={'name': 'Grupo Teste'})
-    return Era.objects.create(group=grupo, name='Era Teste', slug='era-teste')
+    era = Era.objects.get_or_create(group=grupo, slug='era-teste', defaults={'name': 'Era Teste'})[0]
+    return era, list(MEMBROS_RESERVA)
 
 
-def _ceg(gom, era, titulo, status, preco='35.00', sets=2, **campos):
+def _ceg(gom, era, membros, titulo, status, preco='35.00', sets=2, **campos):
     ceg = CEG.objects.create(gom=gom, era=era, title=f'[TESTE] {titulo}', status=status, pix_key=PIX,
                              description=AVISO, **campos)
-    for i, nome in enumerate(MEMBROS):
+    for i, nome in enumerate(membros):
         CEGItemDefinition.objects.create(ceg=ceg, name=f'Photocard {nome}', member_name=nome,
                                          default_price=Decimal(preco), order_index=i)
     for n in range(1, sets + 1):
@@ -70,6 +85,7 @@ class Command(BaseCommand):
         c = sub.add_parser('criar')
         c.add_argument('--dono', required=True, help='usuário da equipe que vira dono da GOM de teste')
         c.add_argument('--abre-em', type=int, default=30, help='minutos até abrir a CEG do claim')
+        c.add_argument('--grupo', default='', help='nome do grupo do catálogo (padrão: o mais popular)')
         d = sub.add_parser('dar')
         d.add_argument('quem', nargs='+', help='nick#tag dos testadores')
         r = sub.add_parser('reabrir')
@@ -79,7 +95,7 @@ class Command(BaseCommand):
         getattr(self, o['acao'])(**o)
 
     @transaction.atomic
-    def criar(self, dono, abre_em, **_):
+    def criar(self, dono, abre_em, grupo, **_):
         if Gom.objects.filter(slug=SLUG).exists():
             raise CommandError(f'A GOM "{SLUG}" já existe. Use "dar" ou "reabrir".')
         user = get_user_model().objects.filter(username=dono, is_active=True).first()
@@ -94,22 +110,22 @@ class Command(BaseCommand):
         GomMembership.objects.create(user=user, gom=gom, role='OWNER')
         MetodoEnvio.objects.create(gom=gom, nome='Correios (teste)', descricao='Envio de mentira', ordem=0)
         MetodoEnvio.objects.create(gom=gom, nome='Retirada (teste)', pede_endereco=False, ordem=1)
-        era = _era()
+        era, membros = _era(grupo)
 
-        _ceg(gom, era, 'Abre em breve: teste o claim', CEG.Status.SCHEDULED,
+        _ceg(gom, era, membros, 'Abre em breve: teste o claim', CEG.Status.SCHEDULED,
              opens_at=agora + timedelta(minutes=abre_em), prazo_pagamento_item=agora + timedelta(days=3))
-        _ceg(gom, era, 'Aberta agora', CEG.Status.OPEN, opens_at=agora, preco='28.00',
+        _ceg(gom, era, membros, 'Aberta agora', CEG.Status.OPEN, opens_at=agora, preco='28.00',
              prazo_pagamento_item=agora + timedelta(days=3))
-        _ceg(gom, era, 'Enquete: vote nos itens', CEG.Status.POLLING, opens_at=agora + timedelta(days=2), preco='30.00')
+        _ceg(gom, era, membros, 'Enquete: vote nos itens', CEG.Status.POLLING, opens_at=agora + timedelta(days=2), preco='30.00')
 
         a_caminho = Caixa.objects.create(gom=gom, nome='[TESTE] Caixa a caminho', status=Caixa.Status.ENVIADA,
                                          frete_inter_total=Decimal('120.00'), data_envio=agora.date())
-        _ceg(gom, era, 'Encerrada: frete a pagar', CEG.Status.CLOSED, sets=3, caixa=a_caminho,
+        _ceg(gom, era, membros, 'Encerrada: frete a pagar', CEG.Status.CLOSED, sets=3, caixa=a_caminho,
              frete_inter=Decimal('12.50'), prazo_pagamento_item=agora + timedelta(days=2),
              prazo_pagamento_frete_inter=agora + timedelta(days=5))
         com_gom = Caixa.objects.create(gom=gom, nome='[TESTE] Caixa com a GOM', status=Caixa.Status.ENTREGUE,
                                        data_recebimento=agora.date())
-        _ceg(gom, era, 'Encerrada: item na caixinha', CEG.Status.CLOSED, sets=3, caixa=com_gom,
+        _ceg(gom, era, membros, 'Encerrada: item na caixinha', CEG.Status.CLOSED, sets=3, caixa=com_gom,
              frete_inter=Decimal('9.00'))
 
         for i, (titulo, preco) in enumerate([('Álbum lacrado (teste)', '89.90'), ('Photocard avulso (teste)', '25.00'),
@@ -117,7 +133,8 @@ class Command(BaseCommand):
             ItemVitrine.objects.create(gom=gom, titulo=f'[TESTE] {titulo}', descricao=AVISO, preco=Decimal(preco),
                                        quantidade=2, group=era.group, era=era, destaque=(i == 0))
         self.stdout.write(self.style.SUCCESS(
-            f'GOM de teste criada: /gom/{SLUG}/ (dono: {dono}). A CEG do claim abre em {abre_em} min.'))
+            f'GOM de teste criada: /gom/{SLUG}/ (dono: {dono}), {era.group.name} · {era.name} com {", ".join(membros)}. '
+            f'A CEG do claim abre em {abre_em} min.'))
 
     @transaction.atomic
     def dar(self, quem, **_):
