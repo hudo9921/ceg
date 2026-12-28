@@ -43,7 +43,7 @@
   - `_detail_header_shipping.html`: Linha compacta da remessa internacional com rastreio.
   - `_detail_header_facts.html`: Fatos rápidos (preço, vagas livres, prazo do item).
   - `_detail_countdown_card.html`: Contagem "Abre em" (pulsa nos últimos 10 s) ou "Aberta agora".
-  - `_detail_header_countdown.html`: Só para enquetes: contagem e painel da sondagem de demanda.
+  - `_detail_header_countdown.html`: Só para enquetes, em `ui-*`: "Vote no que você quer", contagem `ui-count` antes de abrir e os fatos Votos / Sets que fecham.
 - `_detail_tabs_bar.html`: Linha fixa de chips (Tudo / Set N / Avulsos) e o interruptor "Só disponíveis".
 - `_detail_how_to_pay.html`: "Como funciona o pagamento" recolhível: 3 etapas com valores/prazos e a chave Pix do item.
 - `_detail_sets_grid.html`: Uma seção por set com barra `ui-seg` de reservas e grade de photocards:
@@ -55,12 +55,15 @@
   - `_detail_avulso_card.html`: Photocard `ui-pick` com estoque e seletor de quantidade.
   - `_detail_avulso_staff_units.html`: Gaveta retrátil staff com gestão de cada unidade física e toggles de pagamento.
 - `_detail_polling_grid.html`: Orquestrador da grade de enquete de demanda:
-  - `_detail_polling_card.html`: Card toploader de candidato da enquete com acordeão de auditoria de votos.
+  - `_detail_polling_card.html`: Item da enquete (`ui-card ui-voto`, selecionado = `is-on`, travado = `is-travado`) com a fila de votos recolhível (nomes só para a equipe).
+  - `_detail_polling_vote_modal.html`: barra de votos no lugar da `ui-buybar` e folha "Confirmar seu voto".
   - `_detail_polling_vote_modal.html`: Barra flutuante de votação múltipla e modal de submissão de votos.
 - `_detail_claim_modal.html`: Orquestrador de checkout e reservas:
   - `_detail_claim_bar.html`: Barra sticky inferior do **staff** com contador de photocards selecionados e totalizador.
   - `_detail_buybar.html`: Barra de compra do **joiner** (`ui-buybar`): contagem "Abre em" e depois "Pegar meus X" num toque (DESIGN_SYSTEM §10.6).
-  - `_detail_result_sheet.html`: Folha de resultado da compra do joiner (Garantido / Lista de espera / Não foi dessa vez + Pix).
+  - `_detail_result_sheet.html`: Folha de resultado da compra do joiner: foto de cada vaga, Garantido / Espera #n / Perdeu, total garantido e "Pagar agora" só com `summary.pode_pagar` (GOM com Pix QR configurado); sem isso, "Ver meus itens".
+  - `_detail_sobre.html`: "Sobre esta CEG" (`<details class="ui-details">`): descrição, remessa e quem organiza. Fechado no celular, aberto a partir de 1024 px. As regras do GOM ficam fora, à vista.
+  - `_detail_aviso_abertura.html`: "Me avisa quando abrir" (push 1 h e 5 min antes; `apps/avisos/abertura_views.py`) e "Pôr na agenda" (.ics), dentro do cartão "Abre em".
   - `_detail_claim_bulk_modal.html`: Modal de carrinho multi-slot com submissão atômica e cópia Pix instantânea.
   - `_detail_claim_single_modal.html`: Modal de reserva de slot individual com fallback.
 - `_detail_bulk_toolbar.html`: Toolbar flutuante sticky de ações em lote para staff (pagamentos, preços, exclusão e checkout).
@@ -300,3 +303,12 @@
 - Ajuda dos avisos: `avisos/ajuda.html` (`/ajuda/notificacoes/`, público) com abas Android / iPhone / Computador (abre na do aparelho), passos em `avisos/partials/_ajuda_passo.html`, "Apareceu bloqueadas?" e o card de ativar no fim. Link no card de push ("Como ativar no Android e no iPhone" / "Ver o passo a passo") e no rodapé ("Avisos no celular").
 
 - `participants/partials/_header_notifications.html`: título e botões quebram em linhas no celular (`min-w-[14rem]`), em vez de espremer o texto.
+
+### Rodada de lançamento (2026-12-28)
+- `components/_instalar_app.html` + `components/_instalar_app_script.html`: cartão "Instale o app no celular" em `/me/` só depois da 1ª reserva (`tem_reserva`), dispensável (localStorage); botão fixo "Instalar app" no topo de Minha conta (`_header_notices.html`). Chrome/Android usa o `beforeinstallprompt`; iPhone mostra Compartilhar → Adicionar à Tela de Início; some quando já está instalado.
+- `components/_fotos_script.html` (no `<head>` do `base.html`): volta da miniatura para a original (`data-full`) e esqueleto do photocard (`.ui-pc:not(.is-carregada)`) até a foto chegar.
+- `components/_divulgar_sheet.html`: folha "Divulgar vagas" única para CEG e Início (substitui `_detail_share_modal` e `_home_share_modal`).
+- `_login_code.html`: 6 barras (`ui-seg-codigo`) acendem a cada número; código recusado faz o campo tremer uma vez (`ui-treme`, `codigo_errado` no contexto).
+- Repasse: "Quero esta vaga" confirmado põe o carimbo "Pedido enviado" e um brilho no próprio card (`.ui-pedido`) antes de recarregar.
+- Página da CEG no celular: hero de 200 px, título 26 px, fatos em 3 colunas, cartão "Aberta agora" só no computador (o status já aparece embaixo do topo).
+- Removidos (nenhuma tela usava): `components/claim_confirmation_modal.html`, `components/photocard_sleeve_card.html`.
