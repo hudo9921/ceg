@@ -351,3 +351,9 @@ html.dark .motion-shine { background: linear-gradient(180deg, rgba(0,204,221,0),
     /* Já aberta: o status "Aberta" aparece logo abaixo do topo; o cartão grande só ocupa espaço no celular. */
     .ui-count.ui-count-aberta { display: none; }
 }
+
+/* Item da enquete (_detail_polling_card.html): seleção pelo acento, travado antes da abertura. */
+.ui-voto { cursor: pointer; transition: border-color .2s, box-shadow .2s, background-color .2s; }
+.ui-voto.is-on { border-color: var(--ui-accent); box-shadow: 0 0 0 2px var(--ui-accent-soft), var(--ui-shadow); background: color-mix(in srgb, var(--ui-accent-soft) 45%, var(--ui-surface)); }
+.ui-voto.is-travado { cursor: not-allowed; opacity: .72; }
+.ui-voto:active:not(.is-travado) { transform: scale(.97); }

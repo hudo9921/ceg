@@ -75,7 +75,7 @@
     {% include 'cegs/partials/_home_bottom_sheet.html' %}
 
     <!-- 7. Modal de Divulgação para Staff/Admin GOM -->
-    {% include 'cegs/partials/_home_share_modal.html' %}
+    {% if is_gom_staff %}{% include 'components/_divulgar_sheet.html' with preco='currentShareCeg && currentShareCeg.price_display' redes=False %}{% endif %}
 
     <!-- 8. Modal de Edição dos Banners para Staff (Modo Claro & Escuro) -->
     {% include 'cegs/partials/_home_banner_edit_modal.html' %}

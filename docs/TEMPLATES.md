@@ -33,7 +33,7 @@
 - `_home_group_carousel.html`: Trilho horizontal por grupo (toque, roda do mouse, arrastar e setas `ui-icon-btn` no desktop).
 - `_home_ceg_card.html`: Card `ui-card` de CEG aberta: imagem 16:10, grupo · era, título, integrantes, preço e barra de reservas. Mantém os `data-*` dos filtros.
 - `_home_bottom_sheet.html`: Gaveta ergonômica móvel que sobe do rodapé ao tocar no card no celular.
-- `_home_share_modal.html`: Modal de divulgação para redes sociais.
+- `components/_divulgar_sheet.html` (só equipe, `redes=False`): folha "Divulgar vagas" com o texto para colar nas redes.
 - `_home_app_script.html`: Lógica reativa Alpine.js (`homeApp`) para filtragem in-place sem interromper carrosséis.
 
 ### 2.2. Detalhe da CEG & Claims (`detail.html` — 104 linhas)
@@ -64,7 +64,7 @@
   - `_detail_claim_bulk_modal.html`: Modal de carrinho multi-slot com submissão atômica e cópia Pix instantânea.
   - `_detail_claim_single_modal.html`: Modal de reserva de slot individual com fallback.
 - `_detail_bulk_toolbar.html`: Toolbar flutuante sticky de ações em lote para staff (pagamentos, preços, exclusão e checkout).
-- `_detail_share_modal.html`: Modal de divulgação de vagas abertas com contagem ao vivo de caracteres Twitter/X.
+- `components/_divulgar_sheet.html` (`preco='cegPriceDisplay'`, `redes=True`): folha "Divulgar vagas" com prévia, contagem de caracteres do X e atalhos para WhatsApp, X e Telegram. O mesmo componente serve o Início.
 - `_detail_admin_modals.html`: Suite completa de modais administrativos (Editar CEG, Prazos/Taxas, Slot, Disputa, Avulsos).
 - `_detail_era_picker.html`: "Grupo & Era" do Editar CEG. Traz só as eras do grupo da CEG (`group_eras`); "Outro grupo" busca no catálogo (`catalogo_buscar`). Não volte a listar o catálogo inteiro: deixava a página com quase 1 MB.
 - `_detail_app_script.html`: Motor Alpine.js (`cegDetailApp`) com carrinho `$store.claimSelection` e contadores.

@@ -1,0 +1,66 @@
+{% comment %}
+Folha "Divulgar vagas" (CEG e Início): monta o texto para colar nas redes. Os emojis dos botões de marcador são
+o próprio texto que vai ser copiado (exceção do AGENTS.md); a interface em volta usa Lucide e ui-*.
+Parâmetros: preco = expressão JS que diz se a CEG tem preço para incluir; redes = mostra WhatsApp/X/Telegram.
+Usa do Alpine da página: shareModalOpen, closeShareModal, shareEmoji, shareShowSoldOut, shareIncludePrice,
+shareText, shareCopied, copyShareText.
+{% endcomment %}
+<div x-show="shareModalOpen" x-cloak class="ui-scrim flex items-end sm:items-center justify-center p-0 sm:p-4"
+     @keydown.escape.window="closeShareModal()"
+     x-init="$watch('shareModalOpen', v => { if (v) $nextTick(() => window.dispatchEvent(new Event('icons-refresh'))) })">
+    <div class="ui-sheet sm:!rounded-ui-card w-full sm:max-w-xl space-y-4" role="dialog" aria-modal="true" aria-labelledby="divulgar-title"
+         @click.outside="closeShareModal()">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <p class="ui-label m-0">Divulgar vagas</p>
+                <h2 id="divulgar-title" class="ui-disp text-2xl mt-1 mb-0">Texto para as redes</h2>
+            </div>
+            <button type="button" class="ui-icon-btn" aria-label="Fechar" @click="closeShareModal()">
+                <i data-lucide="x" class="w-5 h-5" stroke-width="1.75"></i>
+            </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            <span class="flex items-center gap-2">
+                <span class="ui-muted">Marcador</span>
+                <span class="ui-toggle" role="group" aria-label="Marcador de vaga livre">
+                    <template x-for="m in ['🟢', '⭕', '✅', '🪪']" :key="m">
+                        <button type="button" class="!px-3" @click="shareEmoji = m" :class="shareEmoji === m ? 'is-on' : ''" :aria-pressed="(shareEmoji === m).toString()" x-text="m"></button>
+                    </template>
+                </span>
+            </span>
+            <label class="flex items-center gap-2 cursor-pointer min-h-[44px]">
+                <input type="checkbox" x-model="shareShowSoldOut" class="w-4 h-4 accent-[var(--ui-accent)]"><span>Mostrar esgotados</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer min-h-[44px]" x-show="{{ preco }}">
+                <input type="checkbox" x-model="shareIncludePrice" class="w-4 h-4 accent-[var(--ui-accent)]"><span>Incluir valor</span>
+            </label>
+        </div>
+
+        <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[13px]">
+                <span class="ui-muted">Prévia</span>
+                <span class="ui-mono" :class="shareText.length <= 280 ? 'ui-ok' : 'ui-muted'"
+                      x-text="shareText.length + ' caracteres' + (shareText.length <= 280 ? ' · cabe no X' : '')"></span>
+            </div>
+            <textarea readonly rows="8" :value="shareText" @click="$event.target.select()" aria-label="Texto de divulgação"
+                      class="ui-input w-full !h-auto !py-3 ui-mono text-[13px] leading-relaxed resize-y"></textarea>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            {% if redes %}
+            <a :href="'https://api.whatsapp.com/send?text=' + encodeURIComponent(shareText)" target="_blank" rel="noopener noreferrer" class="ui-btn ui-btn-ghost ui-btn-sm flex-1">
+                <i data-lucide="message-circle" class="w-4 h-4" stroke-width="1.75"></i><span>WhatsApp</span></a>
+            <a :href="'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText)" target="_blank" rel="noopener noreferrer" class="ui-btn ui-btn-ghost ui-btn-sm flex-1">
+                <i data-lucide="send" class="w-4 h-4" stroke-width="1.75"></i><span>X</span></a>
+            <a :href="'https://t.me/share/url?url=' + encodeURIComponent(window.location.href) + '&text=' + encodeURIComponent(shareText)" target="_blank" rel="noopener noreferrer" class="ui-btn ui-btn-ghost ui-btn-sm flex-1">
+                <i data-lucide="paperclip" class="w-4 h-4" stroke-width="1.75"></i><span>Telegram</span></a>
+            {% endif %}
+            <button type="button" @click="copyShareText()" class="ui-btn ui-btn-primary w-full">
+                <i data-lucide="copy" x-show="!shareCopied" class="w-4 h-4" stroke-width="1.75"></i>
+                <i data-lucide="check" x-show="shareCopied" x-cloak class="w-4 h-4" stroke-width="1.75"></i>
+                <span x-text="shareCopied ? 'Copiado' : 'Copiar texto'"></span>
+            </button>
+        </div>
+    </div>
+</div>
