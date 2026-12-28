@@ -35,3 +35,6 @@ mysterious-fermi/
 
 # Cache das APIs usadas por build_catalog_seed
 .catalog_cache/
+
+# Claude Code: preferências locais de cada pessoa
+.claude/settings.local.json
