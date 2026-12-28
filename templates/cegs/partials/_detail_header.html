@@ -1,12 +1,12 @@
 {% comment %}
-Cabeçalho da CEG (DESIGN_SYSTEM §7.7): hero com banner, título e contagem; abaixo, status, ações e remessa.
+Cabeçalho da CEG (DESIGN_SYSTEM §7.7): hero com banner, título e contagem; abaixo, status e ações. Descrição,
+remessa e quem organiza ficam em _detail_sobre.html ("Sobre esta CEG").
 Os fatos rápidos vêm logo depois; as etapas de pagamento e o Pix ficam em _detail_how_to_pay (fim da página).
 {% endcomment %}
 <section class="ui-card ui-hud overflow-hidden" aria-labelledby="ceg-title">
     {% include 'cegs/partials/_detail_header_banner.html' %}
     <div class="p-4 sm:p-6 space-y-4">
         {% include 'cegs/partials/_detail_header_info.html' %}
-        {% include 'cegs/partials/_detail_header_shipping.html' %}
     </div>
 </section>
 

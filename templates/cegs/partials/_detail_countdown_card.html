@@ -8,7 +8,7 @@ nos últimos 10 s; depois: "Aberta agora". Encerrada/cancelada mostram só o sta
     <p class="ui-status ui-muted text-lg m-0 mt-2">{{ ceg.get_status_display }}</p>
 </div>
 {% else %}
-<div class="ui-count" :class="{ 'is-pulse': isStandby && secondsLeft <= 10 }" role="timer" aria-live="off">
+<div class="ui-count" :class="{ 'is-pulse': isStandby && secondsLeft <= 10, 'ui-count-aberta': !isStandby }" role="timer" aria-live="off">
     <div x-show="isStandby" {% if not ceg.is_standby %}x-cloak{% endif %}>
         <p class="ui-label m-0">Abre em</p>
         <div class="ui-count-digits" aria-label="Tempo para abrir">

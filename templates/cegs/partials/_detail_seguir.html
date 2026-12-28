@@ -9,8 +9,9 @@
         if (data.requires_auth) { window.location = '/me/login/?next=' + encodeURIComponent(location.pathname); return; }
         if (data.success) this.seguindo = data.seguindo; } }" class="contents">
     <button type="button" class="ui-btn ui-btn-sm" :class="seguindo ? 'ui-btn-primary' : 'ui-btn-ghost'" @click="alternar()" :aria-pressed="seguindo.toString()"
+            :aria-label="(seguindo ? 'Seguindo ' : 'Seguir ') + '{{ ceg.era.group.name|escapejs }}'"
             title="Ver as CEGs de {{ ceg.era.group.name }} primeiro na home e nas lojas">
         <i data-lucide="heart" class="w-4 h-4" stroke-width="1.75"></i>
-        <span x-text="seguindo ? 'Seguindo {{ ceg.era.group.name|escapejs }}' : 'Seguir {{ ceg.era.group.name|escapejs }}'">Seguir {{ ceg.era.group.name }}</span>
+        <span x-text="seguindo ? 'Seguindo' : 'Seguir'">Seguir</span><span class="hidden sm:inline">{{ ceg.era.group.name }}</span>
     </button>
 </span>

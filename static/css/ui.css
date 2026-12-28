@@ -338,3 +338,16 @@ html.dark .motion-shine { background: linear-gradient(180deg, rgba(0,204,221,0),
 .ui-timer-fixo .ui-timer.is-pulse b { animation: ui-pulse 1s ease-in-out infinite; }
 @media (min-width: 1024px) { .ui-timer-fixo { bottom: 20px; left: calc(15rem + (100vw - 15rem) / 2); } }
 @media (prefers-reduced-motion: reduce) { .ui-timer-fixo .ui-timer.is-pulse b { animation: none; } }
+
+/* Página da CEG no celular (decisão 2026-12-28): topo mais baixo e fatos em 3 colunas, para os sets aparecerem cedo. */
+@media (max-width: 639px) {
+    .ui-hero { min-height: 200px; }
+    .ui-hero-body { padding: 16px; gap: 12px; }
+    .ui-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .ui-fact { padding: 10px 12px; }
+    .ui-fact .text-xl { font-size: 17px; }
+    .ui-fact .text-\[13px\] { font-size: 12px; }
+    .ui-hero .ui-hero-title { font-size: 26px; line-height: 1.15; }
+    /* Já aberta: o status "Aberta" aparece logo abaixo do topo; o cartão grande só ocupa espaço no celular. */
+    .ui-count.ui-count-aberta { display: none; }
+}

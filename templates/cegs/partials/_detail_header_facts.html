@@ -15,9 +15,9 @@
     </div>
     {% endif %}
     <div class="ui-fact">
-        <span class="ui-label">Pagamento do item</span>
+        <span class="ui-label">Pagar o item até</span>
         {% if ceg.prazo_pagamento_item %}
-            <span class="text-base font-semibold">Até {{ ceg.prazo_pagamento_item|date:"d/m \à\s H:i" }}</span>
+            <span class="text-base font-semibold">{{ ceg.prazo_pagamento_item|date:"d/m" }} <span class="ui-muted text-[13px] font-medium">às {{ ceg.prazo_pagamento_item|date:"H:i" }}</span></span>
         {% else %}
             <span class="text-base font-semibold">Sem prazo definido</span>
         {% endif %}
