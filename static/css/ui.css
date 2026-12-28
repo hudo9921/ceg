@@ -330,3 +330,11 @@ html.dark .ui-pc.motion-sweep::after { transition: none; transform: translateY(v
 :root:not(.dark) .motion-shine { background: linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.65) 45%, rgba(196,181,253,.5) 55%, rgba(255,255,255,0) 70%); transform: translateX(var(--sweep, -130%)); }
 html.dark .motion-shine { background: linear-gradient(180deg, rgba(0,204,221,0), rgba(0,204,221,.35), rgba(0,204,221,0)); height: 40%; transform: translateY(var(--sweep, -110%)); }
 .ui-count-digits b { display: inline-block; }
+
+/* Contagem sempre à vista (cegs/partials/_detail_timer_fixo.html): fica embaixo, no mesmo lugar da barra de compra
+   (que só aparece com lista montada e aí já mostra o tempo): acima da barra de abas no celular, no rodapé no desktop. */
+.ui-timer-fixo { position: fixed; bottom: calc(67px + 12px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 35; }
+.ui-timer-fixo .ui-timer { box-shadow: var(--ui-shadow); border: 1px solid var(--ui-line); }
+.ui-timer-fixo .ui-timer.is-pulse b { animation: ui-pulse 1s ease-in-out infinite; }
+@media (min-width: 1024px) { .ui-timer-fixo { bottom: 20px; left: calc(15rem + (100vw - 15rem) / 2); } }
+@media (prefers-reduced-motion: reduce) { .ui-timer-fixo .ui-timer.is-pulse b { animation: none; } }

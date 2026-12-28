@@ -99,8 +99,16 @@
         ST.batch(cards, { start: 'top 92%', onEnter: entrar, onLeaveBack: esconder });
         acenderBarras();
         // Filtros, abas e busca mostram ou escondem cards: recalcula as posições depois que o Alpine aplica.
-        var t = null;
-        var recalcular = function () { clearTimeout(t); t = setTimeout(function () { ST.refresh(); }, 120); };
+        // Só quando a altura da página mudou de fato: o refresh restaura a posição de rolagem e cortaria uma rolagem
+        // suave em andamento (ex.: tocar na contagem fixa para voltar ao topo).
+        var t = null, altura = document.documentElement.scrollHeight;
+        var recalcular = function () {
+            clearTimeout(t);
+            t = setTimeout(function () {
+                var agora = document.documentElement.scrollHeight;
+                if (agora !== altura) { altura = agora; ST.refresh(); }
+            }, 120);
+        };
         document.addEventListener('click', recalcular, true);
         document.addEventListener('input', recalcular, true);
         var imprimir = function () { gsap.set(cards, { clearProps: 'all' }); gsap.set(fotos(cards), { clearProps: 'clipPath' }); };
