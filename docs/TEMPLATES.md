@@ -71,6 +71,7 @@
 - `_detail_buy_script.html`: `cegBuyMixin()` com a compra competitiva do joiner (`quickClaim`, lista salva no aparelho, rótulos da barra).
 
 ### 2.3. Portal do Participante (`my_claims.html` — 45 linhas)
+- `cegs/partials/_detail_motion_head.html`: carrega o GSAP e `static/js/motion.js` só na página da CEG (entrada dos photocards do primeiro set e resposta do card reservado); `motion-on` esconde os cards até a entrada e sai sozinha em 1,5 s se nada rodar.
 - `_header_notices.html` (P3): topo da conta no visual novo (Olá, nome, WhatsApp, @, "Seu código" nick#tag com Copiar; Editar perfil e Sair), convite para completar o cadastro e os dados do Alpine. Avisos em `_header_notifications.html` (recolhidos, marcar como lido).
 - `_tabs_nav.html`: abas do painel no visual novo (P3): **Pagar · Meus itens · Envios** (IDs internos `pagar`, `reservas`, `caixinha`; `?tab=pagar|itens|envios`; sem `?tab=`, abre Pagar se houver cobrança).
 - `_itens_section.html` + `_itens_script.html` (P3b): seção **Meus itens**. Claims e itens avulsos numa lista (`items_panel` de `apps/participants/items_panel.py`), agrupada Por GOM / Por CEG / Por caixa (escolha guardada no navegador), filtro por etapa (A pagar, A caminho, No Brasil, Na caixinha, Enviado; vem do `code` do `lifecycle`), busca e barra de 5 etapas por item. Toque no item abre a prévia. Substituiu métricas, filtros, pastas/tabela por CEG e a seção Mercari (partials removidos).
