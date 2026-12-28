@@ -199,17 +199,17 @@ class CEGConcurrencyAndStandbyTests(TransactionTestCase):
 
         first = logs[0]
         self.assertEqual(first.attempt_number, 1)
-        self.assertEqual(first.participant_name, 'Participante Primeiro')
+        self.assertEqual(first.quem_nome, 'Participante Primeiro')
         self.assertEqual(first.result, ClaimAttemptLog.Result.SUCCESS)
 
         second = logs[1]
         self.assertEqual(second.attempt_number, 2)
-        self.assertEqual(second.participant_name, 'Participante Segundo')
+        self.assertEqual(second.quem_nome, 'Participante Segundo')
         self.assertIn(second.result, (ClaimAttemptLog.Result.LOST_RACE, ClaimAttemptLog.Result.WAITING_LIST))
 
         third = logs[2]
         self.assertEqual(third.attempt_number, 3)
-        self.assertEqual(third.participant_name, 'Participante Terceiro')
+        self.assertEqual(third.quem_nome, 'Participante Terceiro')
         self.assertIn(third.result, (ClaimAttemptLog.Result.LOST_RACE, ClaimAttemptLog.Result.WAITING_LIST))
 
 

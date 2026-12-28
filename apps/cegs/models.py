@@ -1826,9 +1826,13 @@ class ClaimAttemptLog(models.Model):
         verbose_name='Slot'
     )
     attempt_number = models.PositiveIntegerField('Ordem da Tentativa (Chegada)', default=1)
-    participant_name = models.CharField('Nome do Participante', max_length=150)
-    phone = models.CharField('WhatsApp', max_length=30)
-    social_handle = models.CharField('@ Rede Social', max_length=100, blank=True)
+    # Quem tentou: só o id da conta. Nome, telefone e @ vêm da conta na hora de mostrar (`quem_*`), sem cópia de
+    # dado pessoal. Os três campos de texto ficam só para os registros antigos (arquivo do ValCegs).
+    participant = models.ForeignKey('participants.Participant', on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name='claim_attempts', verbose_name='Participante')
+    participant_name = models.CharField('Nome do Participante (registros antigos)', max_length=150, blank=True)
+    phone = models.CharField('WhatsApp (registros antigos)', max_length=30, blank=True)
+    social_handle = models.CharField('@ Rede Social (registros antigos)', max_length=100, blank=True)
     result = models.CharField('Resultado', max_length=30, choices=Result.choices)
     details = models.TextField('Detalhes da Tentativa', blank=True)
     created_at = models.DateTimeField('Data e Hora Exata', auto_now_add=True)
@@ -1839,8 +1843,19 @@ class ClaimAttemptLog(models.Model):
         ordering = ['slot', 'attempt_number']
 
     def __str__(self):
-        handle = f" ({self.social_handle})" if self.social_handle else ""
-        return f"Slot #{self.slot.id} - {self.attempt_number}º a dar claim: {self.participant_name}{handle} [{self.get_result_display()}]"
+        return f"Slot #{self.slot_id} - {self.attempt_number}º a dar claim: {self.quem_nome} [{self.get_result_display()}]"
+
+    @property
+    def quem_nome(self):
+        return self.participant.display_name if self.participant_id else (self.participant_name or 'Conta apagada')
+
+    @property
+    def quem_telefone(self):
+        return self.participant.whatsapp if self.participant_id else self.phone
+
+    @property
+    def quem_arroba(self):
+        return self.participant.social_handle if self.participant_id else self.social_handle
 
 
 class ItemWaitingList(models.Model):
@@ -1863,9 +1878,10 @@ class ItemWaitingList(models.Model):
         related_name='waiting_entries',
         verbose_name='Participante'
     )
-    name = models.CharField('Nome do Participante', max_length=150)
-    phone = models.CharField('WhatsApp', max_length=30)
-    social_handle = models.CharField('@ Rede Social', max_length=100, blank=True)
+    # Nome, telefone e @ vêm da conta (`participant`); os campos de texto ficam só para os registros antigos.
+    name = models.CharField('Nome do Participante (registros antigos)', max_length=150, blank=True)
+    phone = models.CharField('WhatsApp (registros antigos)', max_length=30, blank=True)
+    social_handle = models.CharField('@ Rede Social (registros antigos)', max_length=100, blank=True)
     position = models.PositiveIntegerField('Posição na Fila', default=1)
     status = models.CharField('Status na Fila', max_length=20, choices=Status.choices, default=Status.WAITING, db_index=True)
     allocated_slot = models.ForeignKey(
@@ -1886,8 +1902,19 @@ class ItemWaitingList(models.Model):
         ordering = ['item_definition', 'position', 'created_at']
 
     def __str__(self):
-        handle = f" ({self.social_handle})" if self.social_handle else ""
-        return f"{self.item_definition.name} - #{self.position}º na Fila: {self.name}{handle} [{self.get_status_display()}]"
+        return f"{self.item_definition.name} - #{self.position}º na Fila: {self.quem_nome} [{self.get_status_display()}]"
+
+    @property
+    def quem_nome(self):
+        return self.participant.display_name if self.participant_id else self.name
+
+    @property
+    def quem_telefone(self):
+        return self.participant.whatsapp if self.participant_id else self.phone
+
+    @property
+    def quem_arroba(self):
+        return self.participant.social_handle if self.participant_id else self.social_handle
 
 
 class ItemIndividual(models.Model):
@@ -2227,6 +2254,15 @@ class AuditLog(models.Model):
 
     def __str__(self):
         return f"[{self.get_event_type_display()}] {self.action_label} ({self.created_at.strftime('%d/%m/%Y %H:%M')})"
+
+    @property
+    def quem_nome(self):
+        """Nome do joiner: da conta (o log guarda só o id); texto só nos registros antigos ou sem conta."""
+        return self.participant.name if self.participant_id else self.participant_name
+
+    @property
+    def quem_telefone(self):
+        return self.participant.whatsapp if self.participant_id else self.participant_phone
 
 
 class ConfiguracaoEnvio(models.Model):
