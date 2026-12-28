@@ -365,6 +365,16 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 - Ideia guardada para depois: feedback da GOM sobre joiners (calote, comportamento). Precisa de desenho próprio
   (privado ou entre GOMs, LGPD, direito de contestar, sem banimento automático).
 
+## Como funciona e Problemas e sugestões (`apps/ajuda`, 2026-12-28)
+- `/como-funciona/` (público, aberto até no cadastro pela metade): passo a passo do joiner, glossário dos termos do
+  site e perguntas comuns. Links no rodapé, no menu Mais e na tela de login. **Ao mudar uma regra que o joiner vê
+  (pagamento, repasse, caixinha, avisos), confira o texto de `templates/ajuda/partials/_cf_*`.**
+- `/ajuda/sugerir/` (joiner ou equipe logada; visitante vai para o login): "Algo deu errado" ou "Sugestão", até 2.000
+  letras, 10 por dia por conta. Guarda a página de onde veio (só caminho interno; vira o destino depois de enviar), o
+  navegador e a conta. Lido só pelo administrador da plataforma em `/plataforma/sugestoes/` (menu da plataforma), que
+  marca Nova / Vendo / Resolvida / Arquivada. A Política de privacidade cita esse dado.
+- Testes: `apps.ajuda`.
+
 ## Resultado do Segundo Zero (`BulkClaimView`, 2026-12-28)
 
 - A resposta traz, por vaga, `image` (miniatura do item) e, no resumo, `total_garantido` e `pode_pagar`.

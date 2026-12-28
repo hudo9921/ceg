@@ -21,6 +21,12 @@
         {% endif %}
     </section>
 
+    <a href="{% url 'como_funciona' %}" class="ui-card p-4 flex items-center gap-3 no-underline text-ui-text">
+        <span class="w-10 h-10 ui-well flex items-center justify-center flex-none"><i data-lucide="book-open" class="w-5 h-5" stroke-width="1.75"></i></span>
+        <span class="min-w-0"><b>Primeira vez aqui?</b><br><span class="text-sm ui-muted">Veja como reservar, pagar e acompanhar.</span></span>
+        <i data-lucide="chevron-right" class="w-5 h-5 ml-auto ui-muted flex-none" stroke-width="1.75"></i>
+    </a>
+
     <p class="ui-muted text-[13px] text-center">
         Seus dados são usados só para as suas reservas. <a href="{% url 'privacy_policy' %}" class="underline">Política de privacidade</a>
     </p>

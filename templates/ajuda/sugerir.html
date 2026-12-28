@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Problema ou sugestão — CegManager{% endblock %}
+
+{% block content %}
+{% comment %}
+/ajuda/sugerir/ (apps/ajuda/views.sugerir): joiner ou equipe logada manda um problema ou uma sugestão para a
+plataforma. A página de onde veio (?de=) vai junto. Lido em /plataforma/sugestoes/.
+{% endcomment %}
+<div class="max-w-xl mx-auto py-4 sm:py-8">
+    <form method="post" class="ui-card p-5 sm:p-7 space-y-5" x-data="{ tipo: {{ tipo|json_attr }}, texto: {{ texto|json_attr }}, enviando: false }" @submit="enviando = true">
+        {% csrf_token %}
+        <input type="hidden" name="pagina" value="{{ pagina }}">
+        <header class="space-y-1.5">
+            <h1 class="ui-disp text-3xl m-0">Conta pra gente</h1>
+            <p class="ui-muted m-0">Quem lê é quem faz o site. Dúvida sobre pedido, pagamento ou envio é com a GOM, pelo botão Mensagem.</p>
+        </header>
+
+        <div class="ui-toggle w-full" role="radiogroup" aria-label="É um problema ou uma sugestão?">
+            {% for valor, rotulo in tipos %}
+            <label class="flex-1 cursor-pointer" :class="tipo === '{{ valor }}' && 'is-on'">
+                <input type="radio" name="tipo" value="{{ valor }}" x-model="tipo" class="sr-only">
+                <span class="inline-flex items-center justify-center gap-2 w-full"><i data-lucide="{% if valor == 'problema' %}bug{% else %}lightbulb{% endif %}" class="w-4 h-4" stroke-width="1.75"></i>{{ rotulo }}</span>
+            </label>
+            {% endfor %}
+        </div>
+
+        <label class="block space-y-1.5">
+            <span class="ui-label flex justify-between">
+                <span x-text="tipo === 'problema' ? 'O que aconteceu?' : 'O que deixaria o site melhor?'">O que aconteceu?</span>
+                <span class="ui-mono" x-text="texto.length + '/2000'">0/2000</span>
+            </span>
+            <textarea name="texto" x-model="texto" rows="6" maxlength="2000" required class="ui-input w-full !h-auto py-3"
+                      :placeholder="tipo === 'problema' ? 'Ex.: apertei Gerar Pix e a tela ficou carregando. Estava no celular.' : 'Ex.: queria filtrar as CEGs pelo integrante.'"></textarea>
+        </label>
+        <p x-show="tipo === 'problema'" class="ui-muted text-[13px] m-0">Ajuda muito dizer o que você tocou, o que esperava e o que aconteceu.{% if pagina %} A página <span class="ui-mono">{{ pagina }}</span> vai junto.{% endif %}</p>
+        {% if erro %}<p class="ui-status ui-danger m-0" role="alert">{{ erro }}</p>{% endif %}
+
+        <button type="submit" class="ui-btn ui-btn-primary w-full" :disabled="enviando || texto.trim().length < 10">Enviar</button>
+        <p class="ui-muted text-[13px] m-0">Junto vão a sua conta e o navegador que você usa, para a gente conseguir entender e responder.</p>
+    </form>
+</div>
+{% endblock %}

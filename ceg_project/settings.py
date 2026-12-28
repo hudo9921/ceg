@@ -108,6 +108,7 @@ INSTALLED_APPS = [
     'apps.conversas',
     'apps.repasses',
     'apps.avisos',
+    'apps.ajuda',
 ]
 
 MIDDLEWARE = [

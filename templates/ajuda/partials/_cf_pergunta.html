@@ -1,0 +1,8 @@
+{% comment %}Uma pergunta do "Como funciona" (sanfona nativa: abre e fecha sem JavaScript).{% endcomment %}
+<details class="group p-4">
+    <summary class="font-semibold cursor-pointer list-none flex items-center justify-between gap-3 min-h-[44px]">
+        <span>{{ pergunta }}</span>
+        <i data-lucide="chevron-down" class="w-5 h-5 ui-muted flex-none transition-transform group-open:rotate-180" stroke-width="1.75"></i>
+    </summary>
+    <p class="m-0 pt-2 ui-muted text-[15px]">{{ resposta }}</p>
+</details>

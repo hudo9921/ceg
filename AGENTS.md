@@ -50,6 +50,7 @@ python manage.py test apps.core.tests_two_factor   # 2FA do backoffice
 python manage.py test apps.goms                    # GOMs, equipe, convites e isolamento entre GOMs (< 12s)
 python manage.py test apps.avisos                  # push, preferências e lembretes (abertura 1 h/5 min, prazo 5 d/1 d)
 python manage.py test apps.participants.tests_instalar  # cartão Instalar app só depois da 1ª reserva
+python manage.py test apps.ajuda  # Como funciona e Problemas e sugestões
 python manage.py test apps.avisos.tests_comunicados apps.cegs.tests_duplicar apps.goms.tests_nota apps.participants.tests_resumo_pagar  # avisar joiners, duplicar CEG, nota da GOM, "Você deve" na home
 python manage.py test apps.participants.tests_legal apps.goms.tests_equipe_legal  # idade, Termos, aceite com versão, equipe e "Esqueci a senha"
 
@@ -81,6 +82,7 @@ python manage.py test apps.cegs
 | **Repasses de vaga** | `Repasse` | `apps/repasses/` | `templates/repasses/` |
 | **Push no celular** | `Inscricao`, `Preferencia` | `apps/avisos/` | `templates/components/_push_card.html` |
 | **Catálogo de grupos e eras** | `KpopGroup`, `Era` | `apps/groups/`, `apps/cegs/catalogo_views.py` | — |
+| **Como funciona & Problemas e sugestões** | `Sugestao` | `apps/ajuda/views.py` | `templates/ajuda/` |
 | **Bot WhatsApp (login por código; sai com o S3)** | `WhatsAppOTPToken` | `apps/auth_otp/views.py` | `templates/admin/whatsapp_manager.html` |
 
 ---

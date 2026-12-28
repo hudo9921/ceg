@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Problemas e sugestões — Plataforma{% endblock %}
+
+{% block content %}
+{% comment %}/plataforma/sugestoes/ (só administrador da plataforma): o que joiners e equipes mandaram em /ajuda/sugerir/.{% endcomment %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <header class="space-y-2">
+        <p class="ui-label m-0">Plataforma</p>
+        <h1 class="ui-disp text-3xl sm:text-4xl m-0">Problemas e sugestões</h1>
+        <nav class="flex flex-wrap gap-2" aria-label="Filtrar">
+            {% for valor, rotulo, n in filtros %}
+            <a href="?situacao={{ valor }}" class="ui-chip no-underline{% if situacao == valor %} is-on{% endif %}">{{ rotulo }} <span class="ui-mono">{{ n }}</span></a>
+            {% endfor %}
+            <a href="?situacao=todas" class="ui-chip no-underline{% if situacao == 'todas' %} is-on{% endif %}">Todas</a>
+        </nav>
+    </header>
+
+    {% for s in itens %}
+    <article class="ui-card p-5 space-y-3">
+        <div class="flex flex-wrap items-center gap-2 text-[13px]">
+            <span class="ui-status {% if s.tipo == 'problema' %}ui-danger{% else %}ui-ok{% endif %}"><i data-lucide="{% if s.tipo == 'problema' %}bug{% else %}lightbulb{% endif %}" class="w-3.5 h-3.5" stroke-width="1.75"></i>{{ s.get_tipo_display }}</span>
+            <span class="ui-muted">#{{ s.pk }} · {{ s.criada_em|date:"d/m/Y H:i" }} · {{ s.quem }}</span>
+            {% if s.pagina %}<a href="{{ s.pagina }}" class="ui-mono ui-muted underline truncate max-w-[16rem]">{{ s.pagina }}</a>{% endif %}
+        </div>
+        <p class="m-0 whitespace-pre-line">{{ s.texto }}</p>
+        {% if s.aparelho %}<p class="m-0 ui-muted text-[12px] ui-mono break-all">{{ s.aparelho }}</p>{% endif %}
+        <form method="post" action="{% url 'plataforma_sugestao_situacao' s.pk %}" class="flex flex-wrap gap-2">
+            {% csrf_token %}<input type="hidden" name="voltar" value="{{ situacao }}">
+            {% for valor, rotulo in situacoes %}{% if valor != s.situacao %}
+            <button type="submit" name="situacao" value="{{ valor }}" class="ui-btn ui-btn-ghost ui-btn-sm">{{ rotulo }}</button>
+            {% endif %}{% endfor %}
+        </form>
+    </article>
+    {% empty %}
+    <p class="ui-card p-8 text-center ui-muted">Nada por aqui.</p>
+    {% endfor %}
+</div>
+{% endblock %}

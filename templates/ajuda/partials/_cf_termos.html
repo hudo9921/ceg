@@ -1,0 +1,23 @@
+{% comment %}Glossário: as palavras que aparecem no site, na ordem em que a pessoa encontra cada uma.{% endcomment %}
+<section id="termos" class="space-y-4 scroll-mt-24" aria-labelledby="termos-title">
+    <h2 id="termos-title" class="ui-disp text-2xl sm:text-3xl m-0">O que é cada coisa</h2>
+    <dl class="ui-card m-0 divide-y divide-[var(--ui-line)]">
+        {% include 'ajuda/partials/_cf_termo.html' with id='gom' nome='GOM' texto='Quem organiza a compra em grupo: compra os itens fora do Brasil, junta tudo, cobra e envia para os joiners. Cada GOM tem a página dela no site, com regras próprias.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='joiner' nome='Joiner' texto='Você: quem entra na compra em grupo e reserva itens.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='ceg' nome='CEG' texto='Uma compra em grupo de um álbum, era ou evento. Tem os itens (photocards, álbuns, POBs…), o preço de cada um e os prazos de pagamento.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='set' nome='Set' texto='Um conjunto completo dos itens da CEG (por exemplo, um photocard de cada integrante). Quando um set enche, o próximo abre.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='segundo-zero' nome='Segundo Zero' texto='O momento em que a CEG abre. Muita gente aperta ao mesmo tempo, e quem chega primeiro no servidor leva.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='enquete' nome='Enquete' texto='Antes de abrir, a GOM pode perguntar quem quer o quê. Você vota nos itens; quando a GOM fecha a enquete, quem votou primeiro fica com as vagas dos sets, pela ordem do voto, e recebe o aviso para pagar.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='espera' nome='Lista de espera' texto='Se todos os sets estão cheios, você entra na fila daquele item, com a hora registrada. Se uma vaga for liberada, a GOM chama pela ordem.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='avulso' nome='Item avulso' texto='Item vendido por unidade, fora dos sets (álbum, pôster, POB extra). Você escolhe a quantidade.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='repasse' nome='Repasse' texto='Passar a sua vaga para outra pessoa: direto pelo código nick#tag dela ou anunciando para qualquer um em Repasses. A troca só vale depois que a GOM aprova, e o que falta pagar vai junto.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='nick' nome='Código nick#tag' texto='Seu código no site (ex.: bia#4821), em Minha conta. É assim que alguém te passa uma vaga sem precisar do seu telefone.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='caixa' nome='Caixa (remessa)' texto='A remessa internacional: a GOM junta várias CEGs numa caixa que viaja até o Brasil. Cada etapa dela aparece nos seus itens.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='caixinha-aberta' nome='Caixinha aberta' texto='Uma caixa que ainda está sendo montada e aceita pedidos de itens à parte. Para entrar, fale com a GOM pelas mensagens.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='minha-caixinha' nome='Minha caixinha' texto='Seus itens que já chegaram na GOM, estão pagos e esperam o envio para a sua casa. Junte quantos quiser e peça o envio de uma vez.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='frete' nome='Frete internacional' texto='Sua parte no custo de trazer a caixa até o Brasil. É cobrado depois do item, quando a GOM fecha o valor.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='taxa' nome='Taxa' texto='Sua parte do imposto cobrado pela alfândega quando a caixa chega. Só existe se a caixa for taxada.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='frete-nacional' nome='Frete nacional' texto='O envio do seu pacote da GOM até a sua casa, pelos Correios ou outra transportadora.' %}
+        {% include 'ajuda/partials/_cf_termo.html' with id='vitrine' nome='Vitrine (pronta entrega)' texto='Itens que a GOM já tem em mãos. Você reserva, combina pelas mensagens e paga; não tem espera de caixa.' %}
+    </dl>
+</section>

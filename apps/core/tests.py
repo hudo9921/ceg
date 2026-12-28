@@ -31,7 +31,7 @@ PUBLIC_ROUTES = {
     'vitrine_list', 'caixinhas_abertas', 'repasses_disponiveis', 'procurar', 'agenda', 'agenda_ics', 'colecao_publica', 'login_otp',
     'service_worker', 'webmanifest', 'ajuda_notificacoes', 'push_chave', 'push_inscrever', 'push_cancelar', 'push_testar', 'push_preferencias', 'logout_participant', 'privacy_policy', 'termos',
     'backoffice_login', 'gom_invite_accept', 'gom_public', 'gom_directory',
-    'equipe_senha_pedir', 'equipe_senha_enviada', 'equipe_senha_nova', 'equipe_senha_pronta',
+    'equipe_senha_pedir', 'equipe_senha_enviada', 'equipe_senha_nova', 'equipe_senha_pronta', 'como_funciona',
 }
 # Rotas do joiner: anônimo precisa ser mandado para o login OTP; joiner logado pode usar.
 PARTICIPANT_ROUTES = {
@@ -42,7 +42,7 @@ PARTICIPANT_ROUTES = {
     'joiner_mensagens', 'joiner_mensagem_nova', 'joiner_mensagem_enviar', 'joiner_mensagens_novas',
     'vitrine_reservar', 'joiner_reserva_cancelar', 'vitrine_comprar',
     'repasse_criar', 'repasse_quem', 'repasse_responder', 'repasse_cancelar', 'repasse_pedir',
-    'seguindo', 'seguindo_buscar', 'seguindo_alternar', 'joiner_cadastro', 'aviso_abertura',
+    'seguindo', 'seguindo_buscar', 'seguindo_alternar', 'joiner_cadastro', 'aviso_abertura', 'sugerir',
 }
 LOGIN_PREFIXES_ANON = ('/entrar/', '/admin/login/', '/me/login/')
 LOGIN_PREFIXES_STAFF = ('/entrar/', '/admin/login/')
