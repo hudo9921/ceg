@@ -51,6 +51,7 @@ python manage.py test apps.goms                    # GOMs, equipe, convites e is
 python manage.py test apps.avisos                  # push, preferências e lembretes (abertura 1 h/5 min, prazo 5 d/1 d)
 python manage.py test apps.participants.tests_instalar  # cartão Instalar app só depois da 1ª reserva
 python manage.py test apps.ajuda  # Como funciona e Problemas e sugestões
+python manage.py test apps.goms.tests_gom_teste  # comando da GOM de teste (criar, dar itens, reabrir)
 python manage.py test apps.avisos.tests_comunicados apps.cegs.tests_duplicar apps.goms.tests_nota apps.participants.tests_resumo_pagar  # avisar joiners, duplicar CEG, nota da GOM, "Você deve" na home
 python manage.py test apps.participants.tests_legal apps.goms.tests_equipe_legal  # idade, Termos, aceite com versão, equipe e "Esqueci a senha"
 

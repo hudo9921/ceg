@@ -365,6 +365,16 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 - Ideia guardada para depois: feedback da GOM sobre joiners (calote, comportamento). Precisa de desenho próprio
   (privado ou entre GOMs, LGPD, direito de contestar, sem banimento automático).
 
+## GOM de teste (`manage.py gom_teste`, 2026-12-28)
+Para a rodada de testes com joiners antes do lançamento, no site oficial:
+- `gom_teste criar --dono <usuario> [--abre-em 30]`: GOM "Hudo Teste" (`/gom/hudo-teste/`) com chave Pix inexistente
+  (`pix-de-teste@example.com`), 5 CEGs marcadas `[TESTE]` (abre em X min para testar o claim, aberta, enquete,
+  encerrada com frete a pagar, encerrada com item na caixinha), 2 formas de envio e 3 itens na Vitrine.
+- `gom_teste dar <nick#tag> ...`: 3 itens para cada testador (item a pagar, frete a pagar, na caixinha).
+- `gom_teste reabrir [--abre-em 10]`: a CEG do claim volta a "abre em X min" com as vagas livres.
+- Só mexe na GOM cuja apresentação começa com "GOM DE TESTE.". Para encerrar, `arquivar_gom`: some para os joiners,
+  nada é apagado. Testes: `apps.goms.tests_gom_teste`.
+
 ## Como funciona e Problemas e sugestões (`apps/ajuda`, 2026-12-28)
 - `/como-funciona/` (público, aberto até no cadastro pela metade): passo a passo do joiner, glossário dos termos do
   site e perguntas comuns. Links no rodapé, no menu Mais e na tela de login. **Ao mudar uma regra que o joiner vê
