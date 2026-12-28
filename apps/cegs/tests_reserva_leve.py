@@ -72,3 +72,13 @@ class ReservaLeveTests(TestCase):
         self.assertEqual(AuditLog.objects.filter(ceg=self.ceg, event_type=AuditLog.EventType.CLAIM_SUCCESS).count(), 3)
         for p in outros:
             self.assertNotIn(p.name, avisos.get().title + avisos.get().message)
+
+    def test_resultado_traz_total_e_so_oferece_pagar_com_pix_configurado(self):
+        c = self._cliente(self.ana)
+        s = self._pegar(c, [self.vagas[0].pk, self.vagas[1].pk]).json()['summary']
+        self.assertEqual((s['succeeded'], s['total_garantido']), (2, '20.00'))
+        self.assertFalse(s['pode_pagar'])  # GOM sem nome de recebedor e cidade do Pix: sem "Pagar agora"
+        gom = self.ceg.gom
+        gom.pix_nome_recebedor, gom.pix_cidade = 'Loja', 'Sao Paulo'
+        gom.save()
+        self.assertTrue(self._pegar(c, [self.vagas[2].pk]).json()['summary']['pode_pagar'])

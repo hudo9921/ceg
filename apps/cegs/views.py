@@ -943,6 +943,18 @@ class BulkClaimView(View):
 
         successes = sum(1 for r in results if r['success'])
         waiting = sum(1 for r in results if r.get('is_waiting_list'))
+        # Folha de resultado (_detail_result_sheet.html): foto de cada vaga, total garantido e se já dá para pagar
+        # pelo site (o GOM configurou o Pix com QR code). Sem isso, a folha não oferece "Pagar agora".
+        from apps.core.thumbnails import thumbnail_url
+        for r in results:
+            vaga = vagas.get(r.get('slot_id')) if isinstance(r.get('slot_id'), int) else None
+            if vaga is None and str(r.get('slot_id') or '').isdigit():
+                vaga = vagas.get(int(r['slot_id']))
+            foto = vaga.item_definition.image_url if vaga else ''
+            r['image'] = thumbnail_url(foto) if foto else ''
+        total = sum((Decimal(str(r.get('total_price') or 0)) for r in results if r['success']), Decimal('0'))
+        gom = ceg.gom
+        pode_pagar = bool(ceg.get_pix_key_item() and (gom.pix_nome_recebedor or '').strip() and (gom.pix_cidade or '').strip())
         return JsonResponse({
             'success': True,
             'results': results,
@@ -952,6 +964,8 @@ class BulkClaimView(View):
                 'waiting_list': waiting,
                 'failed': len(results) - successes - waiting,
                 'pix_key': ceg.get_pix_key_item(),
+                'total_garantido': f'{total:.2f}',
+                'pode_pagar': pode_pagar,
             }
         })
 
