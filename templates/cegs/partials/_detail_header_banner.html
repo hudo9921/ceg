@@ -4,8 +4,8 @@ Sem imagem, o fundo holográfico do tema ocupa o lugar.
 {% endcomment %}
 <div class="ui-hero">
     {% if ceg.display_image_url %}
-        <img src="{{ ceg.display_image_url }}" alt="" aria-hidden="true" class="ui-hero-bg blur-2xl scale-110 opacity-70">
-        <img src="{{ ceg.display_image_url }}" alt="" aria-hidden="true" class="ui-hero-bg object-contain" decoding="async">
+        <img src="{{ ceg.display_image_url|thumb }}" data-full="{{ ceg.display_image_url }}" alt="" aria-hidden="true" class="ui-hero-bg blur-2xl scale-110 opacity-70" decoding="async">
+        <img src="{{ ceg.display_image_url }}" alt="" aria-hidden="true" class="ui-hero-bg object-contain" decoding="async" fetchpriority="high">
     {% endif %}
 
     <div class="absolute top-3 right-3 z-[4] flex gap-2">
