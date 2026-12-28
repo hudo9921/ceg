@@ -82,6 +82,7 @@
 - [x] Teste `apps.participants.tests_vazamento`: um joiner tenta cada rota com id de outro joiner (endereço, aviso, pacote, Pix, mensagem, reserva da vitrine, repasse) e precisa receber "não encontrado" sem nada mudar. Rota nova de joiner com id na URL entra em `ROTAS_COM_DONO`.
 - [x] Repasse público mostra quem está repassando (o @ ou o apelido, nunca telefone) só para quem entrou no site: a pessoa escolheu anunciar e quem quer a vaga precisa combinar com ela. O formulário avisa isso antes de anunciar.
 - [x] Repasse para uma pessoa é pelo código nick#tag (`apps/participants/nick.py`), nunca pelo telefone: só a conta dona do código vê e aceita. Conferir um código tem limite de 30 por hora por pessoa e devolve só o primeiro nome ou apelido. O código não aparece em página pública (`tests_nick`).
+- [x] Logs sem dado pessoal: a ordem de chegada do Segundo Zero não grava mais nome nem WhatsApp (antes ia um bloco por reserva para o log do Docker), erros de envio de WhatsApp mostram só os 4 últimos números e o bot desligado (`WHATSAPP_PROVIDER=off`) não loga nada da mensagem. A lista de disputas em memória ficou limitada a 500 e sem dado pessoal.
 
 ## Depois deste plano
 - **Fase 5:** endereço/CEP no perfil, pré-preenchendo a solicitação da Caixinha.

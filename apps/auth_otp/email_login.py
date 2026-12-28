@@ -91,7 +91,19 @@ def enviar_codigo(texto_email, ip=None):
     except Exception:
         logger.exception('Falha ao enviar o código por e-mail')
         return False, 'Não conseguimos enviar o e-mail agora. Tente de novo em instantes.', None
+    if emails_hoje() in (LIMITE_AVISO, LIMITE_DIA - 50):
+        logger.warning('E-mails de código hoje: %s (o Gmail para perto de %s por dia)', emails_hoje(), LIMITE_DIA)
     return True, 'Mandamos um código de 6 números para o seu e-mail.', codigo
+
+
+LIMITE_DIA = 500  # Gmail gratuito: perto de 500 e-mails por dia
+LIMITE_AVISO = 300
+
+
+def emails_hoje():
+    """Códigos mandados hoje (cada um é um e-mail). Aparece em /plataforma/goms/ com aviso perto do limite."""
+    inicio = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+    return EmailOTP.objects.filter(created_at__gte=inicio).count()
 
 
 def confirmar_codigo(texto_email, codigo):

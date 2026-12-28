@@ -1,7 +1,7 @@
 import logging
 import threading
 import time
-from collections import defaultdict
+from collections import defaultdict, deque
 from typing import NamedTuple
 from decimal import Decimal
 from django.db import transaction, OperationalError
@@ -15,7 +15,7 @@ logger = logging.getLogger('cegs.concurrency')
 _slot_counter_lock = threading.Lock()
 _slot_attempts_count = defaultdict(int)
 _claim_mutex = threading.RLock()
-LAST_CLAIM_DISPUTES = []
+LAST_CLAIM_DISPUTES = deque(maxlen=500)  # últimas disputas, para testes; tamanho limitado (não cresce sem fim)
 
 
 def _get_next_attempt_number(slot_id: int) -> int:
@@ -58,57 +58,12 @@ def _emit_claim_order_log(
     won: bool,
     winner_info: str = None,
 ):
-    """
-    Exibe log visual formatado no terminal/console e registra no logger informando
-    a ordem exata de quem deu claim no segundo zero.
-    """
-    handle_str = f" ({social_handle})" if social_handle else ""
-    item_info = f"{item_name} (Set #{set_number})"
-    timestamp_str = timezone.now().strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]
-
-    if won:
-        medal = f"{attempt_number}º LUGAR 🏆 (VENCEU A DISPUTA - RESERVA GARANTIDA)"
-        status_line = "SUCESSO: Slot reservado no banco de dados e Claim confirmado."
-    else:
-        medal = f"{attempt_number}º LUGAR ❌ (PERDEU A DISPUTA NO SEGUNDO ZERO)"
-        status_line = f"RECUSADO: Slot já havia sido garantido por {winner_info or 'outro participante'}."
-
-    log_box = (
-        f"\n{'=' * 75}\n"
-        f"⚡ [LOG DE CONCORRÊNCIA CEG] Disputa de Slot no Segundo Zero\n"
-        f"{'-' * 75}\n"
-        f"📦 Item: {item_info} — {ceg_title}\n"
-        f"🎯 Ordem de Claim: {medal}\n"
-        f"👤 Participante: {name}{handle_str} | WhatsApp: +{phone}\n"
-        f"⏰ Horário da Tentativa: {timestamp_str}\n"
-        f"📋 Status: {status_line}\n"
-        f"{'=' * 75}\n"
-    )
-
-    try:
-        print(log_box)
-    except UnicodeEncodeError:
-        safe_box = log_box.encode('ascii', 'ignore').decode('ascii')
-        print(safe_box)
-
-    logger.info(
-        f"[CLAIM_ORDER] Slot #{slot_id} ({item_info}) | {attempt_number}º a dar claim | "
-        f"{'VENCEU' if won else 'PERDEU'} | {name}{handle_str} (+{phone})"
-    )
-
-    LAST_CLAIM_DISPUTES.append({
-        'slot_id': slot_id,
-        'item_name': item_name,
-        'set_number': set_number,
-        'ceg_title': ceg_title,
-        'attempt_number': attempt_number,
-        'participant_name': name,
-        'social_handle': social_handle,
-        'phone': phone,
-        'won': won,
-        'winner_info': winner_info,
-        'timestamp': timezone.now(),
-    })
+    """Registra a ordem de chegada no Segundo Zero, sem dado pessoal: o log do servidor e a lista em memória
+    guardam só vaga, ordem e resultado. Quem foi cada tentativa fica no ClaimAttemptLog (auditoria da equipe)."""
+    logger.info('[CLAIM_ORDER] Slot #%s (%s, Set #%s) | %sº a dar claim | %s',
+                slot_id, item_name, set_number, attempt_number, 'VENCEU' if won else 'PERDEU')
+    LAST_CLAIM_DISPUTES.append({'slot_id': slot_id, 'set_number': set_number, 'attempt_number': attempt_number,
+                                'won': won, 'timestamp': timezone.now()})
 
 
 class CEGError(Exception):

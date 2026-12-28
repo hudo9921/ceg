@@ -237,7 +237,9 @@ def platform_goms(request):
     goms = list(goms)
     for g in goms:
         g.a_pagar, g.joiners = pend.get(g.id, 0), joiners.get(g.id, 0)
-    return render(request, 'goms/platform_goms.html', {'goms': goms, 'form': form, 'new_link': new_link,
+    from apps.auth_otp.email_login import LIMITE_AVISO, LIMITE_DIA, emails_hoje
+    envios = {'hoje': emails_hoje(), 'limite': LIMITE_DIA, 'aviso': LIMITE_AVISO}
+    return render(request, 'goms/platform_goms.html', {'goms': goms, 'form': form, 'new_link': new_link, 'envios': envios,
                                                        'is_platform_admin': is_platform_admin(request.user)})
 
 

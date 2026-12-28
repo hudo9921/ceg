@@ -20,7 +20,7 @@ No celular fica acima da barra de abas; no desktop, colada no rodapé ao lado da
             <button type="button" x-show="!isStandby" x-cloak @click="quickClaim()" :disabled="quickClaimLoading"
                     class="ui-btn ui-btn-primary min-w-[150px]">
                 <i data-lucide="zap" class="w-4 h-4" stroke-width="1.75"></i>
-                <span x-text="quickClaimLoading ? 'Enviando…' : ('Pegar meus ' + listCount())"></span>
+                <span x-text="quickClaimLoading ? (quickClaimSlow ? 'Na fila, não feche…' : 'Enviando…') : ('Pegar meus ' + listCount())"></span>
             </button>
         {% else %}
             <a href="{% url 'login_otp' %}?next={{ request.path|urlencode }}" class="ui-btn ui-btn-primary">

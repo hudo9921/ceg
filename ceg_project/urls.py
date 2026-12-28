@@ -21,12 +21,21 @@ from apps.participants.colecao import publica as colecao_publica
 from apps.participants.privacy_views import PrivacyPolicyView
 
 def health_check(request):
-    """Usado pelo deploy para confirmar que a nova versão subiu e alcança o banco."""
+    """Usado pelo deploy e pelo monitor externo (aviso de site fora do ar): confere banco e cache (Redis).
+    Responde só OK ou o que caiu, sem detalhe técnico."""
+    from django.core.cache import cache
     from django.db import connection
     try:
         connection.ensure_connection()
     except Exception:
         return HttpResponse("DB indisponivel", status=503, content_type="text/plain")
+    try:
+        cache.set('health-check', 1, 10)
+        ok_cache = cache.get('health-check') == 1
+    except Exception:
+        ok_cache = False
+    if not ok_cache:
+        return HttpResponse("Cache indisponivel", status=503, content_type="text/plain")
     return HttpResponse("OK", content_type="text/plain")
 
 urlpatterns = [
