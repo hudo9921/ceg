@@ -893,6 +893,8 @@ class MyClaimsView(View):
             'goms_list': goms_list,
             'envio_por_gom': shipping_configs_by_gom(itens_caixinha_prontos, goms_by_id),
             'prazos_proximos': prazos_proximos,
+            # Cartão "Instale o app" só depois da 1ª reserva (components/_instalar_app.html).
+            'tem_reserva': bool(cegs_dict) or participant.claims.exists(),
             # Seção Pagar (P3): cobranças em aberto agrupadas por GOM, com a chave Pix de cada uma.
             'charges': attach_pix_state(build_charges(
                 list(cegs_dict.values()), mercari_items_pending, pacotes_nacionais,

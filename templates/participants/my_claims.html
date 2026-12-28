@@ -2,13 +2,14 @@
 
 {% block title %}Minha conta — {{ participant.display_name }} | CegManager{% endblock %}
 
-{% block extra_head %}{% include 'components/_motion_head.html' %}{% endblock %}
+{% block extra_head %}{% include 'components/_motion_head.html' %}{% include 'components/_instalar_app_script.html' %}{% endblock %}
 
 {% block content %}
 <div class="space-y-8 max-w-[1120px] mx-auto" x-data="myClaimsApp({{ charges.count|default:0 }})">
 
     {% include 'participants/partials/_header_notices.html' %}
     {% include 'components/_push_card.html' with publico='joiner' %}
+    {% if tem_reserva %}{% include 'components/_instalar_app.html' %}{% endif %}
     {% include 'participants/partials/_tabs_nav.html' %}
 
     <!-- REPASSES: pedidos para aceitar (apps/repasses) -->
