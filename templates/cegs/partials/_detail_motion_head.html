@@ -1,10 +1,15 @@
 {% load static %}
 {% comment %}
-Movimento da página da CEG (static/js/motion.js, skill ceg-design §4): os photocards do primeiro set se organizam ao
-abrir. `motion-on` esconde só esses cards até a entrada; é posta aqui só quando dá para animar (sem "reduzir
-movimento") e sai sozinha em 1,5 s se o GSAP não rodar, para a tela nunca ficar incompleta.
+Movimento da página da CEG (static/js/motion.js, skill ceg-design §4): os photocards de todos os sets entram ao chegar na
+tela (e de novo a cada descida), com o brilho de cada tema. `motion-on` esconde os cards até o GSAP assumir; é posta aqui
+só quando dá para animar (sem "reduzir movimento") e sai sozinha em 1,5 s se o GSAP não rodar, para a tela nunca ficar
+incompleta. `motion-sweep` deixa o GSAP conduzir o brilho do photocard (`--sweep`) no lugar da transição de hover.
 {% endcomment %}
-<style>.motion-on [data-motion-grid] > .ui-pick:nth-child(-n+12) { opacity: 0; }</style>
+<style>
+    .motion-on [data-motion-grid] > .ui-pick { opacity: 0; }
+    :root:not(.dark) .ui-pc.motion-sweep::after { transition: none; transform: translateX(var(--sweep, -130%)); }
+    html.dark .ui-pc.motion-sweep::after { transition: none; transform: translateY(var(--sweep, -110%)); }
+</style>
 <script>
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.classList.add('motion-on');
@@ -14,4 +19,5 @@ movimento") e sai sozinha em 1,5 s se o GSAP não rodar, para a tela nunca ficar
     }
 </script>
 <script defer src="{% static 'vendor/gsap-3.15.1.min.js' %}"></script>
+<script defer src="{% static 'vendor/gsap-scrolltrigger-3.15.1.min.js' %}"></script>
 <script defer src="{% static 'js/motion.js' %}"></script>
