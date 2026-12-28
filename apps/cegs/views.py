@@ -740,8 +740,11 @@ class BulkClaimView(View):
         p = None
         if logged_id:
             from apps.participants.models import Participant
+            from apps.participants.session_auth import get_session_participant
             try:
-                p = Participant.objects.get(id=logged_id)
+                p = get_session_participant(request)  # a mesma busca do middleware (sem repetir a consulta)
+                if p is None:
+                    raise Participant.DoesNotExist
                 # Joiner comum: a identidade (WhatsApp) vem SEMPRE da sessão autenticada por OTP.
                 # Somente o staff pode reservar em nome de outro número.
                 if not is_staff or not whatsapp:
@@ -773,12 +776,14 @@ class BulkClaimView(View):
 
         results = []
 
-        # 1. Processa slots regulares por ID específico
+        # 1. Processa slots regulares por ID específico (todas as vagas do pedido numa consulta só)
+        vagas = {s.id: s for s in ItemSlot.objects.select_related('set', 'item_definition').filter(
+            id__in=[i for i in slot_ids if str(i).isdigit()], set__ceg=ceg)}
         for slot_id in slot_ids:
             try:
-                slot = ItemSlot.objects.select_related('set__ceg', 'item_definition').get(
-                    id=slot_id, set__ceg=ceg
-                )
+                slot = vagas.get(int(slot_id)) if str(slot_id).isdigit() else None
+                if slot is None:
+                    raise ItemSlot.DoesNotExist
             except ItemSlot.DoesNotExist:
                 results.append({
                     'slot_id': slot_id,

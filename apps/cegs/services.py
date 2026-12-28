@@ -186,9 +186,11 @@ class ClaimService:
                             winner_info = f"joiner #{winner.pk}" if winner else "outro participante"  # só o id (sem copiar nome)
                             lost_race = True
                         else:
-                            # 6. Cria o registro de Claim para o vencedor (1º a conseguir o slot)
-                            slot.refresh_from_db()
-                            claim = Claim.objects.create(
+                            # 6. Cria o registro de Claim para o vencedor (1º a conseguir o slot).
+                            # O UPDATE acima já diz o novo estado: sem refresh_from_db (que apagaria set/item/CEG
+                            # já carregados e faria a auditoria buscar tudo de novo).
+                            slot.status, slot.claimed_by, slot.claimed_at = ItemSlot.Status.RESERVED, participant, now
+                            claim = Claim(
                                 slot=slot,
                                 participant=participant,
                                 status=Claim.Status.PENDING,
@@ -196,6 +198,8 @@ class ClaimService:
                                 participant_notes=notes.strip(),
                                 claimed_at=now
                             )
+                            claim._auditada_pela_reserva = True  # a auditoria vem da tentativa (1 registro, não 2)
+                            claim.save()
 
                             # 7. Registra tentativa vencedora no banco
                             try:
@@ -227,7 +231,7 @@ class ClaimService:
                 if slot_already_taken or lost_race:
                     # 1. TENTA AUTO-FALLBACK PARA O MESMO ITEM EM OUTROS SETS ATIVOS DA CEG
                     fallback_slots = list(
-                        ItemSlot.objects.filter(
+                        ItemSlot.objects.select_related('set', 'item_definition').filter(
                             set__ceg=ceg,
                             set__is_active=True,
                             item_definition=slot.item_definition,
@@ -251,8 +255,8 @@ class ClaimService:
                                 claimed_at=now
                             )
                             if fb_updated == 1:
-                                candidate.refresh_from_db()
-                                fallback_claim = Claim.objects.create(
+                                candidate.status, candidate.claimed_by, candidate.claimed_at = ItemSlot.Status.RESERVED, participant, now
+                                fallback_claim = Claim(
                                     slot=candidate,
                                     participant=participant,
                                     status=Claim.Status.PENDING,
@@ -260,6 +264,8 @@ class ClaimService:
                                     participant_notes=notes.strip(),
                                     claimed_at=now
                                 )
+                                fallback_claim._auditada_pela_reserva = True
+                                fallback_claim.save()
                                 fallback_success = True
                                 fallback_target_slot = candidate
                                 break

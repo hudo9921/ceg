@@ -149,6 +149,19 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 - **Perda do celular:** `docker exec -it valcegs-web python manage.py reset_2fa <usuario>` (ou excluir o dispositivo TOTP no admin). Gerenciar códigos: `/admin/seguranca/2fa/`.
 - **Testes:** o runner do projeto (`apps.core.test_runner`) desliga o 2FA por padrão; testes de 2FA usam `@override_settings(STAFF_2FA_REQUIRED=True)`.
 
+## Reserva leve e aviso da abertura
+
+- Uma reserva de 1 vaga faz cerca de 13 consultas (antes 21); cada vaga a mais, cerca de 9. A conta da sessão é buscada
+  uma vez por pedido (`get_session_participant` guarda no request), as vagas do pedido vêm numa consulta só e o
+  `ClaimService` não recarrega a vaga depois do UPDATE.
+- **1 auditoria e 1 aviso por reserva:** o `Claim` criado pela reserva vem marcado (`_auditada_pela_reserva`) e o sinal
+  de rede de segurança não grava de novo; a auditoria vem da tentativa vencedora (`ClaimAttemptLog`). Claims criados
+  por outros caminhos continuam auditados pelo sinal.
+- **Aviso da abertura:** nos 10 minutos depois de `opens_at`, as reservas viram um aviso só para o GOM ("87 vagas
+  reservadas nos primeiros 10 minutos"), que vai somando (contagem no cache, `AuditService._resumo_da_abertura`).
+  Depois, um aviso por reserva ("Nova reserva: PC X"), sem o nome do joiner. Toda reserva continua na Auditoria.
+- Testes: `apps.cegs.tests_reserva_leve`.
+
 ## 🛡️ 8. Proteção de Dados Pessoais (LGPD)
 
 1. **Criptografia em repouso:** campos `EncryptedTextField` (hoje: `PacoteNacional.endereco_destinatario` e `cep_destinatario`) são gravados como `enc:v1:<token Fernet>`. Não é possível filtrar/buscar pelo conteúdo desses campos. A chave fica em `FIELD_ENCRYPTION_KEY` (separada da `SECRET_KEY`); perder a chave = perder os endereços.
