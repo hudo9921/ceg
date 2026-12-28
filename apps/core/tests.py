@@ -29,8 +29,9 @@ from apps.participants.models import Participant, ParticipantNotification
 PUBLIC_ROUTES = {
     'health_check', 'home', 'ceg_detail', 'ceg_polling_summary_api', 'caixa_detail',
     'vitrine_list', 'caixinhas_abertas', 'repasses_disponiveis', 'procurar', 'agenda', 'agenda_ics', 'colecao_publica', 'login_otp',
-    'service_worker', 'webmanifest', 'ajuda_notificacoes', 'push_chave', 'push_inscrever', 'push_cancelar', 'push_testar', 'push_preferencias', 'logout_participant', 'privacy_policy',
+    'service_worker', 'webmanifest', 'ajuda_notificacoes', 'push_chave', 'push_inscrever', 'push_cancelar', 'push_testar', 'push_preferencias', 'logout_participant', 'privacy_policy', 'termos',
     'backoffice_login', 'gom_invite_accept', 'gom_public', 'gom_directory',
+    'equipe_senha_pedir', 'equipe_senha_enviada', 'equipe_senha_nova', 'equipe_senha_pronta',
 }
 # Rotas do joiner: anônimo precisa ser mandado para o login OTP; joiner logado pode usar.
 PARTICIPANT_ROUTES = {
@@ -119,7 +120,7 @@ class RouteFixtures:
             'slot_id': self.slot.id, 'set_id': self.cset.id, 'item_def_id': self.item_def.id,
             'item_id': self.item_individual.id, 'ceg_id': self.ceg.id, 'era_id': self.ceg.era_id,
             'pacote_id': self.pacote.id, 'pk': self.tipo.id, 'token': 'token-invalido', 'tab': 'perfil', 'ref': 'VC-XXXXX',
-            'participant_id': self.joiner.id, 'endereco_id': 1, 'cep': '01001000', 'conversa_id': 1, 'reserva_id': 1, 'acao': 'paga',
+            'participant_id': self.joiner.id, 'endereco_id': 1, 'cep': '01001000', 'conversa_id': 1, 'reserva_id': 1, 'acao': 'paga', 'uidb64': 'MQ',
         }[name]
 
     def _build(self, route):

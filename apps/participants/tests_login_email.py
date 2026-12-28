@@ -37,10 +37,10 @@ class LoginPorEmailTests(TestCase):
         self.assertEqual(self.client.post('/ceg/x/bulk-claim/', '{}', content_type='application/json').status_code, 403)
 
         res = self.client.post('/me/cadastro/', {'name': '', 'whatsapp': '123'})
-        self.assertEqual(set(res.context['erros']), {'name', 'whatsapp', 'nick'})
-        res = self.client.post('/me/cadastro/', {'name': 'Bia', 'whatsapp': '11 91234-5678', 'nick': 'bia á', 'social_handle': 'bia'})
+        self.assertEqual(set(res.context['erros']), {'name', 'whatsapp', 'nick', 'idade', 'termos'})
+        res = self.client.post('/me/cadastro/', {'name': 'Bia', 'whatsapp': '11 91234-5678', 'nick': 'bia á', 'social_handle': 'bia', 'ano_nascimento': '1998', 'termos': '1'})
         self.assertEqual(set(res.context['erros']), {'nick'})
-        res = self.client.post('/me/cadastro/', {'name': 'Bia', 'whatsapp': '11 91234-5678', 'nick': 'Bia.K', 'social_handle': 'bia'})
+        res = self.client.post('/me/cadastro/', {'name': 'Bia', 'whatsapp': '11 91234-5678', 'nick': 'Bia.K', 'social_handle': 'bia', 'ano_nascimento': '1998', 'termos': '1'})
         self.assertRedirects(res, '/me/', fetch_redirect_response=False)
         conta.refresh_from_db()
         self.assertEqual((conta.whatsapp, conta.social_handle, conta.nick), ('5511912345678', '@bia', 'Bia.K'))

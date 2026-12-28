@@ -1,0 +1,73 @@
+{% comment %}
+Política de privacidade, parte 2: cookies e dados no aparelho, prazos, menores, segurança, direitos e mudanças.
+Ao criar cookie ou chave de localStorage nova, liste aqui. Cookie de análise ou publicidade exigiria consentimento
+(banner): hoje não existe nenhum, decisão de 2026-12-28.
+{% endcomment %}
+<section id="cookies" class="space-y-2 scroll-mt-24">
+    <h2 class="text-lg font-bold m-0">Cookies e dados no aparelho</h2>
+    <p class="m-0">Usamos só o que é necessário para o site funcionar. <b>Não usamos cookies de análise, de publicidade nem de
+        outras empresas.</b> Por isso não pedimos que você aceite cookies: sem estes, não dá para entrar na conta.</p>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm border-separate border-spacing-y-1">
+            <thead class="ui-label text-left"><tr><th class="pr-3 font-semibold">Nome</th><th class="pr-3 font-semibold">Para quê</th><th class="font-semibold">Dura</th></tr></thead>
+            <tbody>
+                <tr><td class="ui-mono pr-3 align-top">sessionid</td><td class="pr-3">Manter você conectado.</td><td class="whitespace-nowrap align-top">{{ sessao_dias }} dias</td></tr>
+                <tr><td class="ui-mono pr-3 align-top">csrftoken</td><td class="pr-3">Proteger os formulários contra envio falso.</td><td class="whitespace-nowrap align-top">1 ano</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="m-0">O site também guarda no seu aparelho (armazenamento local do navegador, que não vai para o servidor): o tema claro
+        ou escuro, a lista de itens que você monta antes de uma CEG abrir, filtros e abas que você deixou abertos e se você dispensou
+        o convite de instalar o app. Se você ligar os avisos, o navegador instala um pequeno programa do site (service worker) só para
+        mostrar as notificações.</p>
+    <p class="m-0 ui-muted">Para apagar tudo isso, limpe os dados do site nas configurações do navegador. Você vai sair da conta.</p>
+</section>
+
+<section id="prazos" class="space-y-2 scroll-mt-24">
+    <h2 class="text-lg font-bold m-0">Por quanto tempo guardamos</h2>
+    <ul class="list-disc pl-5 space-y-1 m-0">
+        <li>Endereço copiado para um pacote: apagado {{ pii_dias }} dias depois da entrega.</li>
+        <li>Códigos de acesso e o IP de quem pediu: apagados depois de {{ otp_dias }} dias.</li>
+        <li>Comprovante de Pix: apagado 90 dias depois de a cobrança ser resolvida.</li>
+        <li>Endereços salvos na conta: até você apagar ou excluir a conta.</li>
+        <li>Conta e histórico de compras: enquanto a conta existir. Depois da exclusão, as compras ficam só como registro, sem nada que
+            identifique você.</li>
+    </ul>
+    <p class="m-0 ui-muted">A limpeza roda sozinha todo dia.</p>
+</section>
+
+<section class="space-y-2">
+    <h2 class="text-lg font-bold m-0">Crianças e adolescentes</h2>
+    <p class="m-0">Só cria conta quem tem {{ idade_minima }} anos ou mais. De {{ idade_minima }} a 17 anos, a pessoa declara no cadastro que o
+        responsável sabe e autoriza as reservas e os pagamentos; a GOM pode pedir para confirmar com o responsável. Se descobrirmos uma conta
+        de alguém com menos de {{ idade_minima }} anos, ela é excluída.</p>
+</section>
+
+<section class="space-y-2">
+    <h2 class="text-lg font-bold m-0">Como protegemos</h2>
+    <p class="m-0">Conexão sempre criptografada, endereços criptografados no banco, entrada sem senha por código de uso único, verificação em
+        duas etapas para as equipes das GOMs, permissões por função dentro de cada GOM e registro de quem viu dados de entrega. Se acontecer
+        um incidente de segurança que possa trazer risco para você, avisamos você e a Autoridade Nacional de Proteção de Dados (ANPD).</p>
+</section>
+
+<section id="direitos" class="space-y-2 scroll-mt-24">
+    <h2 class="text-lg font-bold m-0">Seus direitos</h2>
+    <p class="m-0">Pela LGPD (art. 18) você pode, a qualquer momento:</p>
+    <ul class="list-disc pl-5 space-y-1 m-0">
+        <li><b>Ver e levar seus dados:</b> em <a href="{% url 'my_claims' %}" class="underline">Minha conta</a> → Editar perfil → Privacidade,
+            "Baixar meus dados" gera um arquivo com tudo.</li>
+        <li><b>Corrigir:</b> no mesmo lugar, em Editar perfil.</li>
+        <li><b>Excluir a conta:</b> também em Privacidade. As GOMs fecham o que estiver pendente (itens pagos a enviar, por exemplo) e a
+            conta é anonimizada.</li>
+        <li><b>Desligar o que depende de você:</b> avisos no celular e o link público da coleção.</li>
+        <li><b>Saber com quem compartilhamos</b> (está acima) e <b>se opor</b> a um uso que você ache indevido.</li>
+    </ul>
+    <p class="m-0">Para o que não estiver no site, escreva{% if contato_email %} para <a href="mailto:{{ contato_email }}" class="underline break-all">{{ contato_email }}</a>{% endif %}.
+        Respondemos em até 15 dias. Se não ficar satisfeito(a), você pode reclamar na ANPD (gov.br/anpd).</p>
+</section>
+
+<section class="space-y-2">
+    <h2 class="text-lg font-bold m-0">Mudanças nesta política</h2>
+    <p class="m-0">Quando mudarmos algo importante, a data no topo muda e o site pede que você confira e aceite de novo na próxima entrada.
+        Veja também os <a href="{% url 'termos' %}" class="underline">Termos de uso</a>.</p>
+</section>

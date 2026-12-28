@@ -1,0 +1,11 @@
+Olá, {{ user.get_username }}.
+
+Alguém pediu para criar uma senha nova para a sua conta do painel do CegManager. Para criar, abra o link abaixo (vale 1 hora):
+
+{{ protocol }}://{{ domain }}{% url 'equipe_senha_nova' uidb64=uid token=token %}
+
+Depois de trocar, você entra com a senha nova e o código do aplicativo autenticador, como sempre.
+
+Se não foi você, ignore este e-mail: sua senha continua a mesma. Se isso se repetir, avise quem administra a plataforma.
+
+CegManager

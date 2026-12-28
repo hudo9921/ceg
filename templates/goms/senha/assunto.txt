@@ -1,0 +1,1 @@
+CegManager: crie uma senha nova para o painel

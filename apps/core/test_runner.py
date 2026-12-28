@@ -54,6 +54,15 @@ class ProjectTestRunner(DiscoverRunner):
 
 
 def _legacy_staff_joins_valcegs(sender, instance, created, **kwargs):
+    # Toda conta da equipe precisa de e-mail e do aceite dos Termos (apps/goms/equipe_legal.py). Fixtures já nascem
+    # com os dois; os testes do aceite (apps/goms/tests_equipe_legal.py) apagam.
+    if created:
+        from apps.core.legal import VERSAO
+        from apps.goms.models import AceiteTermosEquipe
+        if not instance.email:
+            instance.email = f'equipe{instance.pk}@teste.local'
+            type(instance).objects.filter(pk=instance.pk).update(email=instance.email)
+        AceiteTermosEquipe.objects.get_or_create(user=instance, defaults={'versao': VERSAO, 'aceito_em': instance.date_joined})
     if not (instance.is_staff and not instance.is_superuser):
         return
     from apps.goms.models import Gom, GomMembership
@@ -76,3 +85,11 @@ def _legacy_joiner_known_by_valcegs(sender, instance, created, **kwargs):
         if not instance.nick:
             instance.nick, instance.tag = f'joiner{instance.pk}', '1000'
             type(instance).objects.filter(pk=instance.pk).update(nick=instance.nick, tag=instance.tag)
+        # Idade e aceite dos Termos (apps/core/legal.py): fixtures nascem adultas e com a versão atual aceita;
+        # os testes do cadastro (apps/participants/tests_legal.py) apagam com update().
+        if not instance.ano_nascimento or not instance.termos_versao:
+            from apps.core.legal import VERSAO
+            instance.ano_nascimento = instance.ano_nascimento or 1995
+            instance.termos_versao = instance.termos_versao or VERSAO
+            type(instance).objects.filter(pk=instance.pk).update(ano_nascimento=instance.ano_nascimento,
+                                                                 termos_versao=instance.termos_versao)

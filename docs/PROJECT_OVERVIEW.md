@@ -119,6 +119,7 @@ O ambiente de produção roda conteinerizado numa VM Always Free da Oracle Cloud
 - Manager da Evolution API: `ssh -L 8080:localhost:8080 ubuntu@<servidor>` e abrir `http://localhost:8080`.
 - `.env` do servidor precisa de `SECRET_KEY`, `POSTGRES_PASSWORD` e `DEBUG=False`. Desenvolvimento local usa `DEBUG=True` (ver `.env.example`).
 - `FIELD_ENCRYPTION_KEY` (criptografia de endereços) também é obrigatória — **guarde uma cópia fora do servidor**. `BACKUP_PASSPHRASE` ativa a criptografia dos backups.
+- `PRIVACIDADE_EMAIL` (opcional): o contato de privacidade mostrado na Política e nos Termos (`/privacidade/`, `/termos/`). Vazio = usa o `DEFAULT_FROM_EMAIL`. O mesmo SMTP manda o link de "Esqueci a senha" da equipe.
 - O deploy (`scripts/deploy.sh`, chamado pelo GitHub Actions) faz: completa o `.env` → backup → build → troca única da senha padrão do Postgres → sobe → confere `/health/` (que também testa o banco) → instala o cron diário de backup (03:00) e de `purge_personal_data` (03:30). Se `/health/` falhar, o job falha e mostra os logs.
 - `/health/` confere banco e Redis (é a rota do monitor de site fora do ar). O bot de WhatsApp só sobe com `WHATSAPP_PROVIDER=evolution` no `.env` (perfil `whatsapp` do compose); com outro valor, o deploy remove o container e mantém os dados.
 - **Teste de restauração** (uma vez por mês, no servidor): `PROJETO=/home/ubuntu/ceg bash scripts/teste_restauracao.sh` restaura o último backup num Postgres temporário e compara as linhas com a produção.

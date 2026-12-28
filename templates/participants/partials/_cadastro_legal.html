@@ -1,0 +1,28 @@
+{% comment %}
+Idade e aceite no cadastro (apps/core/legal.py; decisões de 2026-12-28). Só o ANO de nascimento. Quem tem de 13 a 17
+anos marca que tem autorização do responsável (a caixa aparece quando o ano escolhido indica menos de 18).
+O aceite guarda a versão dos Termos e da Política e a hora; mudou a versão, a pessoa aceita de novo.
+{% endcomment %}
+<div x-data="{ ano: '{{ dados.ano_nascimento|escapejs }}', menor() { return this.ano && ({% now 'Y' %} - Number(this.ano) - 1) < 18; } }" class="space-y-4">
+    <label class="block space-y-1.5">
+        <span class="ui-label">Ano em que você nasceu *</span>
+        <select name="ano_nascimento" required x-model="ano" class="ui-input w-full ui-mono">
+            <option value="">Escolha</option>
+            {% for a in anos %}<option value="{{ a }}"{% if dados.ano_nascimento == a|stringformat:"d" %} selected{% endif %}>{{ a }}</option>{% endfor %}
+        </select>
+        <span class="block ui-muted text-[13px]">Pedimos só o ano, para saber se você tem {{ idade_minima }} anos ou mais. Não guardamos a data completa.</span>
+    </label>
+
+    <label x-show="menor()" x-cloak class="ui-well p-3 flex items-start gap-3 cursor-pointer">
+        <input type="checkbox" name="autorizacao" value="1" class="w-5 h-5 mt-0.5 flex-none accent-[var(--ui-accent)]"{% if dados.autorizacao %} checked{% endif %}>
+        <span class="text-sm">Tenho menos de 18 anos e meu pai, minha mãe ou responsável sabe e autoriza que eu faça reservas e pagamentos aqui.</span>
+    </label>
+    {% if erros.idade %}<p class="m-0 ui-danger text-[13px]">{{ erros.idade }}</p>{% endif %}
+
+    <label class="flex items-start gap-3 cursor-pointer min-h-[44px]">
+        <input type="checkbox" name="termos" value="1" required class="w-5 h-5 mt-0.5 flex-none accent-[var(--ui-accent)]"{% if dados.termos %} checked{% endif %}>
+        <span class="text-sm">Li e aceito os <a href="{% url 'termos' %}" target="_blank" class="underline font-semibold">Termos de uso</a>
+            e a <a href="{% url 'privacy_policy' %}" target="_blank" class="underline font-semibold">Política de privacidade</a>.</span>
+    </label>
+    {% if erros.termos %}<p class="m-0 ui-danger text-[13px]">{{ erros.termos }}</p>{% endif %}
+</div>

@@ -14,6 +14,10 @@ nick#tag (`so_nick`) passam por aqui uma vez, com o texto explicando por quê.
         <p class="ui-label">Novidade</p>
         <h1 class="ui-disp text-3xl sm:text-4xl">Escolha seu nick</h1>
         <p class="ui-muted text-[15px]">Agora cada conta tem um código, tipo <span class="ui-mono">bia#4821</span>. É ele que você passa para alguém repassar um item para você.</p>
+        {% elif so_termos %}
+        <p class="ui-label">Atualização</p>
+        <h1 class="ui-disp text-3xl sm:text-4xl">Confira seus dados</h1>
+        <p class="ui-muted text-[15px]">Criamos os Termos de uso e atualizamos a Política de privacidade. Confirme o ano em que você nasceu e o aceite para continuar.</p>
         {% else %}
         <p class="ui-label">Quase lá</p>
         <h1 class="ui-disp text-3xl sm:text-4xl">Complete seu cadastro</h1>
@@ -50,12 +54,13 @@ nick#tag (`so_nick`) passam por aqui uma vez, com o texto explicando por quê.
             <span class="ui-label">@ no Twitter/X ou Instagram</span>
             <input type="text" name="social_handle" maxlength="100" value="{{ dados.social_handle }}" placeholder="@seuuser" class="ui-input w-full">
         </label>
+        {% include 'participants/partials/_cadastro_legal.html' %}
         <button type="submit" class="ui-btn ui-btn-primary w-full">
             <i data-lucide="check" class="w-4 h-4" stroke-width="1.75"></i>Salvar e continuar</button>
     </form>
 
     <p class="ui-muted text-[13px] text-center">
-        <a href="{% url 'logout_participant' %}" class="underline">Sair</a> · <a href="{% url 'privacy_policy' %}" class="underline">Política de privacidade</a>
+        <a href="{% url 'logout_participant' %}" class="underline">Sair</a> · <a href="{% url 'privacy_policy' %}" class="underline">Política de privacidade</a> · <a href="{% url 'termos' %}" class="underline">Termos de uso</a>
     </p>
 </div>
 {% endblock %}

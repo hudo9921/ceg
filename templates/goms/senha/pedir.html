@@ -1,0 +1,16 @@
+{% extends 'core/two_factor/_layout.html' %}
+{% comment %}Esqueci a senha da equipe (apps/goms/equipe_legal.EsqueciSenhaView).{% endcomment %}
+{% block title %}Esqueci a senha — Painel{% endblock %}
+{% block heading %}Esqueci a senha{% endblock %}
+{% block lead %}Diga o e-mail da sua conta da equipe. Mandamos um link para criar uma senha nova; ele vale 1 hora.{% endblock %}
+
+{% block body %}
+<form method="post" class="space-y-4">
+    {% csrf_token %}
+    <label for="{{ form.email.id_for_label }}" class="block space-y-1.5"><span class="ui-label">E-mail</span>{{ form.email }}</label>
+    {% if form.email.errors %}<span class="block text-[13px] ui-danger">{{ form.email.errors|join:" " }}</span>{% endif %}
+    <button type="submit" class="ui-btn ui-btn-primary w-full">Mandar o link</button>
+</form>
+<p class="ui-muted text-[13px] m-0">Sem acesso ao e-mail ou ao aplicativo autenticador? Fale com quem administra a plataforma.</p>
+<a href="{% url 'backoffice_login' %}" class="block text-center ui-muted text-sm hover:underline">Voltar para entrar</a>
+{% endblock %}

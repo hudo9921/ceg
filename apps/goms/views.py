@@ -78,7 +78,9 @@ def invite_accept(request, token):
     form = None if user else InviteSignupForm(request.POST or None, initial={'username': sugestao.strip()})
     if request.method == 'POST':
         if user is None and form.is_valid():
-            user = form.save()
+            user = form.save()  # já com o e-mail de recuperação
+            from .equipe_legal import registrar_aceite
+            registrar_aceite(user)  # o formulário só passa com a caixa dos Termos marcada
             login(request, user, backend='django.contrib.auth.backends.ModelBackend')
         if user is not None:
             try:

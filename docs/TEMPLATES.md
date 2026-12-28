@@ -89,7 +89,11 @@
     - `_caixinha_pacotes_recebidos.html`: "Pacotes recebidos" com rastreio, itens e avaliação.
 - `_modais.html`: modais no visual novo (`ui-scrim` + `ui-sheet`, sobem de baixo no celular): perfil + privacidade (`_modal_perfil*.html`), prévia do item com as mesmas 5 etapas de Meus itens (`_modal_preview_item.html`) e cancelar/confirmar pacote (`_modal_pacote_acoes.html`).
   - `_modal_perfil_privacidade.html`: Seção LGPD do perfil (baixar meus dados em JSON, pedir exclusão com confirmação `EXCLUIR`, link da política).
-- **Página pública `privacidade.html`** (`/privacidade/`): Política de privacidade (dados coletados, finalidade, compartilhamento, retenção e direitos).
+- **Página pública `privacidade.html`** (`/privacidade/`): Política de privacidade. O cabeçalho e "quem cuida dos dados" ficam nela; o resto em `templates/legal/`: `_privacidade_dados.html` (dados e bases legais, quem vê, com quem compartilhamos) e `_privacidade_direitos.html` (`#cookies`, `#prazos`, adolescentes, segurança, `#direitos`). Contexto em `privacy_views._contexto_legal()`.
+- **Página pública `termos.html`** (`/termos/`): Termos de uso, seções 1 a 4; a parte 2 (GOMs, o que não pode, funcionamento, mudanças e foro) fica em `legal/_termos_gom.html`.
+- `partials/_cadastro_legal.html`: no cadastro, o ano de nascimento (select), a caixa de autorização do responsável (aparece de 13 a 17 anos) e o aceite dos Termos e da Política.
+- `components/_rodape.html`: rodapé do site (Avisos no celular, Termos de uso, Privacidade, Cookies), incluído no `base.html`.
+- Equipe: `goms/equipe_termos.html` (e-mail de recuperação + aceite, uma vez por versão) e `goms/senha/` ("Esqueci a senha": `pedir`, `enviada`, `nova`, `pronta`, e o e-mail em `email.txt`/`assunto.txt`). O convite (`goms/invite_accept.html`) pede e-mail e aceite.
 - `_my_claims_app_script.html`: `myClaimsApp` enxuto (~120 linhas): abas com `?tab=` e destaque do menu, seleção da caixinha, modais de pacote, prévia, copiar Pix e avisos.
 
 ### 2.4. Hub de Criações & Operações GOM (`creations.html` — 31 linhas)

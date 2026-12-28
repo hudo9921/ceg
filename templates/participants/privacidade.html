@@ -3,60 +3,45 @@
 {% block title %}Política de privacidade — CegManager{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto py-8">
-    <article class="ui-card p-6 sm:p-8 space-y-6 text-[15px] leading-relaxed">
-
+{% comment %}
+Política de privacidade (LGPD). Decisões de 2026-12-28 (docs/SECURITY_PLAN.md Fase 7): plataforma e cada GOM como
+controladores, idade mínima 13, só cookies essenciais (sem banner). Prazos, contato e versão vêm da configuração
+(privacy_views._contexto_legal). Mudou algo relevante: troque apps/core/legal.VERSAO para todos aceitarem de novo.
+Partes: legal/_privacidade_dados.html, legal/_privacidade_direitos.html.
+{% endcomment %}
+<div class="max-w-2xl mx-auto py-6 sm:py-10">
+    <article class="ui-card p-5 sm:p-8 space-y-7 text-[15px] leading-relaxed legal-texto">
         <header class="space-y-2">
-            <h1 class="ui-disp text-3xl">Política de privacidade</h1>
-            <p class="ui-label">Versão de 23/11/2026 · Lei Geral de Proteção de Dados (Lei 13.709/2018)</p>
+            <p class="ui-label m-0">Versão de {{ versao|slice:"8:10" }}/{{ versao|slice:"5:7" }}/{{ versao|slice:":4" }} · Lei 13.709/2018 (LGPD)</p>
+            <h1 class="ui-disp text-3xl sm:text-4xl m-0">Política de privacidade</h1>
+            <p class="ui-muted m-0">Aqui explicamos que dados o CegManager guarda, para quê, quem vê e como você controla tudo isso.</p>
+            <nav class="flex flex-wrap gap-2 pt-1" aria-label="Partes da política">
+                <a href="#quem" class="ui-chip">Quem cuida</a>
+                <a href="#dados" class="ui-chip">Dados</a>
+                <a href="#quem-ve" class="ui-chip">Quem vê</a>
+                <a href="#cookies" class="ui-chip">Cookies</a>
+                <a href="#prazos" class="ui-chip">Prazos</a>
+                <a href="#direitos" class="ui-chip">Seus direitos</a>
+            </nav>
         </header>
 
-        <section class="space-y-2">
-            <h2 class="text-lg font-bold">Quais dados guardamos</h2>
-            <ul class="list-disc pl-5 space-y-1">
-                <li><strong>Identificação:</strong> nome, apelido, número de WhatsApp e @ de rede social (opcional).</li>
-                <li><strong>Compras:</strong> reservas, compras avulsas, valores, prazos e status de pagamento.</li>
-                <li><strong>Entrega:</strong> endereço e CEP informados para o envio nacional.</li>
-                <li><strong>Segurança:</strong> códigos de acesso por e-mail e registros de atividade (data, hora e ação).</li>
+        <section id="quem" class="space-y-2 scroll-mt-24">
+            <h2 class="text-lg font-bold m-0">Quem cuida dos seus dados</h2>
+            <p class="m-0">O CegManager é uma plataforma onde GOMs (quem organiza as compras em grupo) abrem CEGs e
+                joiners reservam itens. Por isso há dois responsáveis, cada um pela sua parte:</p>
+            <ul class="list-disc pl-5 space-y-1 m-0">
+                <li><b>CegManager (a plataforma):</b> sua conta, o login, a segurança do site e os avisos no celular.</li>
+                <li><b>Cada GOM com quem você compra:</b> os dados das compras feitas com ela, como o que você reservou, os
+                    pagamentos, o endereço de entrega e as mensagens trocadas. A GOM só pode usar esses dados para as
+                    compras com você.</li>
             </ul>
+            <p class="m-0">Para qualquer assunto de privacidade, fale com a gente{% if contato_email %} em
+                <a href="mailto:{{ contato_email }}" class="underline font-semibold break-all">{{ contato_email }}</a>{% endif %}.
+                Se o pedido for sobre os dados de uma GOM, a gente encaminha para ela.</p>
         </section>
 
-        <section class="space-y-2">
-            <h2 class="text-lg font-bold">Para que usamos</h2>
-            <p>Somente para organizar as compras em grupo: confirmar sua identidade, registrar reservas e pagamentos,
-               avisar sobre prazos e status, e enviar seus itens. Não vendemos nem usamos seus dados para publicidade.</p>
-            <p>Seu nome ou @ aparece para outros participantes nas listas de reservas e enquetes; o WhatsApp aparece apenas mascarado (ex.: ****-1234).</p>
-        </section>
-
-        <section class="space-y-2">
-            <h2 class="text-lg font-bold">Com quem compartilhamos</h2>
-            <ul class="list-disc pl-5 space-y-1">
-                <li>Transportadoras (ex.: Correios) — nome e endereço, apenas para a entrega.</li>
-                <li>Provedor de e-mail (Gmail) — seu e-mail, para enviar o código de acesso.</li>
-                <li>Provedores de hospedagem e armazenamento da plataforma.</li>
-            </ul>
-        </section>
-
-        <section class="space-y-2">
-            <h2 class="text-lg font-bold">Como protegemos</h2>
-            <p>Endereços e CEPs ficam criptografados no banco de dados. O acesso administrativo é restrito à organização,
-               protegido contra tentativas de invasão e cada visualização de endereço fica registrada.</p>
-        </section>
-
-        <section class="space-y-2">
-            <h2 class="text-lg font-bold">Por quanto tempo</h2>
-            <ul class="list-disc pl-5 space-y-1">
-                <li>Endereço de entrega: apagado {{ settings_pii_days|default:"180" }} dias após a entrega do pacote.</li>
-                <li>Códigos de acesso por e-mail: apagados após 30 dias.</li>
-                <li>Registros de compras e pagamentos: mantidos pelo prazo exigido em lei, sem identificação após a exclusão da conta.</li>
-            </ul>
-        </section>
-
-        <section class="space-y-2">
-            <h2 class="text-lg font-bold">Seus direitos</h2>
-            <p>No seu painel (<a href="{% url 'my_claims' %}" class="font-semibold underline">Sua conta</a> → Editar perfil → Privacidade) você pode
-               <strong>baixar todos os seus dados</strong> e <strong>pedir a exclusão da conta</strong>. Para corrigir dados ou tirar dúvidas, fale com a organização pelo WhatsApp oficial.</p>
-        </section>
+        {% include 'legal/_privacidade_dados.html' %}
+        {% include 'legal/_privacidade_direitos.html' %}
     </article>
 </div>
 {% endblock %}

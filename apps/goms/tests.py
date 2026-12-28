@@ -30,7 +30,8 @@ class InviteFlowTests(TestCase):
 
     def _signup(self, token, username):
         return self.client.post(accept_url(token), {
-            'username': username, 'password1': 'Uma-Senha-Boa-987', 'password2': 'Uma-Senha-Boa-987'})
+            'username': username, 'password1': 'Uma-Senha-Boa-987', 'password2': 'Uma-Senha-Boa-987',
+            'email': f'{username}@exemplo.com', 'termos': 'on'})
 
     def test_owner_invite_creates_account_and_membership_once(self):
         res = self._signup(self.owner_token, 'dona')

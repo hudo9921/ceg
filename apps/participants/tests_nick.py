@@ -56,7 +56,7 @@ class ContaAntigaTests(TestCase):
         self.assertRedirects(self.client.get('/me/'), '/me/cadastro/?next=/me/', fetch_redirect_response=False)
         page = self.client.get('/me/cadastro/')
         self.assertContains(page, 'Escolha seu nick')
-        res = self.client.post('/me/cadastro/', {'name': 'Ana', 'whatsapp': '11900001111', 'nick': 'ana_k'})
+        res = self.client.post('/me/cadastro/', {'name': 'Ana', 'whatsapp': '11900001111', 'nick': 'ana_k', 'ano_nascimento': '1998', 'termos': '1'})
         self.assertRedirects(res, '/me/', fetch_redirect_response=False)
         a.refresh_from_db()
         self.assertContains(self.client.get('/me/'), f'ana_k#{a.tag}')

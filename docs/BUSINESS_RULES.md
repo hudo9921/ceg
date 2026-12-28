@@ -169,6 +169,10 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 3. **Acesso a endereço:** toda tela de staff que mostra endereço registra `AuditLog` do tipo `PII_ACCESS` (`log_pii_access`). Exportações (`DATA_EXPORT`), pedidos de exclusão (`DATA_DELETION_REQUEST`) e anonimizações (`DATA_ANONYMIZED`) também são registrados.
 4. **Retenção:** `python manage.py purge_personal_data` apaga endereço/CEP/observações de pacotes entregues há mais de `PII_RETENTION_DAYS` (180) e OTPs com mais de `OTP_RETENTION_DAYS` (30).
 5. **Direitos do titular:** no `/me/` (Perfil → Privacidade) o joiner baixa seus dados em JSON e pede a exclusão (digitando `EXCLUIR`). A GOM recebe uma notificação e usa a ação **Anonimizar (LGPD)** no admin de Participantes.
+7. **Idade e Termos:** o cadastro pede só o ano de nascimento (`apps/core/legal.py`). A conta exige 13 anos no
+   ano corrente (conta pelo pior caso, `ano_atual - ano - 1`); de 13 a 17 a pessoa declara ter autorização do
+   responsável (`autorizacao_responsavel`). O aceite dos Termos e da Política grava a versão (`legal.VERSAO`) e a hora;
+   versão nova = `cadastro_completo()` falso até aceitar de novo. A equipe das GOMs aceita pelo `AceiteTermosEquipe`.
 6. **Anonimização (`apps.core.privacy.anonymize_participant`):** recusada enquanto houver reservas não entregues, compras avulsas em andamento ou pacotes não entregues. Apaga nome, apelido, @, notas, WhatsApp (vira `removido-<id>`), endereços, notificações e OTPs; mantém claims e valores sem identificação. Se o mesmo número fizer login depois, nasce uma conta nova e vazia.
 
 ## Regras do GOM (aceite do estreante)

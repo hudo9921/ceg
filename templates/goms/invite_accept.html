@@ -12,6 +12,15 @@
     {% csrf_token %}
     {% if form %}
         {% for field in form %}
+            {% if field.name == 'termos' %}
+            <label for="{{ field.id_for_label }}" class="flex items-start gap-3 cursor-pointer">
+                {{ field }}
+                <span class="text-sm">Li e aceito os <a href="{% url 'termos' %}" target="_blank" class="underline font-semibold">Termos de uso</a>
+                    (inclusive o que a GOM se compromete a fazer com os dados dos joiners) e a
+                    <a href="{% url 'privacy_policy' %}" target="_blank" class="underline font-semibold">Política de privacidade</a>.</span>
+            </label>
+            {% if field.errors %}<span class="block text-[13px] ui-danger">{{ field.errors|join:" " }}</span>{% endif %}
+            {% else %}
             <label for="{{ field.id_for_label }}" class="block space-y-1.5">
                 <span class="ui-label">{{ field.label }}</span>
                 {{ field }}
@@ -21,6 +30,7 @@
                     <span class="block ui-muted text-[13px]">{{ field.help_text|striptags }}</span>
                 {% endif %}
             </label>
+            {% endif %}
         {% endfor %}
         <p class="ui-muted text-[13px]">Em seguida você ativa a verificação em duas etapas com um aplicativo autenticador.</p>
     {% else %}
