@@ -8,12 +8,17 @@ from django.test import TestCase
 
 from apps.cegs.models import CEG, ItemSlot, ItemVitrine
 from apps.goms.models import Gom
+from apps.groups.models import Era, GroupMember, KpopGroup
 from apps.participants.models import Claim, Participant
 
 
 class GomTesteTests(TestCase):
     def setUp(self):
         get_user_model().objects.create_user('hudo-t', password='x')
+        g = KpopGroup.objects.create(name='Grupo N', slug='grupo-n', popularity_rank=1)
+        Era.objects.create(group=g, name='Era N', slug='era-n')
+        for i, nome in enumerate(['Haewon', 'Lily', 'Sullyoon', 'Bae', 'Jinni']):
+            GroupMember.objects.create(group=g, name=nome, order=i, is_former=(nome == 'Jinni'))
 
     def rodar(self, *args):
         call_command('gom_teste', *args, stdout=StringIO(), stderr=StringIO())
@@ -27,6 +32,9 @@ class GomTesteTests(TestCase):
                          ['CLOSED', 'CLOSED', 'OPEN', 'POLLING', 'SCHEDULED'])
         self.assertEqual(ItemVitrine.objects.filter(gom=gom).count(), 3)
         self.assertTrue(all('[TESTE]' in c.title and c.pix_key == 'pix-de-teste@example.com' for c in cegs))
+        # Os itens levam o nome das integrantes atuais do grupo do catálogo (ex-integrante fica de fora).
+        self.assertEqual(sorted(cegs.first().item_definitions.values_list('member_name', flat=True)),
+                         sorted(['Haewon', 'Lily', 'Sullyoon', 'Bae']))
         with self.assertRaises(CommandError):
             self.rodar('criar', '--dono', 'hudo-t')
 
