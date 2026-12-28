@@ -67,7 +67,7 @@ def agenda_ics(request, slug):
         f'DTSTART:{inicio.strftime(fmt)}',
         f'DTEND:{(inicio + timedelta(minutes=30)).strftime(fmt)}',
         f'SUMMARY:{_ics_texto("Abre: " + ceg.title)}',
-        f'DESCRIPTION:{_ics_texto(f"CEG de {ceg.gom.name}. Entre antes para estar pronto(a) no Segundo Zero: {url}")}',
+        f'DESCRIPTION:{_ics_texto(f"CEG de {ceg.gom.name}. Entre antes para estar pronto(a) na hora da abertura: {url}")}',
         f'URL:{url}',
         'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT15M', f'DESCRIPTION:{_ics_texto("Em 15 min abre " + ceg.title)}', 'END:VALARM',
         'END:VEVENT', 'END:VCALENDAR',

@@ -87,7 +87,7 @@ def aberturas(agora):
         minutos = max(1, int((falta.total_seconds() + 59) // 60))
         quando = f'em {minutos} min' if minutos < 60 else 'em 1 hora'
         _avisar(pedido.participant, ceg.gom, f'{ceg.title} abre {quando}',
-                f'Abre {_quando(ceg.opens_at)}. Monte sua lista antes para pegar rápido no segundo zero.',
+                f'Abre {_quando(ceg.opens_at)}. Monte sua lista antes para pegar rápido quando abrir.',
                 f'/ceg/{ceg.slug}/')
         enviados += 1
     return enviados

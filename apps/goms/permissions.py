@@ -17,7 +17,7 @@ CATALOG = [
     ('ceg.editar', 'CEGs', 'Criar e editar CEGs', 'Itens, sets, preços, fotos, recortes, enquetes, grupos e eras', False),
     ('ceg.padroes', 'CEGs', 'Editar os padrões de CEG', 'Prazo, horário, descrição e caixa que já vêm no Criar', False),
     ('ceg.excluir', 'CEGs', 'Excluir CEGs e sets', 'Apaga a CEG ou o set inteiro', False),
-    ('ceg.espera', 'CEGs', 'Ver disputas e lista de espera', 'Tentativas no segundo zero e fila por item', False),
+    ('ceg.espera', 'CEGs', 'Ver disputas e lista de espera', 'Tentativas na hora da abertura e fila por item', False),
     ('pedidos.ver', 'Pedidos e pagamentos', 'Ver pedidos e joiners', 'Consulta Joiner 360º e busca de participantes', False),
     ('pag.confirmar', 'Pedidos e pagamentos', 'Marcar pagamentos como recebidos', 'Item, frete e taxa', False),
     ('joiners.avisar', 'Pedidos e pagamentos', 'Avisar joiners', 'Comunicado e lembrete de pagamento para quem está numa CEG ou caixa', False),

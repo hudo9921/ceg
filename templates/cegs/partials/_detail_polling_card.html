@@ -27,7 +27,7 @@ Visual nas classes ui-* (Pearl Y2K / Y3K Chrome); seleção usa o acento, status
         </div>
 
         <p x-show="isStandby" x-cloak class="ui-status ui-warn w-full justify-center m-0 text-[13px]">
-            <i data-lucide="lock" class="w-3.5 h-3.5" stroke-width="1.75"></i>Abre no segundo zero
+            <i data-lucide="lock" class="w-3.5 h-3.5" stroke-width="1.75"></i>Abre na hora marcada
         </p>
         <template x-if="!isStandby && userVotedDefIds.includes({{ item_def.id }})">
             <p class="ui-status ui-ok w-full justify-center m-0 text-[13px]"><i data-lucide="check" class="w-3.5 h-3.5" stroke-width="1.75"></i>Você já votou</p>
