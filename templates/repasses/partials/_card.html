@@ -1,6 +1,7 @@
 {% comment %}
 Card de vaga disponível para repasse (lista.html e página da CEG). Foto do item (ou da CEG), GOM com link,
-o que falta pagar e "Quero esta vaga" com confirmação no próprio card (repasses() em _script.html).
+quem está repassando (o @ ou o apelido, só para quem entrou; a pessoa escolheu anunciar), o que falta pagar
+e "Quero esta vaga" com confirmação no próprio card (repasses() em _script.html).
 `r` tem .a_pagar (views.com_valores). id="repasse-<slot>" para o link do card da vaga na CEG.
 {% endcomment %}
 {% with ceg=r.slot.set.ceg item=r.slot.item_definition %}
@@ -16,6 +17,11 @@ o que falta pagar e "Quero esta vaga" com confirmação no próprio card (repass
             <p class="font-bold m-0 leading-snug line-clamp-2">{{ item.member_name|default:item.name }}{% if item.member_name %} <span class="ui-muted font-medium">· {{ item.name }}</span>{% endif %}</p>
             <a href="{% url 'ceg_detail' ceg.slug %}" class="block text-sm ui-muted truncate hover:underline">{{ ceg.title }}</a>
         </div>
+        {% if logged_participant %}
+        <p class="text-sm m-0 flex items-center gap-1.5 min-w-0"><i data-lucide="user-round" class="w-4 h-4 flex-none ui-muted" stroke-width="1.75"></i><span class="truncate">Repassada por <b>{{ r.de.social_handle|default:r.de.display_name }}</b></span></p>
+        {% else %}
+        <p class="text-sm ui-muted m-0"><a href="{% url 'login_otp' %}?next={{ request.path|urlencode }}" class="underline">Entre</a> para ver quem está repassando.</p>
+        {% endif %}
         {% if r.recado %}<p class="ui-well p-2 text-[13px] m-0 line-clamp-2">“{{ r.recado }}”</p>{% endif %}
         <p class="text-sm m-0">{% if r.a_pagar %}Falta pagar <b class="ui-mono">R$ {{ r.a_pagar }}</b>{% else %}<span class="ui-status ui-ok">Já pago</span> <span class="ui-muted">· combine o valor</span>{% endif %}</p>
         <div class="mt-auto">
