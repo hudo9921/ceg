@@ -98,6 +98,10 @@ exportação/anonimização LGPD incluem os endereços. O link do Google Forms s
 - **Push no navegador** (Web Push com chaves VAPID, servidor próprio, gratuito): Android e iPhone com o site na tela
   inicial. Os textos editáveis do C5 viram textos de push — some a questão de ritmo e bloqueio do número.
 - E-mail opcional depois, no mesmo plano gratuito do login.
+- **Lembretes (2026-12-28, entregue):** "Me avisa quando abrir" (1 h e 5 min antes, opt-in por CEG) e prazo de pagamento
+  (5 dias e 1 dia antes, ligado para todos, desliga em Avisos → Lembretes). Só push. Regras em BUSINESS_RULES.
+- **Instalar como app (2026-12-28, entregue):** cartão em Minha conta depois da 1ª reserva e botão fixo no topo da conta;
+  no iPhone é o que libera o push.
 
 ## 6. S5 — Conversas no site
 S5a ✅ feito: app `apps/conversas` (`Conversa` por assunto — geral, pacote, CEG, Vitrine —, `Mensagem`), telas

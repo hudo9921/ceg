@@ -1,110 +1,47 @@
-<!-- ==========================================
-     HEADER DA CEG: COUNTDOWN & STATUS REAL-TIME
-     Banners de Standby, Enquete de Demanda e Abertura
-     ========================================== -->
-<!-- 1. Banner de Enquete Agendada em Contagem Regressiva -->
-<div x-show="isStandby" x-cloak
-     class="bg-ui-accent text-white p-5 sm:p-6 rounded-2xl text-white shadow-xl space-y-3 border border-amber-300/40">
-    <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
-        <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="ui-label flex items-center gap-1">
-                    <i data-lucide="clock" class="w-3 h-3" stroke-width="1.75"></i>
-                    <span>Contagem Regressiva</span>
-                </span>
-                <span class="text-xs font-bold text-amber-100">Enquete Agendada</span>
-            </div>
-            <h3 class="ui-disp text-lg flex items-center gap-2">
-                <i data-lucide="vote" class="w-5 h-5 text-amber-200" stroke-width="1.75"></i>
-                <span>VOTAÇÃO DA ENQUETE EM CONTAGEM REGRESSIVA</span>
-            </h3>
-            <p class="text-xs text-amber-100 max-w-xl">
-                A seleção de integrantes e o envio de votos abrem oficialmente em <strong>{{ ceg.opens_at|date:"d/m/Y \à\s H:i:s" }}</strong>.
-                A grade abaixo está bloqueada e destravará em tempo real no segundo zero!
+{% comment %}
+Topo da CEG em enquete (antes era um quadro com texto branco fixo, ilegível no tema claro; agora em ui-*).
+Antes de abrir: contagem no estilo do hero (ui-count). Depois: como funciona a fila e os números da enquete.
+{% endcomment %}
+<section class="ui-card p-4 sm:p-6 space-y-4" aria-labelledby="enquete-title">
+    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div class="space-y-1.5 min-w-0">
+            <p class="ui-label m-0 flex items-center gap-1.5">
+                <i data-lucide="vote" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+                <span x-text="isStandby ? 'Enquete abre em breve' : 'Enquete aberta'">Enquete</span>
             </p>
-        </div>
-        <!-- Display Digital do Cronômetro -->
-        <div class="flex space-x-2 text-center font-mono">
-            <div class="bg-black/40 backdrop-blur-md px-3 py-2 rounded-xl min-w-[55px] border border-white/10 shadow-inner">
-                <span class="block text-xl font-black tabular-nums" x-text="formatCountdown().d"></span>
-                <span class="text-[10px] uppercase font-bold text-amber-200 font-sans">Dias</span>
-            </div>
-            <div class="bg-black/40 backdrop-blur-md px-3 py-2 rounded-xl min-w-[55px] border border-white/10 shadow-inner">
-                <span class="block text-xl font-black tabular-nums" x-text="formatCountdown().h"></span>
-                <span class="text-[10px] uppercase font-bold text-amber-200 font-sans">Horas</span>
-            </div>
-            <div class="bg-black/40 backdrop-blur-md px-3 py-2 rounded-xl min-w-[55px] border border-white/10 shadow-inner">
-                <span class="block text-xl font-black tabular-nums" x-text="formatCountdown().m"></span>
-                <span class="text-[10px] uppercase font-bold text-amber-200 font-sans">Min</span>
-            </div>
-            <div class="bg-black/40 backdrop-blur-md px-3 py-2 rounded-xl min-w-[55px] border border-white/10 shadow-inner">
-                <span class="block text-xl font-black text-yellow-300 tabular-nums" x-text="formatCountdown().s"></span>
-                <span class="text-[10px] uppercase font-bold text-amber-200 font-sans">Seg</span>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- 2. Banner de Enquete de Demanda Ativa -->
-<div class="ui-well p-5 sm:p-6 rounded-2xl text-white shadow-xl space-y-4 border border-purple-500/40">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div class="space-y-1">
-            <div class="flex items-center gap-2 flex-wrap">
-                <template x-if="!isStandby">
-                    <span class="ui-label flex items-center gap-1.5">
-                        <i data-lucide="vote" class="w-3.5 h-3.5 text-purple-300" stroke-width="1.75"></i>
-                        <span>Enquete de Demanda Ativa</span>
-                    </span>
-                </template>
-                <template x-if="isStandby">
-                    <span class="ui-label flex items-center gap-1.5">
-                        <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-300" stroke-width="1.75"></i>
-                        <span>Enquete em Standby (Countdown)</span>
-                    </span>
-                </template>
-                <span class="text-xs font-bold text-amber-300">
-                    {{ ceg.interest_votes_count }} voto(s) computado(s)
-                </span>
-            </div>
-            <h3 class="ui-disp text-lg">
-                Sondagem de Demanda de Sets
-            </h3>
-            <p class="text-xs text-purple-200 max-w-2xl leading-relaxed">
-                <span x-show="!isStandby">Vote nos integrantes ou itens de seu interesse! É permitido selecionar <strong>múltiplos integrantes</strong> de uma só vez.</span>
-                <span x-show="isStandby" x-cloak>Esta enquete está em contagem regressiva. Os cards destravarão automaticamente quando o cronômetro zerar para você selecionar seus membros.</span>
-                Quando o organizador oficializar os sets, as vagas serão preenchidas prioritariamente por ordem cronológica exata de envio do voto.
+            <h2 id="enquete-title" class="ui-disp text-xl sm:text-2xl m-0">Vote no que você quer</h2>
+            <p class="m-0 text-[15px] ui-muted max-w-2xl">
+                <span x-show="!isStandby">Marque um ou vários integrantes e confirme o voto.</span>
+                <span x-show="isStandby" x-cloak>Os cards destravam sozinhos quando a contagem zerar.</span>
+                Quando o GOM fechar os sets, as vagas vão para quem votou primeiro.
             </p>
         </div>
         {% if staff_can.editar %}
-        <div class="flex items-center gap-2 shrink-0">
-            <button type="button" @click="consolidateModalOpen = true"
-                    class="px-4 py-2.5 bg-ui-accent text-white text-white font-black text-xs rounded-xl shadow-md hover:shadow-lg transition flex items-center gap-2 cursor-pointer active:scale-95">
-                <i data-lucide="layers" class="w-4 h-4" stroke-width="1.75"></i>
-                <span>Consolidar em Sets</span>
-            </button>
-        </div>
+        <button type="button" @click="consolidateModalOpen = true" class="ui-btn ui-btn-primary ui-btn-sm shrink-0">
+            <i data-lucide="layers" class="w-4 h-4" stroke-width="1.75"></i><span>Consolidar em sets</span>
+        </button>
         {% endif %}
     </div>
 
-    <!-- Indicador de Viabilidade de Sets -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-purple-800/60 text-xs">
-        <div class="ui-card p-3">
-            <span class="text-[10px] uppercase font-bold text-purple-300 block">Sets 100% Viáveis</span>
-            <span class="text-lg font-black text-emerald-400 font-mono">{{ ceg.viable_sets_count }} set(s)</span>
+    <div x-show="isStandby" x-cloak class="ui-count" :class="{ 'is-pulse': secondsLeft <= 10 }" role="timer" aria-live="off">
+        <p class="ui-label m-0">Abre em</p>
+        <div class="ui-count-digits" aria-label="Tempo para abrir a enquete">
+            <template x-if="formatCountdown().d > 0">
+                <span class="contents"><b x-text="formatCountdown().d"></b><small>d</small></span>
+            </template>
+            <b x-text="formatCountdown().h">00</b><i>:</i><b x-text="formatCountdown().m">00</b><i>:</i><b x-text="formatCountdown().s">00</b>
         </div>
-        <div class="ui-card p-3">
-            <span class="text-[10px] uppercase font-bold text-purple-300 block">Total de Votos</span>
-            <span class="text-lg font-black text-white font-mono">{{ ceg.interest_votes_count }}</span>
+        {% if ceg.opens_at %}<p class="m-0 mt-2 text-[13px] opacity-75">{{ ceg.opens_at|date:"d/m \à\s H:i" }}</p>{% endif %}
+    </div>
+
+    <div class="ui-facts" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+        <div class="ui-fact">
+            <span class="ui-label">Votos</span>
+            <span class="ui-mono text-xl font-bold">{{ ceg.interest_votes_count }}</span>
         </div>
-        <div class="ui-card p-3">
-            <span class="text-[10px] uppercase font-bold text-purple-300 block">Itens Disponíveis</span>
-            <span class="text-lg font-black text-white font-mono">{{ ceg.item_definitions.all|length }}</span>
-        </div>
-        <div class="ui-card p-3">
-            <span class="text-[10px] uppercase font-bold text-purple-300 block">Prazo Pagto Item</span>
-            <span class="text-xs font-bold text-pink-300 mt-1 block">
-                {% if ceg.prazo_pagamento_item %}{{ ceg.prazo_pagamento_item|date:"d/m/Y H:i" }}{% else %}A definir{% endif %}
-            </span>
+        <div class="ui-fact">
+            <span class="ui-label">Sets que fecham</span>
+            <span class="ui-mono text-xl font-bold">{{ ceg.viable_sets_count }}</span>
         </div>
     </div>
-</div>
+</section>

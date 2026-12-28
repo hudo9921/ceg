@@ -604,12 +604,16 @@ class AuditService:
             ceg_title = log_entry.ceg.title if log_entry.ceg else ""
 
             if ev == AuditLog.EventType.CLAIM_SUCCESS:
+                # Na abertura, um aviso só que vai somando; fora dela, um por reserva. Sem nome do joiner no
+                # aviso (só o item): quem reservou se vê na CEG/Auditoria, lido da conta.
+                if AuditService._resumo_da_abertura(log_entry):
+                    return None
                 notif_type = GOMNotification.NotificationType.CLAIM
                 slot_info = ""
                 if log_entry.slot and hasattr(log_entry.slot, 'item_definition'):
-                    slot_info = f" ({log_entry.slot.item_definition.name})"
-                title = f"Novo Claim: {p_name}{slot_info}"
-                message = f"{p_name} garantiu um photocard/slot na CEG '{ceg_title}'."
+                    slot_info = f": {log_entry.slot.item_definition.name}"
+                title = f"Nova reserva{slot_info}"
+                message = f"Uma vaga foi reservada na CEG '{ceg_title}'."
                 action_url = f"/cegs/{log_entry.ceg.slug}/" if log_entry.ceg and log_entry.ceg.slug else "/creations/"
                 action_label = "Ver na CEG"
 
@@ -675,6 +679,43 @@ class AuditService:
         except Exception as e:
             logger.warning(f"Erro ao gerar GOMNotification a partir do AuditLog: {e}")
         return None
+
+    JANELA_ABERTURA_MIN = 10
+
+    @staticmethod
+    def _resumo_da_abertura(log_entry):
+        """Nos primeiros minutos depois de opens_at, as reservas viram UM aviso que vai somando
+        ("87 vagas reservadas na abertura de X"), em vez de centenas no sino da equipe.
+        Contagem e id do aviso ficam no cache (incr atômico do Redis): 1 UPDATE por reserva, sem leitura."""
+        from datetime import timedelta
+        from django.core.cache import cache
+        from apps.cegs.models import GOMNotification
+        ceg = log_entry.ceg
+        if not ceg or not ceg.opens_at or not log_entry.gom_id:
+            return False
+        agora = timezone.now()
+        if not (ceg.opens_at <= agora <= ceg.opens_at + timedelta(minutes=AuditService.JANELA_ABERTURA_MIN)):
+            return False
+        base = f'aviso-abertura:{ceg.pk}:{int(ceg.opens_at.timestamp())}'
+        cache.add(f'{base}:n', 0, 3600)
+        try:
+            n = cache.incr(f'{base}:n')
+        except ValueError:
+            cache.set(f'{base}:n', 1, 3600); n = 1
+        titulo = f"Abertura de '{ceg.title}'"
+        texto = f"{n} vaga{'s' if n != 1 else ''} reservada{'s' if n != 1 else ''} nos primeiros {AuditService.JANELA_ABERTURA_MIN} minutos."
+        url = f"/cegs/{ceg.slug}/" if ceg.slug else "/creations/"
+        aviso_id = cache.get(f'{base}:id')
+        if aviso_id and GOMNotification.objects.filter(pk=aviso_id).update(message=texto, is_read=False, read_at=None):
+            return True
+        if cache.add(f'{base}:criando', 1, 30):  # só um processo cria; os outros só somam (o próximo UPDATE leva a conta)
+            aviso = GOMNotification.objects.create(
+                gom_id=log_entry.gom_id, notification_type=GOMNotification.NotificationType.CLAIM, title=titulo,
+                message=texto, ceg=ceg, action_url=url, action_label='Ver na CEG', created_at=agora,
+                metadata={'resumo_abertura': True},
+            )
+            cache.set(f'{base}:id', aviso.pk, 3600)
+        return True
 
     @classmethod
     def sync_recent_gom_notifications(cls, limit=50):

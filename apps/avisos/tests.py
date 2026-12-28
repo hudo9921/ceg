@@ -114,7 +114,7 @@ class PreferenciasTests(TestCase):
         session['participant_id'] = self.ana.id
         session.save()
         opcoes = self.client.get(reverse('push_preferencias')).json()['opcoes']
-        self.assertEqual([o['chave'] for o in opcoes], ['pagamentos', 'envios', 'mensagens', 'repasses'])
+        self.assertEqual([o['chave'] for o in opcoes], ['pagamentos', 'envios', 'mensagens', 'repasses', 'lembretes'])
         self.client.post(reverse('push_preferencias'), json.dumps({'publico': 'joiner', 'ligados': ['envios', 'mensagens', 'repasses']}),
                          content_type='application/json')
         criar = ParticipantNotification.objects.create

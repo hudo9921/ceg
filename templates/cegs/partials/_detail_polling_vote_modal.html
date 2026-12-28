@@ -1,146 +1,81 @@
-<!-- ==========================================
-     BARRA FLUTUANTE & MODAL DE VOTO NA ENQUETE
-     100% Lucide Icons (`stroke-width="1.75"`) & Dark Mode
-     ========================================== -->
-
-<!-- ===== BARRA FLUTUANTE DE VOTAÇÃO NA ENQUETE ===== -->
+{% comment %}
+Enquete: barra de votos (mesmo lugar e estilo da barra de compra, ui-buybar) e folha de confirmação do voto.
+Joiner vota logado; a equipe pode registrar voto de alguém pelos campos de nome e WhatsApp.
+{% endcomment %}
 <div x-show="!isStandby && selectedVoteDefIds.length > 0" x-cloak
-    x-transition:enter="transition ease-out duration-300"
-    x-transition:enter-start="translate-y-full opacity-0" x-transition:enter-end="translate-y-0 opacity-100"
-    x-transition:leave="transition ease-in duration-200" x-transition:leave-start="translate-y-0 opacity-100"
-    x-transition:leave-end="translate-y-full opacity-0"
-    class="fixed bottom-0 left-0 right-0 z-50 bg-slate-900/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-purple-500/40 dark:border-white/10 shadow-2xl px-4 py-3 sm:px-6">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
-        <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs font-black text-purple-300 dark:text-cyber-neon shrink-0 flex items-center gap-1.5">
-                <i data-lucide="vote" class="w-4 h-4 text-pink-400" stroke-width="1.75"></i>
-                <span x-text="selectedVoteDefIds.length + ' item(ns) selecionado(s)'"></span>
-            </span>
-            <div class="flex items-center gap-1 flex-wrap">
-                <template x-for="item in selectedVoteDefIds" :key="item.id">
-                    <span class="text-[10px] font-bold text-white bg-purple-600/80 dark:bg-purple-900/60 px-2 py-0.5 rounded-full border border-purple-500/50 dark:border-white/10 flex items-center gap-1">
-                        <span x-text="(item.member ? item.member + ' · ' : '') + item.name"></span>
-                        <button type="button" @click.stop="toggleVoteSelection(item)" class="text-purple-200 hover:text-white ml-0.5 font-black text-xs cursor-pointer">✕</button>
-                    </span>
-                </template>
-            </div>
+     x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-full opacity-0" x-transition:enter-end="translate-y-0 opacity-100"
+     class="ui-buybar">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
+        <div class="flex-1 min-w-0">
+            <p class="m-0 text-[15px] font-bold whitespace-nowrap" x-text="selectedVoteDefIds.length + (selectedVoteDefIds.length === 1 ? ' item marcado' : ' itens marcados')"></p>
+            <p class="m-0 ui-muted text-[13px] truncate" x-text="selectedVoteDefIds.map(i => (i.member ? i.member + ' · ' : '') + i.name).join(', ')"></p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-            <button type="button" @click="clearVoteSelection()" class="px-3 py-2 text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
-                Limpar
-            </button>
-            <button type="button" @click="openVoteModal()"
-                class="px-5 py-2.5 bg-ui-accent text-white text-white text-xs font-black rounded-xl transition shadow-lg flex items-center gap-2 cursor-pointer active:scale-95">
-                <i data-lucide="check-circle" class="w-4 h-4" stroke-width="1.75"></i>
-                <span x-text="'Votar em ' + selectedVoteDefIds.length + ' item(ns)'"></span>
-            </button>
-        </div>
+        <button type="button" @click="clearVoteSelection()" class="ui-btn ui-btn-ghost ui-btn-sm">Limpar</button>
+        <button type="button" @click="openVoteModal()" class="ui-btn ui-btn-primary">
+            <i data-lucide="vote" class="w-4 h-4" stroke-width="1.75"></i>
+            <span x-text="'Votar em ' + selectedVoteDefIds.length"></span>
+        </button>
     </div>
 </div>
 
-<!-- ===== MODAL DE REGISTRO DE VOTO NA ENQUETE ===== -->
-<div x-show="voteModalOpen" x-cloak
-     x-transition:enter="transition ease-out duration-200"
-     x-transition:enter-start="opacity-0 scale-95"
-     x-transition:enter-end="opacity-100 scale-100"
-     x-transition:leave="transition ease-in duration-150"
-     x-transition:leave-start="opacity-100 scale-100"
-     x-transition:leave-end="opacity-0 scale-95"
-     class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
-     @keydown.escape.window="closeVoteModal()">
-    <div class="ui-card max-w-lg w-full p-6 sm:p-7 space-y-4 transform transition-all my-auto"
-         @click.away="closeVoteModal()">
-        
-        <div class="flex justify-between items-start border-b border-purple-100/60 dark:border-white/5 pb-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-ui-accent text-white text-white flex items-center justify-center text-lg font-black shadow-xs">
-                    <i data-lucide="vote" class="w-5 h-5" stroke-width="1.75"></i>
-                </div>
-                <div>
-                    <h3 class="ui-disp text-lg">Registrar Voto na Enquete</h3>
-                    <p class="text-xs ui-muted">Sondagem de Demanda para Abertura de Sets</p>
-                </div>
+<div x-show="voteModalOpen" x-cloak class="ui-scrim flex items-end sm:items-center justify-center p-0 sm:p-4"
+     @keydown.escape.window="closeVoteModal()"
+     x-init="$watch('voteModalOpen', v => { if (v) $nextTick(() => window.dispatchEvent(new Event('icons-refresh'))) })">
+    <div class="ui-sheet sm:!rounded-ui-card w-full sm:max-w-lg space-y-4" role="dialog" aria-modal="true" aria-labelledby="voto-title"
+         @click.outside="closeVoteModal()">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <p class="ui-label m-0">Enquete</p>
+                <h2 id="voto-title" class="ui-disp text-2xl mt-1 mb-0">Confirmar seu voto</h2>
             </div>
-            <button type="button" @click="closeVoteModal()" class="p-2 rounded-full bg-slate-100 dark:bg-white/[0.06] text-slate-400 hover:text-slate-700 dark:hover:text-white transition cursor-pointer">
-                <i data-lucide="x" class="w-4 h-4" stroke-width="1.75"></i>
+            <button type="button" class="ui-icon-btn" aria-label="Fechar" @click="closeVoteModal()">
+                <i data-lucide="x" class="w-5 h-5" stroke-width="1.75"></i>
             </button>
         </div>
 
-        <div class="space-y-3">
-            <!-- Itens selecionados -->
-            <div class="p-3 bg-purple-50/50 dark:bg-white/[0.03] rounded-2xl border border-purple-100 dark:border-white/10 space-y-2">
-                <span class="ui-label block">
-                    Itens Selecionados (<span x-text="selectedVoteDefIds.length"></span>):
-                </span>
-                <div class="max-h-36 overflow-y-auto space-y-1 pr-1">
-                    <template x-for="item in selectedVoteDefIds" :key="item.id">
-                        <div class="ui-card flex items-center justify-between text-xs py-1.5 px-3">
-                            <span class="font-bold text-slate-800 dark:text-slate-200 truncate" x-text="(item.member ? item.member + ' · ' : '') + item.name"></span>
-                            <span class="font-black text-purple-700 dark:text-cyber-neon ml-2 shrink-0 font-mono" x-text="'R$ ' + item.price"></span>
-                        </div>
-                    </template>
-                </div>
-            </div>
+        <ul class="list-none m-0 p-0 space-y-1.5 max-h-40 overflow-y-auto">
+            <template x-for="item in selectedVoteDefIds" :key="item.id">
+                <li class="ui-well px-3 py-2 flex items-center justify-between gap-3 text-sm">
+                    <span class="font-semibold truncate" x-text="(item.member ? item.member + ' · ' : '') + item.name"></span>
+                    <span class="flex items-center gap-1 shrink-0">
+                        <span class="ui-mono" x-text="'R$ ' + item.price"></span>
+                        <button type="button" class="ui-icon-btn !w-9 !h-9" :aria-label="'Tirar ' + item.name" @click.stop="toggleVoteSelection(item)">
+                            <i data-lucide="x" class="w-4 h-4" stroke-width="1.75"></i>
+                        </button>
+                    </span>
+                </li>
+            </template>
+        </ul>
 
-            <!-- Dados do participante -->
-            {% if logged_participant %}
-            <div class="p-3 bg-slate-50 dark:bg-white/[0.03] rounded-2xl border border-slate-200 dark:border-white/10 text-xs space-y-1">
-                <div class="text-[11px] ui-muted">Identificado como:</div>
-                <div class="font-bold">{{ logged_participant.name }}</div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-300 font-mono">{{ logged_participant.whatsapp }}</div>
+        {% if logged_participant %}
+            <p class="m-0 text-[13px] ui-muted">Votando como <b class="text-[color:var(--ui-text)]">{{ logged_participant.display_name }}</b>.</p>
+        {% elif is_gom_staff %}
+            <div class="space-y-3">
+                <label class="block text-sm font-semibold">Nome
+                    <input type="text" x-model="formName" required placeholder="Ex.: Maria Eduarda" class="ui-input w-full mt-1"></label>
+                <label class="block text-sm font-semibold">WhatsApp com DDD
+                    <input type="text" inputmode="numeric" x-model="formWhatsapp" @input="formParticipantId = ''" required placeholder="11999998888" class="ui-input w-full mt-1 ui-mono"></label>
+                <label class="block text-sm font-semibold">@ da rede social (opcional)
+                    <input type="text" x-model="formSocial" placeholder="@usuario" class="ui-input w-full mt-1"></label>
             </div>
-            {% elif is_gom_staff %}
-            <div class="space-y-2.5 text-xs">
-                <div>
-                    <label class="block font-bold mb-1">Seu Nome Completo *</label>
-                    <input type="text" x-model="formName" required placeholder="Ex: Maria Eduarda"
-                        class="ui-input w-full">
-                </div>
-                <div>
-                    <label class="block font-bold mb-1">WhatsApp com DDD (números) *</label>
-                    <input type="text" x-model="formWhatsapp" @input="formParticipantId = ''" required placeholder="Ex: 11999998888"
-                        class="ui-input w-full font-mono">
-                </div>
-                <div>
-                    <label class="block font-bold mb-1">@ da Rede Social (Twitter / Instagram)</label>
-                    <input type="text" x-model="formSocial" placeholder="@seuusuario"
-                        class="ui-input w-full">
-                </div>
-            </div>
-            {% else %}
-            <a href="{% url 'login_otp' %}?next={{ request.path|urlencode }}"
-                class="flex items-center gap-3 p-3 bg-purple-50 dark:bg-white/[0.03] rounded-2xl border border-purple-200 dark:border-white/10 text-xs hover:border-purple-400 dark:hover:border-cyber-neon transition">
-                <i data-lucide="smartphone" class="w-5 h-5 text-purple-600 dark:text-cyber-neon shrink-0" stroke-width="1.75"></i>
-                <span class="">
-                    <span class="block font-black">Entre na sua conta para votar</span>
-                    Enviamos um código de 6 dígitos para confirmar que o número é seu.
-                </span>
+        {% else %}
+            <a href="{% url 'login_otp' %}?next={{ request.path|urlencode }}" class="ui-well p-3 flex items-center gap-3 no-underline">
+                <i data-lucide="log-in" class="w-5 h-5 shrink-0" stroke-width="1.75"></i>
+                <span class="text-sm"><b class="block">Entre na sua conta para votar</b><span class="ui-muted">Mandamos um código de 6 números para o seu e-mail.</span></span>
             </a>
-            {% endif %}
+        {% endif %}
 
-            <!-- Regra de Notificação & Timestamp -->
-            <div class="p-3 bg-amber-50/80 dark:bg-amber-950/40 rounded-2xl border border-amber-200 dark:border-amber-800/50 text-[11px] text-amber-900 dark:text-amber-200 space-y-1">
-                <div class="font-black flex items-center gap-1.5 text-amber-800 dark:text-amber-300">
-                    <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500" stroke-width="1.75"></i>
-                    <span>Auditoria de Timestamp & Prazos</span>
-                </div>
-                <p class="leading-relaxed">
-                    Seu voto é registrado no instante exato do clique com precisão de microssegundos. Caso os sets abertos alcancem a sua colocação na fila, você receberá a claim oficial com prazo de pagamento pré-configurado. Participantes que ficarem de fora não recebem mensagens nem cobranças.
-                </p>
-            </div>
-        </div>
+        <p class="m-0 text-[13px] ui-muted flex gap-2">
+            <i data-lucide="list-ordered" class="w-4 h-4 shrink-0 mt-0.5" stroke-width="1.75"></i>
+            <span>A fila segue a hora do voto. Se os sets abertos chegarem na sua posição, a vaga vira sua com prazo de pagamento. Quem fica de fora não recebe cobrança.</span>
+        </p>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-purple-100/60 dark:border-white/5">
-            <button type="button" @click="closeVoteModal()"
-                class="ui-btn ui-btn-ghost cursor-pointer">
-                Cancelar
-            </button>
-            <button type="button" @click="submitVotes()" :disabled="voteLoading"
-                class="px-6 py-2.5 bg-ui-accent text-white text-white font-black text-xs rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer disabled:opacity-50 active:scale-95">
+        <div class="flex gap-2">
+            <button type="button" @click="closeVoteModal()" class="ui-btn ui-btn-ghost flex-1">Cancelar</button>
+            <button type="button" @click="submitVotes()" :disabled="voteLoading" class="ui-btn ui-btn-primary flex-[2]">
                 <i data-lucide="check" class="w-4 h-4" stroke-width="1.75"></i>
-                <span>Confirmar Meu Voto</span>
+                <span x-text="voteLoading ? 'Enviando…' : 'Confirmar voto'"></span>
             </button>
         </div>
-
     </div>
 </div>

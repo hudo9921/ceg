@@ -1,0 +1,21 @@
+{% comment %}
+"Sobre esta CEG" (decisão 2026-12-28): descrição, remessa/envio e quem organiza ficam num bloco que abre ao tocar, para
+os sets aparecerem logo na primeira tela do celular. No computador (≥ 1024 px) já vem aberto. As regras do GOM ficam
+fora (goms/partials/_gom_rules.html): o aceite do estreante não pode ficar escondido.
+{% endcomment %}
+<details class="ui-card ui-details" x-data x-init="if (window.matchMedia('(min-width: 1024px)').matches) $el.open = true">
+    <summary>
+        <span class="min-w-0">
+            <span class="flex items-center gap-2 font-semibold"><i data-lucide="info" class="w-4 h-4" stroke-width="1.75"></i>Sobre esta CEG</span>
+            {% if ceg.gom %}<span class="block ui-muted text-[13px] truncate">Organizado por {{ ceg.gom.name }}</span>{% endif %}
+        </span>
+        <i data-lucide="chevron-down" class="ui-chevron w-5 h-5" stroke-width="1.75"></i>
+    </summary>
+    <div class="px-4 sm:px-5 pb-5 space-y-4">
+        {% if ceg.description %}
+            <p class="m-0 text-[15px] leading-relaxed ui-muted whitespace-pre-line max-w-3xl">{{ ceg.description }}</p>
+        {% endif %}
+        {% include 'cegs/partials/_detail_header_shipping.html' %}
+        {% if ceg.gom %}{% include 'cegs/partials/_detail_gom_card.html' %}{% endif %}
+    </div>
+</details>

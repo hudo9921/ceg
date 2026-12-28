@@ -149,6 +149,19 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 - **Perda do celular:** `docker exec -it valcegs-web python manage.py reset_2fa <usuario>` (ou excluir o dispositivo TOTP no admin). Gerenciar códigos: `/admin/seguranca/2fa/`.
 - **Testes:** o runner do projeto (`apps.core.test_runner`) desliga o 2FA por padrão; testes de 2FA usam `@override_settings(STAFF_2FA_REQUIRED=True)`.
 
+## Reserva leve e aviso da abertura
+
+- Uma reserva de 1 vaga faz cerca de 13 consultas (antes 21); cada vaga a mais, cerca de 9. A conta da sessão é buscada
+  uma vez por pedido (`get_session_participant` guarda no request), as vagas do pedido vêm numa consulta só e o
+  `ClaimService` não recarrega a vaga depois do UPDATE.
+- **1 auditoria e 1 aviso por reserva:** o `Claim` criado pela reserva vem marcado (`_auditada_pela_reserva`) e o sinal
+  de rede de segurança não grava de novo; a auditoria vem da tentativa vencedora (`ClaimAttemptLog`). Claims criados
+  por outros caminhos continuam auditados pelo sinal.
+- **Aviso da abertura:** nos 10 minutos depois de `opens_at`, as reservas viram um aviso só para o GOM ("87 vagas
+  reservadas nos primeiros 10 minutos"), que vai somando (contagem no cache, `AuditService._resumo_da_abertura`).
+  Depois, um aviso por reserva ("Nova reserva: PC X"), sem o nome do joiner. Toda reserva continua na Auditoria.
+- Testes: `apps.cegs.tests_reserva_leve`.
+
 ## 🛡️ 8. Proteção de Dados Pessoais (LGPD)
 
 1. **Criptografia em repouso:** campos `EncryptedTextField` (hoje: `PacoteNacional.endereco_destinatario` e `cep_destinatario`) são gravados como `enc:v1:<token Fernet>`. Não é possível filtrar/buscar pelo conteúdo desses campos. A chave fica em `FIELD_ENCRYPTION_KEY` (separada da `SECRET_KEY`); perder a chave = perder os endereços.
@@ -293,8 +306,8 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
   quem é da equipe daquele GOM. Reserva de vaga e voto em enquete não (seriam centenas no segundo zero).
 - **Nunca** há aviso de CEG nova para quem segue grupo/integrante.
 - **Escolher o que receber** (no card, quando ligado; `apps/avisos/preferencias.py`, model `Preferencia`): só filtra o
-  push, a central do site recebe tudo. Joiner: Pagamentos, Caixas e envios, Mensagens do GOM, Repasses (todos ligados
-  por padrão); **importante** (set cancelado, Pix não recebido, exclusão de dados) não desliga. Cada aviso diz a sua
+  push, a central do site recebe tudo. Joiner: Pagamentos, Caixas e envios, Mensagens do GOM, Repasses, Lembretes (todos
+  ligados por padrão); **importante** (set cancelado, Pix não recebido, exclusão de dados) não desliga. Cada aviso diz a sua
   categoria (`ParticipantNotification.categoria`; vazio = pelo tipo, e o que não tem categoria conta como importante).
   Equipe: Pix avisado (`pag.confirmar`), Pedidos de envio (`envios.pacotes`), Repasses (`pedidos.editar`) e Mensagens
   (`mensagens.responder`, marcadas em `GOMNotification.metadata['categoria']`): cada um só vai para quem tem a
@@ -304,3 +317,24 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 - Service worker em `/sw.js` (só notificações, sem cache offline) e manifesto em `/manifest.webmanifest`
   (ícones em `static/img/app-icon-*.png`, gerados com Pillow).
 
+## Lembretes por push (`apps/avisos/lembretes.py`, 2026-12-28)
+
+- **Abertura (opt-in por CEG):** "Me avisa quando abrir" no cartão "Abre em" grava um `PedidoAvisoAbertura`. O push sai
+  1 h e 5 min antes (se a pessoa pediu com menos de 1 h, só o de 5 min). Funciona para CEG agendada e enquete.
+- **Prazo de pagamento (ligado para todos):** 5 dias e 1 dia antes do prazo do item, do frete (o da caixa vale sobre o da
+  CEG) e da taxa, só para quem ainda tem algo em aberto naquele prazo. Texto: "Pague até dd/mm às HH:MM" com o valor e
+  quantos itens. Desliga em Avisos, na categoria **Lembretes** (`apps/avisos/preferencias.py`).
+- **Só push** (o e-mail fica para os códigos de login). Cada lembrete é uma `ParticipantNotification` com `url` (o toque abre
+  a CEG ou a aba Pagar) e uma chave em `LembreteEnviado`, que impede repetir o mesmo aviso.
+- **Quem roda:** uma thread do servidor web (`apps/avisos/agendador.py`, iniciada no `wsgi.py`) a cada 60 s, com trava no
+  cache para só um processo trabalhar. `LEMBRETES_DESLIGADOS=1` desliga; `python manage.py enviar_lembretes` roda uma vez.
+- Nada é automático em nome do GOM: os lembretes só avisam o joiner, não mudam vaga nem cobrança.
+
+## Resultado do Segundo Zero (`BulkClaimView`, 2026-12-28)
+
+- A resposta traz, por vaga, `image` (miniatura do item) e, no resumo, `total_garantido` e `pode_pagar`.
+- `pode_pagar` só é verdadeiro quando a CEG tem chave Pix do item e o GOM preencheu nome de quem recebe e cidade (o
+  mínimo para gerar o Pix com QR). Sem isso a folha não mostra "Pagar agora", e sim que o pagamento aparece em Pagar
+  quando o GOM liberar.
+- Falha inesperada numa vaga vira "Não conseguimos reservar agora. Toque de novo; se continuar, avise o GOM." e o erro
+  vai para o log (`logger.exception`), nunca para a tela.

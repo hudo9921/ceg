@@ -286,6 +286,7 @@ Aprovado no protótipo (artboards "P2b" no canvas do redesign). Regras:
 - **Ferramentas da equipe:** todas numa linha `ui-well` ("Equipe do GOM") abaixo do hero, em vez de espalhadas.
 - **Home:** título "CEGs" + banner da plataforma → "Abrindo em breve" (`ui-rail`, contagem por card) → "Abertas agora" (busca, "Filtros" recolhidos, chips de grupo e um trilho por grupo com cards `ui-card` 16:10 e barra de reservas).
 - **Acessibilidade:** alvos de toque ≥ 44 px, `aria-pressed` nos chips e cards, `role="switch"` no interruptor, `role="timer"` nas contagens, rótulos em botões só com ícone.
+- **Celular (2026-12-28):** o topo encolhe para os sets aparecerem cedo (hero 200 px, fatos em 3 colunas); descrição, remessa e GOM ficam em "Sobre esta CEG" (recolhido). As regras do GOM continuam à vista.
 
 ## Cor da marca do GOM (C4)
 
@@ -327,3 +328,11 @@ com o campo `.ui-bare`, que fica fora da regra de inputs do modo escuro em `base
 
 ### Marca no topo
 `components/_marca.html` (barra lateral e barra superior): nome da plataforma, **CegManager**, por padrão; em páginas de um GOM só (`brand_gom`: página pública, CEG, caixa e painel do GOM) mostra o nome do GOM e leva à página dele.
+
+## Rodada de lançamento (2026-12-28)
+- **Anel de foco no site todo:** `:focus-visible` com `--ui-focus` em links, botões, campos e `summary` (antes só dentro de `.ui-page`, e a barra lateral, o topo e as folhas ficavam sem).
+- **Área de toque:** com `pointer: coarse`, `ui-btn-sm` e `ui-chip` (36 px visíveis) ganham uma área invisível até 44 px.
+- **Contraste conferido** (WCAG 4,5:1 texto normal, 3:1 texto grande) nos dois temas em Início, CEG, enquete, Vitrine, Repasses, Entrar e Minha conta. O único problema (texto branco fixo no topo da enquete, 1,04:1 no claro) foi refeito em `ui-*`. Tokens do escuro: `--ui-muted` 6,5–7,6:1, `--ui-danger` 5,7–6,6:1.
+- **Esqueleto do photocard:** brilho que passa no bolso (`ui-esqueleto`, 1,3 s, parado com "reduzir movimento") até a foto carregar ou falhar.
+- **Movimento novo (só como resposta, nunca entre a pessoa e o botão de compra):** código do login (barras acendem, campo treme uma vez no erro), repasse pedido (carimbo + brilho no card), Vitrine (mesma entrada de grade da CEG) e Minha coleção (entrada curta ao trocar de grupo, `ui-entra`).
+- **Erros acionáveis:** a falha da reserva aparece na própria barra de compra (sem `alert()`), diz o que fazer ("Toque de novo em Pegar") e nunca mostra o texto interno do erro.

@@ -1,4 +1,8 @@
-{% comment %}Resultado do "Pegar meus X": o que foi garantido, lista de espera e o que perdeu, com o Pix para pagar.{% endcomment %}
+{% comment %}
+Resultado do "Pegar meus X" (decisão 2026-12-28): cada vaga com foto e o que aconteceu (garantido, lista de espera,
+não foi dessa vez), o total garantido e "Pagar agora" só se o GOM já configurou o Pix com QR (summary.pode_pagar).
+Sem isso, explica que o pagamento aparece em Pagar quando o GOM liberar. Nada aqui atrasa o botão de compra.
+{% endcomment %}
 <div x-show="claimResultOpen" x-cloak class="ui-scrim flex items-end sm:items-center justify-center p-0 sm:p-4"
      @keydown.escape.window="claimResultOpen = false">
     <div class="ui-sheet sm:!rounded-ui-card w-full sm:max-w-md space-y-4" role="dialog" aria-modal="true" aria-labelledby="claim-result-title"
@@ -7,39 +11,48 @@
             <div>
                 <p class="ui-label m-0">Resultado da reserva</p>
                 <h2 id="claim-result-title" class="ui-disp ui-chrome text-2xl mt-1 mb-0" x-text="claimHeadline()"></h2>
+                <p class="m-0 mt-1 text-[13px] ui-muted" x-show="claimSummary && claimSummary.succeeded > 0">
+                    Total garantido: <b class="ui-mono" x-text="'R$ ' + (claimSummary?.total_garantido || '0.00').replace('.', ',')"></b>
+                </p>
             </div>
             <button type="button" class="ui-icon-btn" aria-label="Fechar" @click="claimResultOpen = false">
                 <i data-lucide="x" class="w-5 h-5" stroke-width="1.75"></i>
             </button>
         </div>
 
-        <ul class="list-none m-0 p-0 space-y-2 max-h-[40vh] overflow-y-auto">
+        <ul class="list-none m-0 p-0 space-y-2 max-h-[46vh] overflow-y-auto">
             <template x-for="(r, i) in claimResults" :key="i">
-                <li class="ui-well px-3 py-2.5 flex items-center justify-between gap-3">
-                    <span class="min-w-0">
-                        <span class="block text-sm font-semibold truncate" x-text="r.item_name || r.name"></span>
-                        <span class="block text-[12px] ui-muted truncate" x-show="!r.success && !r.is_waiting_list" x-text="r.message"></span>
+                <li class="ui-well p-2 pr-3 flex items-center gap-3" :class="!r.success && !r.is_waiting_list ? 'opacity-70' : ''">
+                    <span class="ui-pc !w-11 shrink-0" aria-hidden="true">
+                        <template x-if="r.image"><img :src="r.image" alt="" loading="lazy" decoding="async"></template>
+                        <template x-if="!r.image"><span class="ui-pc-empty ui-disp text-base" x-text="(r.item_name || r.name || '?').slice(0, 1).toUpperCase()"></span></template>
                     </span>
-                    <span class="ui-status shrink-0"
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-sm font-semibold truncate" x-text="r.item_name || r.name"></span>
+                        <span class="block text-[12px] ui-muted truncate" x-show="r.success && r.set_number" x-text="'Set ' + r.set_number"></span>
+                        <span class="block text-[12px] ui-muted truncate" x-show="!r.success && !r.is_waiting_list" x-text="r.message"></span>
+                        <span class="block text-[12px] ui-muted" x-show="r.is_waiting_list">Se alguém desistir, a vaga é sua.</span>
+                    </span>
+                    <span class="ui-status shrink-0 text-[13px]"
                           :class="r.success ? 'ui-ok' : (r.is_waiting_list ? 'ui-warn' : 'ui-danger')"
-                          x-text="r.success ? 'Garantido' : (r.is_waiting_list ? ('Lista de espera #' + r.position) : 'Não foi dessa vez')"></span>
+                          x-text="r.success ? 'Garantido' : (r.is_waiting_list ? ('Espera #' + r.position) : 'Perdeu')"></span>
                 </li>
             </template>
         </ul>
 
-        <div class="space-y-2" x-show="claimSummary && claimSummary.succeeded > 0">
-            <p class="m-0 text-[13px] ui-muted">Pague o item para confirmar sua reserva. Chave Pix deste GOM:</p>
-            <div class="ui-well px-3 py-2.5 flex items-center gap-2">
-                <span class="ui-mono text-[13px] flex-1 min-w-0 truncate" x-text="claimSummary?.pix_key || 'Chave ainda não cadastrada'"></span>
-                <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" x-show="claimSummary?.pix_key"
-                        @click="navigator.clipboard.writeText(claimSummary?.pix_key); pixCopied = true; setTimeout(() => pixCopied = false, 2000)"
-                        x-text="pixCopied ? 'Copiado!' : 'Copiar'"></button>
+        <template x-if="claimSummary && claimSummary.succeeded > 0">
+            <div class="space-y-2">
+                <a x-show="claimSummary.pode_pagar" href="{% url 'my_claims' %}?tab=pagar#pagar" class="ui-btn ui-btn-primary w-full no-underline">
+                    <i data-lucide="qr-code" class="w-4 h-4" stroke-width="1.75"></i><span>Pagar agora</span>
+                </a>
+                <p x-show="!claimSummary.pode_pagar" class="m-0 text-[13px] ui-muted">
+                    Quando {{ ceg.gom.name }} liberar o pagamento, ele aparece em <b>Pagar</b>, com o Pix no valor certo.
+                </p>
+                <a x-show="!claimSummary.pode_pagar" href="{% url 'my_claims' %}?tab=itens" class="ui-btn ui-btn-ghost w-full no-underline">
+                    <i data-lucide="package" class="w-4 h-4" stroke-width="1.75"></i><span>Ver meus itens</span>
+                </a>
             </div>
-            <a href="{% url 'my_claims' %}?tab=pagar#pagar" class="ui-btn ui-btn-primary w-full">
-                <i data-lucide="wallet" class="w-4 h-4" stroke-width="1.75"></i>
-                <span>Ver tudo o que devo</span>
-            </a>
-        </div>
+        </template>
 
         <button type="button" class="ui-btn ui-btn-ghost w-full" @click="claimResultOpen = false"
                 x-text="$store.claimSelection.slots.length ? 'Tentar outros itens' : 'Continuar vendo'"></button>

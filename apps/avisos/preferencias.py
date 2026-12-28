@@ -1,7 +1,7 @@
 """
 O que cada um quer receber no celular (push). A central de avisos do site recebe tudo sempre; isto só filtra o push.
 
-Joiner: 4 grupos, todos ligados por padrão. "Importante" (set cancelado, Pix não recebido, pedido de exclusão de
+Joiner: 5 grupos, todos ligados por padrão. "Importante" (set cancelado, Pix não recebido, pedido de exclusão de
 dados) não pode ser desligado: mexe com o dinheiro ou o item do joiner.
 Equipe do GOM: cada tipo de aviso só vai para quem tem a permissão daquela área (ex.: Pix avisado só para quem
 confirma pagamentos) e, por cima disso, cada um pode desligar o que não quer.
@@ -11,6 +11,7 @@ JOINER = [
     ('envios', 'Caixas e envios', 'Cada etapa da caixa, pacote enviado e entregue'),
     ('mensagens', 'Mensagens do GOM', 'Respostas nas conversas'),
     ('repasses', 'Repasses', 'Pedidos de repasse e quando o GOM aprova ou recusa'),
+    ('lembretes', 'Lembretes', 'Prazo de pagamento (5 dias e 1 dia antes) e abertura das CEGs que você pediu'),
 ]
 IMPORTANTE = 'importante'
 TEXTO_IMPORTANTE = 'Set cancelado e Pix não recebido sempre chegam: mexem com o seu dinheiro ou o seu item.'

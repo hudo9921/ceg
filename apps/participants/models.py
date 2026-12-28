@@ -541,6 +541,8 @@ class ParticipantNotification(models.Model):
     read_at = models.DateTimeField('Lida em', null=True, blank=True)
     # Grupo do aviso para as preferências de push (apps/avisos/preferencias.py). Vazio = segue o tipo.
     categoria = models.CharField('Categoria', max_length=20, blank=True, default='')
+    # Para onde o toque leva (ex.: a CEG que vai abrir). Vazio = segue o tipo/categoria (apps/avisos/signals.py).
+    url = models.CharField('Link', max_length=300, blank=True, default='')
 
     class Meta:
         verbose_name = 'Notificação de Participante'

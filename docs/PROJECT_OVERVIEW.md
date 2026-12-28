@@ -144,6 +144,12 @@ chmod +x scripts/migrate_from_neon.sh
   com item; Analytics e Alocador só os que têm CEG do GOM. Teste de número fixo de consultas em `tests_vitrine`.
 - **Caddy comprime o HTML** (`encode zstd gzip`). O Caddyfile é montado como arquivo, então o `deploy.sh` reinicia o
   Caddy quando o conteúdo muda.
+- **Reserva leve:** uma reserva de 1 vaga faz 13 consultas (eram 21): conta da sessão guardada no pedido, vagas lidas
+  numa consulta só, auditoria gravada uma vez. Aviso de reservas para a equipe: um resumo por abertura (10 min) em vez de
+  um por vaga. Teste: `apps.cegs.tests_reserva_leve`.
+- **Lembretes sem processo extra:** `apps/avisos/agendador.py` roda numa thread do próprio servidor web (iniciada no
+  `wsgi.py`, então não roda em `manage.py` nem nos testes), a cada 60 s, com trava no Redis. `LEMBRETES_DESLIGADOS=1`
+  desliga; `python manage.py enviar_lembretes` roda à mão.
 - **Servidor:** `vm.swappiness=10` em `/etc/sysctl.d/99-valcegs.conf` (mantém o app na RAM em vez de cache de disco);
   fwupd, ModemManager e udisks2 desligados.
 

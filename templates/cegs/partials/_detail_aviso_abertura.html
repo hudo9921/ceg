@@ -1,0 +1,32 @@
+{% comment %}
+Dentro do cartão "Abre em": "Me avisa quando abrir" (push 1 h e 5 min antes, só para quem tocar; apps/avisos/lembretes.py)
+e "Pôr na agenda" (.ics com alarme). Sem push ativo neste aparelho, avisa onde ligar: senão o aviso não chega.
+{% endcomment %}
+{% if ceg.opens_at %}
+<div class="mt-3 flex flex-wrap items-center gap-2"
+     x-data="{ ligado: {{ aviso_abertura|yesno:'true,false' }}, semPush: false, ocupado: false,
+               async alternar() {
+                   if (this.ocupado) return; this.ocupado = true;
+                   try {
+                       const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '{{ csrf_token }}';
+                       const res = await fetch('{% url "aviso_abertura" slug=ceg.slug %}', { method: 'POST', headers: { 'X-CSRFToken': csrf } });
+                       const data = await res.json();
+                       if (data.requires_auth) { window.location = '{% url "login_otp" %}?next=' + encodeURIComponent(location.pathname); return; }
+                       if (data.success) { this.ligado = data.ligado; this.semPush = data.ligado && !data.tem_push; }
+                   } finally { this.ocupado = false; }
+               } }">
+    <button type="button" class="ui-btn ui-btn-sm" :class="ligado ? 'ui-btn-primary' : 'ui-btn-ghost'" @click="alternar()"
+            :aria-pressed="ligado.toString()" :disabled="ocupado">
+        <i data-lucide="bell" class="w-4 h-4" stroke-width="1.75"></i>
+        <span x-text="ligado ? 'Vou te avisar' : 'Me avisa quando abrir'">Me avisa quando abrir</span>
+    </button>
+    <a href="{% url 'agenda_ics' slug=ceg.slug %}" class="ui-btn ui-btn-ghost ui-btn-sm no-underline">
+        <i data-lucide="calendar-plus" class="w-4 h-4" stroke-width="1.75"></i><span>Pôr na agenda</span>
+    </a>
+    <p x-show="ligado && !semPush" x-cloak class="m-0 w-full text-[13px] opacity-75">Aviso 1 hora e 5 minutos antes, no celular.</p>
+    <p x-show="semPush" x-cloak class="m-0 w-full text-[13px]">
+        Para o aviso chegar, ative as notificações neste aparelho:
+        <a href="{% url 'ajuda_notificacoes' %}" class="font-semibold text-ui-accent-text">ativar avisos</a>.
+    </p>
+</div>
+{% endif %}

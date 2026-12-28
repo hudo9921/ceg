@@ -57,7 +57,7 @@ class LoginView(View):
             if not ok:
                 messages.error(request, msg)
                 return render(request, self.template, {'email': normalizar_email(email), 'step': 'verify',
-                                                       'next_url': next_url})
+                                                       'next_url': next_url, 'codigo_errado': True})
             request.session.pop(DEV_CODE_KEY, None)
             login_participant(request, participant)
             if not cadastro_completo(participant):

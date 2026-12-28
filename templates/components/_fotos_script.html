@@ -1,0 +1,36 @@
+{% comment %}
+Fotos do site todo (incluído no <head> do base.html):
+1. Miniatura ausente (|thumb): volta para a imagem original (data-full) antes de qualquer handler de erro da página.
+   Se a original também falhar, o handler da página roda.
+2. Esqueleto: enquanto a foto de um photocard (.ui-pc) não chega, o bolso mostra um brilho que passa (ui.css,
+   .ui-pc:not(.is-carregada)). Quando a foto carrega ou falha de vez, o bolso ganha .is-carregada e o brilho para.
+{% endcomment %}
+<script>
+    (function () {
+        function pronta(img) {
+            var pc = img.parentElement && img.parentElement.closest('.ui-pc');
+            if (pc) pc.classList.add('is-carregada');
+        }
+        document.addEventListener('error', function (e) {
+            var img = e.target;
+            if (!img || img.tagName !== 'IMG') return;
+            if (img.dataset.full && img.getAttribute('src') !== img.dataset.full) {
+                e.stopImmediatePropagation();
+                img.src = img.dataset.full;
+                return;
+            }
+            pronta(img);
+        }, true);
+        document.addEventListener('load', function (e) {
+            if (e.target && e.target.tagName === 'IMG') pronta(e.target);
+        }, true);
+        // Fotos que já estavam no cache antes deste script ver o evento, e as que o Alpine cria depois.
+        function varrer() {
+            document.querySelectorAll('.ui-pc:not(.is-carregada) img').forEach(function (img) {
+                if (img.complete) pronta(img);
+            });
+        }
+        document.addEventListener('DOMContentLoaded', varrer);
+        document.addEventListener('alpine:initialized', function () { setTimeout(varrer, 60); });
+    })();
+</script>

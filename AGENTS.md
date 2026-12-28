@@ -29,6 +29,7 @@ python manage.py test apps.cegs.tests_crop_studio
 python manage.py test apps.goms.tests_pix           # chaves Pix padrão do GOM e hierarquia
 python manage.py test apps.cegs.tests.UpdateCEGViewTests
 python manage.py test apps.cegs.tests_consultas      # páginas do painel sem consultas repetidas nem catálogo inteiro
+python manage.py test apps.cegs.tests_reserva_leve   # reserva com poucas consultas, aviso resumido da abertura, resultado com Pagar agora
 
 # 3. Testes de Caixas / Logística / Vitrine (< 8s)
 python manage.py test apps.cegs.tests_caixas.CaixaModelAndCascadeTests
@@ -47,6 +48,8 @@ python manage.py test apps.participants.tests_nick  # nick#tag: regras, conta an
 python manage.py test apps.participants.tests_vazamento  # ninguém alcança dado de outro joiner; rota nova com id entra em ROTAS_COM_DONO
 python manage.py test apps.core.tests_two_factor   # 2FA do backoffice
 python manage.py test apps.goms                    # GOMs, equipe, convites e isolamento entre GOMs (< 12s)
+python manage.py test apps.avisos                  # push, preferências e lembretes (abertura 1 h/5 min, prazo 5 d/1 d)
+python manage.py test apps.participants.tests_instalar  # cartão Instalar app só depois da 1ª reserva
 
 # 7. Matriz de Permissões de todas as rotas (< 2s) — rode ao criar/alterar views
 python manage.py test apps.core

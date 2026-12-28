@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import abertura_views, views
 
 urlpatterns = [
     path('sw.js', views.service_worker, name='service_worker'),
@@ -11,4 +11,5 @@ urlpatterns = [
     path('push/cancelar/', views.cancelar, name='push_cancelar'),
     path('push/testar/', views.testar, name='push_testar'),
     path('push/preferencias/', views.preferencias, name='push_preferencias'),
+    path('ceg/<slug:slug>/avisar-abertura/', abertura_views.alternar, name='aviso_abertura'),
 ]
