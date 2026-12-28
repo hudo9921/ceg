@@ -261,6 +261,7 @@ class CEGDetailView(View):
         manage = can_manage(request, ceg)
         if not ceg.gom.is_active and not manage:  # GOM arquivado/desativado: só a equipe dele vê
             raise Http404
+        sessao_id = request.session.get('participant_id')
 
         now = timezone.now()
         if ceg.status == CEG.Status.SCHEDULED and ceg.opens_at and ceg.opens_at <= now:
@@ -329,10 +330,11 @@ class CEGDetailView(View):
                     'frete_inter': float(s.frete_inter) if s.frete_inter is not None else None,
                     'taxa_aduaneira': float(s.taxa_aduaneira) if s.taxa_aduaneira is not None else None,
                     'claimed_by_id': s.claimed_by_id if manage else None,
-                    'claimed_by_name': s.claimed_by.display_name if s.claimed_by else '',
+                    # Quem reservou só aparece para a equipe do GOM e para a própria pessoa (privacidade).
+                    'claimed_by_name': s.claimed_by.display_name if (s.claimed_by and (manage or s.claimed_by_id == sessao_id)) else '',
                     # Contato do joiner só para a equipe do GOM (a página é pública).
                     'claimed_by_whatsapp': s.claimed_by.whatsapp if (manage and s.claimed_by) else '',
-                    'claimed_by_social': s.claimed_by.social_handle if s.claimed_by else '',
+                    'claimed_by_social': s.claimed_by.social_handle if (s.claimed_by and (manage or s.claimed_by_id == sessao_id)) else '',
                 })
             avulso_items_data.append({
                 'id': idef.id,
@@ -406,8 +408,8 @@ class CEGDetailView(View):
                 logged_participant = Participant.objects.get(id=participant_id)
             except Participant.DoesNotExist:
                 request.session.pop('participant_id', None)
-        if not logged_participant and request.user.is_authenticated:
-            logged_participant = Participant.objects.filter(username=request.user.username).first()
+        # Conta da equipe não vira joiner pelo apelido: um joiner poderia escolher o mesmo apelido e ter
+        # nome e telefone mostrados a outra pessoa. A equipe escolhe a conta do joiner no próprio formulário.
 
         prefilled_name = ''
         prefilled_whatsapp = ''

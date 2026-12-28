@@ -103,6 +103,10 @@
                             <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 {% if ceg.viable_sets_count > 0 and forloop.counter <= ceg.viable_sets_count %} bg-emerald-100 text-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 {% else %} bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 {% endif %}">
                                 {{ forloop.counter }}º
                             </span>
+                            {% if not is_gom_staff %}
+                            {# Fila pública sem nomes: cada pessoa só reconhece o próprio voto (privacidade). #}
+                            <span class="font-bold truncate text-xs">{% if logged_participant and vote.participant_id == logged_participant.id %}Você{% else %}Joiner{% endif %}</span>
+                            {% else %}
                             <span class="font-bold truncate text-xs" title="{{ vote.participant.name }}">
                                 {{ vote.participant.name }}
                                 {% if vote.participant.social_handle %}
@@ -111,6 +115,7 @@
                                 <span class="text-[10px] font-normal ui-muted">({{ vote.participant.username }})</span>
                                 {% endif %}
                             </span>
+                            {% endif %}
                         </div>
 
                         {% if vote.is_converted and vote.converted_slot %}
@@ -129,7 +134,7 @@
                             <i data-lucide="clock" class="w-3 h-3 text-slate-400" stroke-width="1.75"></i>
                             <span>{{ vote.formatted_created_at }}</span>
                         </span>
-                        {% if vote.masked_whatsapp %}
+                        {% if vote.masked_whatsapp and is_gom_staff %}
                         <span class="ui-muted text-[9px]">{{ vote.masked_whatsapp }}</span>
                         {% endif %}
                     </div>

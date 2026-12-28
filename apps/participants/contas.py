@@ -55,8 +55,11 @@ def conta_da_reserva(participant, telefone, erro=ValueError):
     """Serviços de reserva/voto: usam a conta recebida; sem ela, a conta deste telefone. Nunca criam conta."""
     if participant is not None:
         return participant
-    numero = clean_phone_number(telefone or '')
-    achado = Participant.objects.filter(whatsapp=numero).order_by('id').first() if numero else None
-    if achado is None:
+    # Mesmo critério da busca da equipe: só contas ativas (com e-mail) e nunca "a primeira" quando há mais de uma,
+    # porque o telefone não é verificado e pode repetir.
+    contas = contas_por_telefone(telefone)
+    if not contas:
         raise erro(SEM_CONTA)
-    return achado
+    if len(contas) > 1:
+        raise erro(VARIAS_CONTAS)
+    return contas[0]
