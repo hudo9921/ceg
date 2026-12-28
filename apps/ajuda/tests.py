@@ -13,7 +13,7 @@ User = get_user_model()
 class ComoFuncionaTests(TestCase):
     def test_publica_com_passos_termos_e_perguntas_e_ligada_no_rodape(self):
         res = self.client.get('/como-funciona/')
-        for trecho in ('Passo a passo', 'Segundo Zero', 'Minha caixinha', 'Repasse', 'Posso cancelar uma reserva?'):
+        for trecho in ('Passo a passo', 'Claim', 'Minha caixinha', 'Repasse', 'Posso cancelar uma reserva?'):
             self.assertContains(res, trecho)
         self.assertContains(self.client.get('/'), '/como-funciona/')
         self.assertContains(self.client.get('/me/login/'), '/como-funciona/')
