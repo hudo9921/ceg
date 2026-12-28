@@ -54,6 +54,15 @@ class ProjectTestRunner(DiscoverRunner):
 
 
 def _legacy_staff_joins_valcegs(sender, instance, created, **kwargs):
+    # Toda conta da equipe precisa de e-mail e do aceite dos Termos (apps/goms/equipe_legal.py). Fixtures já nascem
+    # com os dois; os testes do aceite (apps/goms/tests_equipe_legal.py) apagam.
+    if created:
+        from apps.core.legal import VERSAO
+        from apps.goms.models import AceiteTermosEquipe
+        if not instance.email:
+            instance.email = f'equipe{instance.pk}@teste.local'
+            type(instance).objects.filter(pk=instance.pk).update(email=instance.email)
+        AceiteTermosEquipe.objects.get_or_create(user=instance, defaults={'versao': VERSAO, 'aceito_em': instance.date_joined})
     if not (instance.is_staff and not instance.is_superuser):
         return
     from apps.goms.models import Gom, GomMembership

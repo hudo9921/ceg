@@ -1,0 +1,23 @@
+{% extends 'core/two_factor/_layout.html' %}
+{% comment %}Senha nova pelo link do e-mail (apps/goms/equipe_legal.NovaSenhaView). O autenticador continua pedido depois.{% endcomment %}
+{% block title %}Senha nova — Painel{% endblock %}
+{% block heading %}{% if validlink %}Crie a senha nova{% else %}Link vencido{% endif %}{% endblock %}
+{% block lead %}{% if validlink %}Depois você entra com ela e o código do aplicativo autenticador, como sempre.{% else %}Este link já foi usado ou passou de 1 hora. Peça outro.{% endif %}{% endblock %}
+
+{% block body %}
+{% if validlink %}
+<form method="post" class="space-y-4">
+    {% csrf_token %}
+    {% for field in form %}
+    <label for="{{ field.id_for_label }}" class="block space-y-1.5">
+        <span class="ui-label">{{ field.label }}</span>
+        {{ field }}
+        {% if field.errors %}<span class="block text-[13px] ui-danger">{{ field.errors|join:" " }}</span>{% endif %}
+    </label>
+    {% endfor %}
+    <button type="submit" class="ui-btn ui-btn-primary w-full">Salvar senha</button>
+</form>
+{% else %}
+<a href="{% url 'equipe_senha_pedir' %}" class="ui-btn ui-btn-primary w-full">Pedir outro link</a>
+{% endif %}
+{% endblock %}

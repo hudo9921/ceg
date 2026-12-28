@@ -15,5 +15,6 @@
     <input type="hidden" name="next" value="{{ next }}">
     <button type="submit" class="ui-btn ui-btn-primary w-full">Entrar</button>
 </form>
+<a href="{% url 'equipe_senha_pedir' %}" class="block text-center text-sm underline">Esqueci a senha</a>
 <a href="{% url 'login_otp' %}" class="block text-center ui-muted text-sm hover:underline">Sou joiner: entrar com o e-mail</a>
 {% endblock %}

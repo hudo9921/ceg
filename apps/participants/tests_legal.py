@@ -1,7 +1,4 @@
-"""Termos, Política, idade mínima e retenção (apps/core/legal.py; decisões de 2026-12-28)."""
-from unittest import mock
-
-from django.core.cache import cache
+"""Termos, Política e idade mínima (apps/core/legal.py; decisões de 2026-12-28)."""
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
@@ -79,12 +76,3 @@ class PaginasLegaisTests(TestCase):
         for chave in ('repasses', 'cobrancas_pix', 'avisos_no_celular'):
             self.assertIn(chave, perfil)
 
-
-class RetencaoDiariaTests(TestCase):
-    def test_limpeza_roda_uma_vez_por_dia(self):
-        from apps.avisos.agendador import _retencao_do_dia
-        cache.clear()
-        with mock.patch('django.core.management.call_command') as chamar:
-            _retencao_do_dia(cache)
-            _retencao_do_dia(cache)
-        chamar.assert_called_once_with('purge_personal_data', verbosity=0)

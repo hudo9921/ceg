@@ -1,0 +1,29 @@
+{% extends 'core/two_factor/_layout.html' %}
+{% comment %}
+Equipe da GOM antes de abrir o painel (apps/goms/equipe_legal.py): e-mail para recuperar a senha e aceite da versão
+atual dos Termos e da Política. Aparece uma vez por versão.
+{% endcomment %}
+{% block title %}Termos de uso — Painel{% endblock %}
+{% block heading %}Antes de continuar{% endblock %}
+{% block lead %}Criamos os Termos de uso, com o que cada GOM se compromete a fazer com os dados dos joiners, e um jeito de recuperar a senha pelo e-mail.{% endblock %}
+
+{% block body %}
+<form method="post" class="space-y-4">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="{{ form.email.id_for_label }}" class="block space-y-1.5">
+        <span class="ui-label">E-mail</span>
+        {{ form.email }}
+        {% if form.email.errors %}<span class="block text-[13px] ui-danger">{{ form.email.errors|join:" " }}</span>
+        {% else %}<span class="block ui-muted text-[13px]">{{ form.email.help_text }}</span>{% endif %}
+    </label>
+    <label for="{{ form.termos.id_for_label }}" class="flex items-start gap-3 cursor-pointer">
+        {{ form.termos }}
+        <span class="text-sm">Li e aceito os <a href="{% url 'termos' %}" target="_blank" class="underline font-semibold">Termos de uso</a>
+            (inclusive o que a GOM se compromete a fazer com os dados dos joiners) e a
+            <a href="{% url 'privacy_policy' %}" target="_blank" class="underline font-semibold">Política de privacidade</a>.</span>
+    </label>
+    {% if form.termos.errors %}<span class="block text-[13px] ui-danger">{{ form.termos.errors|join:" " }}</span>{% endif %}
+    <button type="submit" class="ui-btn ui-btn-primary w-full">Salvar e continuar</button>
+</form>
+{% endblock %}
