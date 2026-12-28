@@ -81,7 +81,8 @@ body.ui-page {
     color: var(--ui-text);
     font-family: var(--ui-font-body);
 }
-.ui-page :focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+/* Anel de foco no site todo (barra lateral, topo, folhas e modais ficam fora de .ui-page). Só aparece no teclado. */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 
 /* ------------------------------------------------------------- tipografia */
 .ui-disp { font-family: var(--ui-font-display); font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
@@ -389,3 +390,9 @@ html.dark .ui-entra { transition-duration: .35s; transition-timing-function: cub
     background-size: 220% 100%; animation: ui-esqueleto 1.3s linear infinite; }
 @keyframes ui-esqueleto { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 @media (prefers-reduced-motion: reduce) { .ui-pc:not(.is-carregada):has(> img)::before { animation: none; } }
+
+/* Toque (celular): botão pequeno e chip têm 36 px de altura visível, mas a área de toque chega a 44 px. */
+@media (pointer: coarse) {
+    .ui-btn-sm, .ui-chip { position: relative; }
+    .ui-btn-sm::before, .ui-chip::before { content: ''; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+}
