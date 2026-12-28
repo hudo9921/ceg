@@ -80,6 +80,7 @@
 - [x] Conta da equipe não "vira" o joiner de mesmo apelido na página da CEG (antes, nome e telefone do joiner apareciam no formulário).
 - [x] Telefone não é identidade: buscas por telefone só consideram contas com e-mail e recusam quando há mais de uma (`apps/participants/contas.py`); o log de auditoria só liga a uma conta única.
 - [x] Teste `apps.participants.tests_vazamento`: um joiner tenta cada rota com id de outro joiner (endereço, aviso, pacote, Pix, mensagem, reserva da vitrine, repasse) e precisa receber "não encontrado" sem nada mudar. Rota nova de joiner com id na URL entra em `ROTAS_COM_DONO`.
+- [x] Repasse público mostra quem está repassando (o @ ou o apelido, nunca telefone) só para quem entrou no site: a pessoa escolheu anunciar e quem quer a vaga precisa combinar com ela. O formulário avisa isso antes de anunciar.
 - [ ] Repasse "para um telefone": trocar pelo nick#tag escolhido pela pessoa (o telefone não é verificado).
 
 ## Depois deste plano
