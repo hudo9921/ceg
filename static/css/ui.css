@@ -382,3 +382,10 @@ html.dark .ui-entra { transition-duration: .35s; transition-timing-function: cub
 .ui-entra-de { opacity: 0; transform: translateY(14px); }
 .ui-entra-para { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .ui-entra, .ui-pedido .ui-pedido-stamp, .ui-pedido::after { transition: none; animation: none; } }
+
+/* Esqueleto do photocard (components/_fotos_script.html): um brilho passa no bolso até a foto chegar. */
+.ui-pc:not(.is-carregada):has(> img)::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--ui-text) 7%, transparent) 50%, transparent 70%);
+    background-size: 220% 100%; animation: ui-esqueleto 1.3s linear infinite; }
+@keyframes ui-esqueleto { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .ui-pc:not(.is-carregada):has(> img)::before { animation: none; } }

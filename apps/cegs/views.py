@@ -695,9 +695,10 @@ class ClaimSlotView(View):
                 return JsonResponse({'success': False, 'message': err_msg}, status=400)
             messages.error(request, err_msg)
             return redirect('ceg_detail', slug=ceg.slug)
-        except Exception as e:
-            import traceback
-            err_msg = f"Erro inesperado ao processar reserva: {e}"
+        except Exception:
+            # O texto do erro interno vai para o log, não para a tela do joiner.
+            logger.exception('Falha inesperada na reserva da CEG %s', ceg.pk)
+            err_msg = "Não conseguimos reservar agora. Toque de novo; se continuar, avise o GOM."
             if is_ajax:
                 return JsonResponse({'success': False, 'message': err_msg}, status=500)
             messages.error(request, err_msg)
@@ -851,14 +852,15 @@ class BulkClaimView(View):
                     'result': 'FAILED',
                 })
 
-            except Exception as e:
+            except Exception:
+                logger.exception('Falha inesperada ao reservar a vaga %s da CEG %s', slot_id, ceg.pk)
                 results.append({
                     'slot_id': slot_id,
                     'item_name': item_name,
                     'set_number': set_number,
                     'success': False,
                     'is_waiting_list': False,
-                    'message': f"Erro inesperado: {e}",
+                    'message': "Não conseguimos reservar agora. Toque de novo; se continuar, avise o GOM.",
                     'result': 'ERROR',
                 })
 
@@ -929,7 +931,8 @@ class BulkClaimView(View):
                     'message': str(e),
                     'result': 'FAILED',
                 })
-            except Exception as e:
+            except Exception:
+                logger.exception('Falha inesperada ao reservar avulso %s da CEG %s', idef.pk, ceg.pk)
                 results.append({
                     'slot_id': None,
                     'item_name': idef.name,
@@ -937,7 +940,7 @@ class BulkClaimView(View):
                     'set_number': 'Avulso',
                     'success': False,
                     'is_waiting_list': False,
-                    'message': f"Erro inesperado: {e}",
+                    'message': "Não conseguimos reservar agora. Toque de novo; se continuar, avise o GOM.",
                     'result': 'ERROR',
                 })
 
