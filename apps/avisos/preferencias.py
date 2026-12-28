@@ -11,6 +11,7 @@ JOINER = [
     ('envios', 'Caixas e envios', 'Cada etapa da caixa, pacote enviado e entregue'),
     ('mensagens', 'Mensagens do GOM', 'Respostas nas conversas'),
     ('repasses', 'Repasses', 'Pedidos de repasse e quando o GOM aprova ou recusa'),
+    ('comunicados', 'Comunicados do GOM', 'O que a GOM avisa para quem está numa CEG ou caixa sua'),
     ('lembretes', 'Lembretes', 'Prazo de pagamento (5 dias e 1 dia antes) e abertura das CEGs que você pediu'),
 ]
 IMPORTANTE = 'importante'

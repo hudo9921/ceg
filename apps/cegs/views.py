@@ -129,7 +129,11 @@ class HomeView(View):
         # Seguir (apps/participants/seguindo.py): quem o joiner segue vem primeiro e ganha o trilho "Para você".
         from apps.participants.seguindo import marcar, preferencias
         from apps.participants.session_auth import get_session_participant
-        prefs = preferencias(get_session_participant(request))
+        joiner = get_session_participant(request)
+        prefs = preferencias(joiner)
+        # Cartão "Você deve" (mesmo total da aba Pagar do /me/, apps/participants/charges.resumo_em_aberto).
+        from apps.participants.charges import resumo_em_aberto
+        deve = resumo_em_aberto(joiner) if joiner else None
         para_voce = marcar(list(active_cegs) + list(scheduled_cegs), prefs)[:12]
         active_cegs.sort(key=lambda c: -getattr(c, 'para_voce', 0))  # estável: segue recentes primeiro
         for gid, entry in open_groups_dict.items():
@@ -178,6 +182,7 @@ class HomeView(View):
             'ceg_share_map_json': json.dumps(ceg_share_map),
             'home_banner': home_banner,
             'para_voce': para_voce,
+            'deve': deve if deve and deve['count'] else None,
             'segue_alguem': bool(prefs),
             'now': now,
         })

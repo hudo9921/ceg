@@ -278,9 +278,24 @@ def gom_public_page(request, slug):
     from apps.cegs import caixinhas
     caixinhas_abertas = caixinhas.com_rotulos(caixinhas.abertas(gom=gom)[:8])
     return render(request, 'goms/public_page.html', {
+        'nota': nota_das_entregas(gom) if gom.pagina_mostrar_nota else None,
         'gom': gom, 'agendadas': agendadas, 'destaque': destaque, 'caixinhas_abertas': caixinhas_abertas, 'brand_gom': gom, **loja,
         **rules_context(request, gom),
     })
+
+
+MINIMO_AVALIACOES = 3
+
+
+def nota_das_entregas(gom):
+    """Média das notas (1 a 5) que os joiners deram ao receber o pacote; None com menos de 3 avaliações."""
+    from django.db.models import Avg, Count
+
+    from apps.cegs.models import PacoteNacional
+    r = PacoteNacional.objects.for_gom(gom).filter(feedback_rating__isnull=False).aggregate(media=Avg('feedback_rating'), n=Count('id'))
+    if r['n'] < MINIMO_AVALIACOES:
+        return None
+    return {'media': r['media'], 'total': r['n']}
 
 
 @require_POST

@@ -20,6 +20,7 @@ CATALOG = [
     ('ceg.espera', 'CEGs', 'Ver disputas e lista de espera', 'Tentativas no segundo zero e fila por item', False),
     ('pedidos.ver', 'Pedidos e pagamentos', 'Ver pedidos e joiners', 'Consulta Joiner 360º e busca de participantes', False),
     ('pag.confirmar', 'Pedidos e pagamentos', 'Marcar pagamentos como recebidos', 'Item, frete e taxa', False),
+    ('joiners.avisar', 'Pedidos e pagamentos', 'Avisar joiners', 'Comunicado e lembrete de pagamento para quem está numa CEG ou caixa', False),
     ('pedidos.editar', 'Pedidos e pagamentos', 'Editar pedidos', 'Trocar dono de item, liberar vaga, alocar em massa e itens avulsos', False),
     ('caixas.editar', 'Caixas', 'Criar e editar caixas', 'Juntar CEGs e itens numa remessa', False),
     ('caixas.valores', 'Caixas', 'Definir frete e taxa', 'O valor que cada joiner paga', False),
@@ -42,9 +43,9 @@ LABELS = {key: label for key, _area, label, *_ in CATALOG}
 PRESETS = {
     'completo': ('Ajudante completo', 'Tudo, menos as chaves Pix.', sorted(ALL - SENSITIVE)),
     'logistica': ('Só logística', 'Caixas, pacotes e consulta de pedidos.',
-                  ['pedidos.ver', 'caixas.editar', 'caixas.etapa', 'envios.pacotes']),
+                  ['pedidos.ver', 'caixas.editar', 'caixas.etapa', 'envios.pacotes', 'joiners.avisar']),
     'pagamentos': ('Só pagamentos', 'Consulta e confirma pagamentos.',
-                   ['pedidos.ver', 'pag.confirmar', 'pedidos.editar', 'analytics.ver']),
+                   ['pedidos.ver', 'pag.confirmar', 'pedidos.editar', 'analytics.ver', 'joiners.avisar']),
     'criacao': ('Só criação', 'Cria CEGs e itens da vitrine.',
                 ['ceg.editar', 'ceg.espera', 'vitrine.editar', 'vitrine.reservar']),
 }
