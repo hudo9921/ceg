@@ -20,6 +20,7 @@ nos últimos 10 s; depois: "Aberta agora". Encerrada/cancelada mostram só o sta
         {% if ceg.opens_at %}
             <p class="m-0 mt-2 text-[13px] opacity-75">{{ ceg.opens_at|date:"d/m \à\s H:i" }} · {% if is_gom_staff %}reservas destravam no zero{% else %}monte sua lista agora{% endif %}</p>
         {% endif %}
+        {% if not is_gom_staff %}{% include 'cegs/partials/_detail_aviso_abertura.html' %}{% endif %}
     </div>
     <div x-show="!isStandby" {% if ceg.is_standby %}x-cloak{% endif %}>
         <p class="ui-label m-0">Status</p>

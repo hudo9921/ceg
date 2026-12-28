@@ -245,6 +245,15 @@ def _segue_grupo(request, ceg):
     return bool(pid) and Seguindo.objects.filter(participant_id=pid, group_id=ceg.era.group_id, member__isnull=True).exists()
 
 
+def _pediu_aviso(request, ceg):
+    """O joiner logado tocou em "Me avisa quando abrir" nesta CEG? (só consulta se ainda vai abrir)"""
+    pid = request.session.get('participant_id')
+    if not pid or not ceg.opens_at or ceg.opens_at <= timezone.now():
+        return False
+    from apps.avisos.models import PedidoAvisoAbertura
+    return PedidoAvisoAbertura.objects.filter(participant_id=pid, ceg=ceg).exists()
+
+
 def _ceg_staff_can(request):
     keys = {'editar': 'ceg.editar', 'excluir': 'ceg.excluir', 'pagar': 'pag.confirmar', 'pedidos': 'pedidos.editar',
             'espera': 'ceg.espera', 'valores': 'caixas.valores', 'custo': 'analytics.ver'}
@@ -500,6 +509,7 @@ class CEGDetailView(View):
             'repasse_slots': set(disponiveis(ceg=ceg).values_list('slot_id', flat=True)),  # marcadas nos cards
             'repasse_defs': set(disponiveis(ceg=ceg).values_list('slot__item_definition_id', flat=True)),  # avulsos
             'segue_grupo': _segue_grupo(request, ceg),
+            'aviso_abertura': _pediu_aviso(request, ceg),
             'ceg': ceg,
             'is_gom_staff': manage,
             # O que este admin pode fazer nesta CEG (apps.goms.permissions); o servidor confere de novo.

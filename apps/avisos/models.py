@@ -43,3 +43,27 @@ class Preferencia(models.Model):
     class Meta:
         verbose_name = 'Preferência de avisos'
         verbose_name_plural = 'Preferências de avisos'
+
+
+class PedidoAvisoAbertura(models.Model):
+    """'Me avisa quando abrir' numa CEG: push 1 h e 5 min antes de opens_at (apps/avisos/lembretes.py).
+    Só existe porque a pessoa tocou no botão; seguir um grupo nunca gera aviso (decisão: seria spam)."""
+    participant = models.ForeignKey('participants.Participant', on_delete=models.CASCADE, related_name='avisos_abertura')
+    ceg = models.ForeignKey('cegs.CEG', on_delete=models.CASCADE, related_name='+')
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Pedido de aviso de abertura'
+        verbose_name_plural = 'Pedidos de aviso de abertura'
+        constraints = [models.UniqueConstraint(fields=['participant', 'ceg'], name='aviso_abertura_unico')]
+
+
+class LembreteEnviado(models.Model):
+    """Marca de lembrete já enviado (abertura ou prazo de pagamento). A chave única impede o mesmo lembrete duas
+    vezes, mesmo com vários processos do site rodando o agendador ao mesmo tempo."""
+    chave = models.CharField(max_length=160, unique=True)
+    enviado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Lembrete enviado'
+        verbose_name_plural = 'Lembretes enviados'
