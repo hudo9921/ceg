@@ -26,7 +26,7 @@
         </div>
     </div>
 
-    <div x-ref="track" data-carousel-track class="ui-rail-track"
+    <div x-ref="track" data-carousel-track data-motion-grid="interno" class="ui-rail-track"
          @pointerdown="down($event)" @pointermove.window="move($event)" @pointerup.window="up()" @pointercancel.window="up()"
          @click.capture="guardClick($event)" @dragstart.prevent>
         {% for ceg in active_cegs %}

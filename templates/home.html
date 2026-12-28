@@ -3,6 +3,8 @@
 
 {% block title %}CegManager — Reservas e Compras em Grupo{% endblock %}
 
+{% block extra_head %}{% include 'components/_motion_head.html' %}{% endblock %}
+
 {% block content %}
 {% include 'components/ui_rail_script.html' %}
 {% if is_gom_staff %}

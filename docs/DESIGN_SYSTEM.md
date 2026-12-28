@@ -157,11 +157,16 @@ Todas as pendências financeiras do sistema seguem uma linguagem universal:
    - Hover muda só cor, fundo e borda (100 a 300 ms), sem levantar nem crescer.
    - Toque/clique afunda: `active:scale-[0.97]`.
    - Números de entrada, curvas por tema e a regra do Segundo Zero ficam na skill `ceg-design`.
-   - **GSAP (página da CEG):** `static/vendor/gsap-3.15.1.min.js` + `gsap-scrolltrigger-3.15.1.min.js` + `static/js/motion.js`,
-     carregados só por `cegs/partials/_detail_motion_head.html`. Os photocards de todas as grades (`data-motion-grid`) entram
-     ao chegar na tela e de novo a cada descida (`ScrollTrigger.batch`, `onLeaveBack` prepara a próxima): o card sobe, a
-     foto se revela de baixo para cima e passa o brilho do tema (gloss diagonal no Pearl, scan-line no Chrome, via `--sweep`).
-     A barra de vagas do set acende segmento por segmento. Card reservado afunda, volta e brilha (`slots-claimed`).
+   - **GSAP:** `static/vendor/gsap-3.15.1.min.js` + `gsap-scrolltrigger-3.15.1.min.js` + `static/js/motion.js`, carregados
+     só por `components/_motion_head.html` (página da CEG, Início e Minha conta). O que existe hoje:
+     - **Grades `data-motion-grid`** (photocards da CEG; trilhos do Início com `="interno"`, que anima o card de dentro
+       porque o item do trilho já tem a animação lateral `ui-rail-in`): entram ao chegar na tela e de novo a cada descida;
+       o card sobe, a foto (`.ui-pc` ou `[data-motion-foto]`) se revela de baixo para cima e passa o brilho do tema
+       (gloss diagonal no Pearl, scan-line no Chrome, pela variável `--sweep`). A barra de vagas do set acende em sequência.
+     - **Contagem da CEG:** cada número que muda rola para o lugar; no zero (`standby-ended`) o cartão brilha uma vez e
+       "Aberta agora" sobe. A barra de compra não anima.
+     - **`data-motion-brilho`:** o brilho passa quando o elemento aparece ("Tudo pago", "Avisamos o GOM" no Pix).
+     - **Card reservado** (`slots-claimed`): afunda, volta e brilha.
      Reduzir movimento, sem JS ou GSAP falhando: tudo aparece pronto.
 2. **Modais Acrílicos com Backdrop Blur:**
    - Modais nunca devem surgir com telas opacas pretas sólidas.

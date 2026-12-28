@@ -2,6 +2,8 @@
 
 {% block title %}Minha conta — {{ participant.display_name }} | CegManager{% endblock %}
 
+{% block extra_head %}{% include 'components/_motion_head.html' %}{% endblock %}
+
 {% block content %}
 <div class="space-y-8 max-w-[1120px] mx-auto" x-data="myClaimsApp({{ charges.count|default:0 }})">
 

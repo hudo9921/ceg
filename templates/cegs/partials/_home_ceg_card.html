@@ -15,7 +15,7 @@ Os data-* alimentam os filtros de homeApp(); no celular o toque abre a gaveta de
      @click="window.innerWidth < 768 ? openBottomSheet({{ ceg.id }}) : window.location.href = '{% url 'ceg_detail' ceg.slug %}'">
 
     <span class="absolute inset-x-0 top-0 h-[3px] z-[4]" style="background: var(--era-accent)" aria-hidden="true"></span>
-    <div class="relative aspect-[16/10] overflow-hidden" style="background: var(--ui-holo)">
+    <div class="relative aspect-[16/10] overflow-hidden" style="background: var(--ui-holo)" data-motion-foto>
         {% if card_img %}
             <img src="{{ card_img|thumb }}" data-full="{{ card_img }}" alt="" aria-hidden="true" loading="lazy" decoding="async"
                  class="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-60">

@@ -321,3 +321,12 @@ html.dark .ui-timer { background: rgba(10, 10, 12, .85); color: #E6ECFF; border:
     .ui-rail-track > * { animation: none; }
     .ui-fade { opacity: 1; transition: none; }
 }
+
+/* Movimento com GSAP (static/js/motion.js, ver DESIGN_SYSTEM §7). O brilho é a assinatura de cada tema:
+   gloss holográfico na diagonal (Pearl) ou scan-line de cima a baixo (Chrome), conduzido pela variável --sweep. */
+:root:not(.dark) .ui-pc.motion-sweep::after { transition: none; transform: translateX(var(--sweep, -130%)); }
+html.dark .ui-pc.motion-sweep::after { transition: none; transform: translateY(var(--sweep, -110%)); }
+.motion-shine { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 2; }
+:root:not(.dark) .motion-shine { background: linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.65) 45%, rgba(196,181,253,.5) 55%, rgba(255,255,255,0) 70%); transform: translateX(var(--sweep, -130%)); }
+html.dark .motion-shine { background: linear-gradient(180deg, rgba(0,204,221,0), rgba(0,204,221,.35), rgba(0,204,221,0)); height: 40%; transform: translateY(var(--sweep, -110%)); }
+.ui-count-digits b { display: inline-block; }
