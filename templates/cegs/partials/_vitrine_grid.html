@@ -6,7 +6,7 @@
     </p>
 
     {% if itens %}
-        <div x-ref="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-5 sm:gap-x-4">
+        <div x-ref="productsGrid" data-motion-grid class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-5 sm:gap-x-4">
             {% for item in itens %}
                 {% include 'cegs/partials/_vitrine_card_item.html' %}
             {% endfor %}

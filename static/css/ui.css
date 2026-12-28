@@ -364,3 +364,21 @@ html.dark .motion-shine { background: linear-gradient(180deg, rgba(0,204,221,0),
 @keyframes ui-treme { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 .ui-treme { animation: ui-treme .42s cubic-bezier(.22, 1, .36, 1) 1; border-color: var(--ui-danger) !important; }
 @media (prefers-reduced-motion: reduce) { .ui-treme { animation: none; } .ui-seg-codigo > span { transition: none; } }
+
+/* Repasse pedido (repasses/partials/_script.html): o próprio card responde antes da página recarregar. */
+.ui-pedido-stamp { display: none; }
+.ui-pedido .ui-pedido-stamp { display: block; animation: ui-carimbo .38s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes ui-carimbo { from { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(1.6); } to { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(1); } }
+.ui-pedido::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; animation: ui-pedido-brilho .8s ease-out both; }
+:root:not(.dark) .ui-pedido::after { background: linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.6) 45%, rgba(196,181,253,.45) 55%, rgba(255,255,255,0) 70%); }
+html.dark .ui-pedido::after { background: linear-gradient(180deg, rgba(0,204,221,0), rgba(0,204,221,.28), rgba(0,204,221,0)); }
+@keyframes ui-pedido-brilho { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
+html.dark .ui-pedido::after { animation-name: ui-pedido-scan; }
+@keyframes ui-pedido-scan { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+
+/* Entrada curta para blocos que o filtro mostra (Minha coleção por grupo). Sem quicar; some com "reduzir movimento". */
+.ui-entra { transition: opacity .5s cubic-bezier(.16, 1, .3, 1), transform .5s cubic-bezier(.16, 1, .3, 1); }
+html.dark .ui-entra { transition-duration: .35s; transition-timing-function: cubic-bezier(.22, 1, .36, 1); }
+.ui-entra-de { opacity: 0; transform: translateY(14px); }
+.ui-entra-para { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .ui-entra, .ui-pedido .ui-pedido-stamp, .ui-pedido::after { transition: none; animation: none; } }
