@@ -43,6 +43,7 @@ python manage.py test apps.participants
 
 # 6. Regressões de Segurança: OTP, sessão, troca de identidade (< 5s)
 python manage.py test apps.participants.tests_security
+python manage.py test apps.participants.tests_vazamento  # ninguém alcança dado de outro joiner; rota nova com id entra em ROTAS_COM_DONO
 python manage.py test apps.core.tests_two_factor   # 2FA do backoffice
 python manage.py test apps.goms                    # GOMs, equipe, convites e isolamento entre GOMs (< 12s)
 
@@ -92,6 +93,8 @@ Para detalhes aprofundados sem poluir o contexto de desenvolvimento, consulte os
 8. **[docs/GOM_CUSTOMIZATION_PLAN.md](file:///d:/Users/hudo/Documents/GitHub/ceg/docs/GOM_CUSTOMIZATION_PLAN.md):** Plano da personalização por GOM: regras, padrões de CEG, opções de envio, cor da marca (C0–C4 entregues; C5, mensagens do bot, foi substituído pelo push do S4).
 9. **[docs/SITE_ONLY_PLAN.md](file:///d:/Users/hudo/Documents/GitHub/ceg/docs/SITE_ONLY_PLAN.md):** Plano para tirar Google Forms e WhatsApp: cobranças com Pix de valor exato, endereços no site, login novo (Google, passkey, e-mail), push e mensagens (S1, S2, S4 e S5 entregues; S3 entregue só com código no e-mail).
 10. **[docs/SECURITY_PLAN.md](file:///d:/Users/hudo/Documents/GitHub/ceg/docs/SECURITY_PLAN.md):** Plano de hardening de segurança (CSP, 2FA, LGPD, anti-SSRF) e pendências.
+11. **[docs/PLANO_LANCAMENTO.md](file:///d:/Users/hudo/Documents/GitHub/ceg/docs/PLANO_LANCAMENTO.md):** Plano do lançamento: privacidade, nick#tag para repasses, estabilidade (Redis, fila, alertas, restauração, carga) e visual (movimento + tela piloto).
+12. **`.claude/skills/`:** `ceg-design` (design, movimento e texto de interface, com a identidade Pearl Y2K / Y3K Chrome em primeiro lugar) e as skills oficiais do GSAP (`gsap-*`; a biblioteca vem de `static/vendor/`, nunca npm/CDN). Leia a `ceg-design` antes de mexer em qualquer tela.
 
 ---
 

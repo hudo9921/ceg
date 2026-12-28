@@ -324,6 +324,13 @@ class CEGPollingDemandTests(TestCase):
         self.assertIn('isVotesAccordionOpen', content)
         self.assertIn('Ver Votos', content)
         self.assertTrue('dark:bg-slate-900' in content or 'dark:bg-[#131B2E]' in content)
-        self.assertIn(self.p1.name, content)
+        # Privacidade: o visitante vê a fila sem nomes nem telefone; a própria pessoa se reconhece como "Você".
+        self.assertNotIn(self.p1.name, content)
+        self.assertNotIn(vote.masked_whatsapp, content)
+        self.assertIn('text-xs">Joiner</span>', content)
+        session = self.client.session
+        session['participant_id'] = self.p1.id
+        session.save()
+        self.assertIn('text-xs">Você</span>', self.client.get(url).content.decode('utf-8'))
         self.assertIn(vote.formatted_created_at, content)
 

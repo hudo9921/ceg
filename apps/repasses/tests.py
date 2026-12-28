@@ -139,3 +139,27 @@ class BloqueiosTests(RepasseFixture):
         rep = services.criar(self.ana, self.slot, publico=True)
         code, data = self.post('repasse_pedir', {}, rep.pk)
         self.assertEqual((code, data.get('requires_auth')), (401, True))
+
+
+class QuemRepassaTests(RepasseFixture):
+    """Anúncio público mostra quem está repassando (para combinar), mas só para quem entrou e nunca o telefone."""
+
+    def setUp(self):
+        super().setUp()
+        self.ana.social_handle = '@ana.rep'
+        self.ana.save()
+        services.criar(self.ana, self.slot, publico=True)
+
+    def pagina(self):
+        return self.client.get(reverse('repasses_disponiveis')).content.decode()
+
+    def test_visitante_nao_ve_quem_repassa(self):
+        page = self.pagina()
+        self.assertNotIn('@ana.rep', page)
+        self.assertIn('para ver quem está repassando', page)
+
+    def test_quem_entrou_ve_o_arroba_mas_nao_o_telefone(self):
+        self.entrar(self.bia)
+        page = self.pagina()
+        self.assertIn('Repassada por <b>@ana.rep</b>', page)
+        self.assertNotIn('933332222', page)

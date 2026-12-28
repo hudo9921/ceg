@@ -41,7 +41,7 @@ Com repasse em andamento, mostra a situação e "Cancelar repasse".
                     <input type="tel" x-model="whatsapp" inputmode="tel" autocomplete="off" placeholder="(11) 99999-8888" class="ui-input w-full">
                     <span class="block text-[12px] ui-muted">A pessoa aceita em Meus itens (se ainda não tem conta, é só entrar com esse número).</span>
                 </label>
-                <p x-show="modo === 'publico'" class="text-sm ui-muted m-0">A vaga aparece em <a href="{% url 'repasses_disponiveis' %}" class="underline">Repasses</a> e na página da CEG. Quem quiser pede, e o GOM aprova.</p>
+                <p x-show="modo === 'publico'" class="text-sm ui-muted m-0">A vaga aparece em <a href="{% url 'repasses_disponiveis' %}" class="underline">Repasses</a> e na página da CEG, com o seu {% if logged_participant.social_handle %}@ ({{ logged_participant.social_handle }}){% else %}apelido{% endif %} para quem quiser falar com você. Quem quiser pede, e o GOM aprova.</p>
                 <label class="block space-y-1.5">
                     <span class="ui-label">Recado (opcional)</span>
                     <input type="text" x-model="recado" maxlength="280" placeholder="Ex.: já paguei o item, combinamos o valor no direct" class="ui-input w-full">
