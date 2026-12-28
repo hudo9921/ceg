@@ -213,7 +213,9 @@ class AuditService:
 
         # Tenta achar o participante pelo WhatsApp
         from apps.participants.models import Participant
-        participant = Participant.objects.filter(whatsapp=claim_log.phone).first()
+        # Só liga a uma conta quando o telefone aponta para uma única conta ativa (o telefone não é identidade).
+        contas = list(Participant.objects.filter(whatsapp=claim_log.phone, email__isnull=False)[:2])
+        participant = contas[0] if len(contas) == 1 else None
 
         meta = metadata or {}
         meta.update({

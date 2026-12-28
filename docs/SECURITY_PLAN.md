@@ -75,6 +75,13 @@
 - [x] CI roda `pip-audit` a cada push.
 - [ ] **Futuro:** remover `'unsafe-eval'` exigiria o build CSP do Alpine (reescrever expressões dos templates); backups fora do servidor (ex.: bucket R2 com criptografia).
 
+## Fase 4.8 — Vazamento entre pessoas (2026-12-28)
+- [x] Página pública da CEG não mostra quem reservou nem quem votou: só a equipe do GOM e a própria pessoa ("Reservado por você", "Você" na fila da enquete). Vale para o HTML e para os dados da página (`claimed_by_name`/`claimed_by_social`).
+- [x] Conta da equipe não "vira" o joiner de mesmo apelido na página da CEG (antes, nome e telefone do joiner apareciam no formulário).
+- [x] Telefone não é identidade: buscas por telefone só consideram contas com e-mail e recusam quando há mais de uma (`apps/participants/contas.py`); o log de auditoria só liga a uma conta única.
+- [x] Teste `apps.participants.tests_vazamento`: um joiner tenta cada rota com id de outro joiner (endereço, aviso, pacote, Pix, mensagem, reserva da vitrine, repasse) e precisa receber "não encontrado" sem nada mudar. Rota nova de joiner com id na URL entra em `ROTAS_COM_DONO`.
+- [ ] Repasse "para um telefone": trocar pelo nick#tag escolhido pela pessoa (o telefone não é verificado).
+
 ## Depois deste plano
 - **Fase 5:** endereço/CEP no perfil, pré-preenchendo a solicitação da Caixinha.
 - **Fase 6:** Pix — decidir entre (a) BR Code estático com valor exato + fila de comprovantes, ou (b) Pix dinâmico via PSP com webhooks assinados.
