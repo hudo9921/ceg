@@ -30,7 +30,9 @@ jobs:
       - name: Audit dependencies for known vulnerabilities
         run: |
           pip install pip-audit
-          pip-audit -r requirements.txt --progress-spinner off
+          # CVE-2026-137940 (Pillow 13.0.0, sem versão corrigida ainda): só derruba quem usa ImageMath com divisão
+          # ou resto, e o projeto não usa ImageMath. Tirar a exceção quando sair o Pillow corrigido.
+          pip-audit -r requirements.txt --progress-spinner off --ignore-vuln CVE-2026-137940
 
       - name: Check for missing migrations
         run: python manage.py makemigrations --check --dry-run
