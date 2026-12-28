@@ -101,6 +101,9 @@ tokens (`--ui-accent`, `--ui-accent-soft`, novo `--ui-accent-on-soft`).
   O código de login continua chegando sempre.
 - O texto termina com "— {gom}" fixo, para o joiner saber de qual GOM é.
 
+### Primeiros passos ✅ (2026-12-21)
+Cartão no Início do painel para GOM novo (`apps/goms/primeiros_passos.py`): 8 passos que se marcam pelos dados e levam às abas certas. Nada é configurado sozinho; a equipe pode pular qualquer passo, desfazer o pulo ou pular tudo. Fica guardado por GOM (`Gom.passos_pulados`) e não é copiado no arquivo de GOM.
+
 ## 4. Ordem
 
 1. **C0** Tela Configurações com abas (Perfil, Pix, Envio movido) + novas chaves de permissão.

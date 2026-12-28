@@ -60,6 +60,8 @@ def backoffice_home(request):
         return denied
     context = build_dashboard(request, gom_permissions(request))
     context['today'] = timezone.localtime()
+    from .primeiros_passos import montar
+    context['primeiros_passos'] = montar(request)
     return render(request, 'goms/inicio.html', context)
 
 
@@ -308,3 +310,17 @@ def gom_directory(request):
                                          distinct=True))
             .order_by('-cegs_abertas', 'name'))
     return render(request, 'goms/directory.html', {'goms': goms})
+
+
+@require_POST
+@gom_member_required
+def primeiros_passos(request):
+    """Pular, voltar ou dispensar um passo do cartão "Primeiros passos" do Início (apps/goms/primeiros_passos.py)."""
+    from . import primeiros_passos as passos
+
+    acao, chave = request.POST.get('acao'), request.POST.get('passo', '')
+    if acao == 'dispensar':
+        passos.dispensar(request)
+    elif acao in ('pular', 'voltar', 'visto') and passos.pode_marcar(request, chave):
+        passos.marcar(request.active_gom, chave, pular=acao != 'voltar')
+    return redirect('backoffice_home')
