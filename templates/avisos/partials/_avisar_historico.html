@@ -1,0 +1,15 @@
+{% comment %}O que já saiu daqui (últimos 15), para a equipe não repetir.{% endcomment %}
+{% if historico %}
+<section class="space-y-3" aria-labelledby="historico-title">
+    <h2 id="historico-title" class="ui-disp text-xl m-0">Já enviados</h2>
+    <ul class="ui-card divide-y m-0 p-0 list-none" style="--tw-divide-opacity:1; border-color: var(--ui-line)">
+        {% for c in historico %}
+        <li class="p-4 space-y-1" style="border-color: var(--ui-line)">
+            <p class="m-0 text-[13px] ui-muted">{{ c.criado_em|date:"d/m H:i" }} · {{ c.get_tipo_display }} · {{ c.destinatarios }} pessoa{{ c.destinatarios|pluralize }}{% if c.enviado_por %} · {{ c.enviado_por.get_username }}{% endif %}</p>
+            <p class="m-0 font-semibold">{{ c.titulo }}</p>
+            <p class="m-0 text-sm ui-muted whitespace-pre-line">{{ c.texto }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}

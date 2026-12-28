@@ -62,6 +62,12 @@ fi
 
 # --- 5. Sobe a nova versão e confere a saúde (app + banco) -------------------------
 docker compose up -d
+# Bot de WhatsApp: só roda com WHATSAPP_PROVIDER=evolution (perfil "whatsapp" do compose). Fora disso, o container
+# antigo é removido; os dados dele ficam nos volumes e voltam com `docker compose --profile whatsapp up -d`.
+WA_PROVIDER="$(grep -E '^WHATSAPP_PROVIDER=' .env | tail -n1 | cut -d= -f2- | tr -d '\r"' || true)"
+if [ "$WA_PROVIDER" != "evolution" ] && docker ps -a --format '{{.Names}}' | grep -qx valcegs-evolution; then
+    docker rm -f valcegs-evolution >/dev/null && echo "✅ Bot de WhatsApp desligado (dados guardados nos volumes)"
+fi
 # O Caddyfile é montado como arquivo: o `git reset` troca o arquivo e o container segue lendo o antigo.
 # Se o que o Caddy enxerga difere do repositório, reinicia só o Caddy (~1 s; certificados ficam no volume).
 if ! docker exec valcegs-caddy cat /etc/caddy/Caddyfile 2>/dev/null | cmp -s - Caddyfile; then

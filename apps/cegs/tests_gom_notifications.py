@@ -200,7 +200,8 @@ class GOMNotificationsTests(TestCase):
             participant=self.participant,
         ).first()
         self.assertIsNotNone(notif_claim)
-        self.assertIn('Novo Claim', notif_claim.title)
+        self.assertIn('Nova reserva', notif_claim.title)
+        self.assertNotIn(self.participant.name, notif_claim.title + notif_claim.message)  # sem nome copiado no aviso
         self.assertEqual(notif_claim.ceg, self.ceg)
 
         # 2. Evento de Solicitação de Pacote

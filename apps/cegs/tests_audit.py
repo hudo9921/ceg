@@ -59,9 +59,11 @@ class AuditLogSystemTests(TestCase):
         ).first()
 
         self.assertIsNotNone(log)
-        self.assertEqual(log.participant_name, 'Momo Hirai')
-        self.assertEqual(log.participant_phone, '5511988887777')
-        self.assertIn('Momo Hirai', log.action_label)
+        # O log guarda só o id da conta; nome e telefone vêm dela na hora de mostrar (sem cópia de dado pessoal).
+        self.assertEqual((log.participant_name, log.participant_phone), ('', ''))
+        self.assertEqual((log.quem_nome, log.quem_telefone), ('Momo Hirai', '5511988887777'))
+        self.assertIn(f'joiner #{p.pk}', log.action_label)
+        self.assertNotIn('Momo', log.action_label)
 
     def test_claim_attempt_auto_logs(self):
         """Ao registrar uma tentativa de claim, um AuditLog correspondente deve ser gerado."""
@@ -291,7 +293,8 @@ class AuditLogSystemTests(TestCase):
 
         self.assertIsNotNone(log)
         self.assertEqual(log.participant, p)
-        self.assertIn('Dahyun Kim', log.action_label)
+        self.assertIn(f'joiner #{p.pk}', log.action_label)
+        self.assertEqual(log.quem_nome, 'Dahyun Kim')
 
     def test_bulk_allocator_audit_logging(self):
         """Testa se o alocador em lote gera logs ao atribuir, liberar e alternar pagamento."""
@@ -335,3 +338,42 @@ class AuditLogSystemTests(TestCase):
             event_type=AuditLog.EventType.SLOT_RELEASED,
             slot=self.slot
         ).exists())
+
+
+class AuditoriaSoComIdTests(TestCase):
+    """Reserva, tentativa perdida e fila de espera guardam só o id da conta: nada de nome ou telefone copiado
+    nos registros nem no log do servidor. Quem é a pessoa se vê pela conta (quem_nome / quem_telefone)."""
+
+    def test_reserva_e_fila_sem_copia_de_dado_pessoal(self):
+        from datetime import timedelta
+        from decimal import Decimal
+        from apps.cegs.models import ItemWaitingList
+        from apps.cegs.services import AddedToWaitingListError, ClaimService
+        ClaimService.reset_in_memory_counters()
+        era = Era.objects.create(group=KpopGroup.objects.create(name='Grupo Id'), name='Era Id')
+        ceg = CEG.objects.create(era=era, title='CEG Id', status=CEG.Status.OPEN, pix_key='pix@teste.local',
+                                 opens_at=timezone.now() - timedelta(minutes=1))
+        idef = CEGItemDefinition.objects.create(ceg=ceg, name='PC Id', default_price=Decimal('10'))
+        slot = ItemSlot.objects.create(set=CEGSet.objects.create(ceg=ceg, set_number=1, is_active=True),
+                                       item_definition=idef, price=Decimal('10'))
+        ana = Participant.objects.create(name='Ana Secreta', whatsapp='5511977770001', social_handle='@ana.sec')
+        bia = Participant.objects.create(name='Bia Secreta', whatsapp='5511977770002')
+        with self.assertLogs('cegs.concurrency', level='INFO') as logs:
+            ClaimService.claim_slot(slot.id, participant=ana)
+            with self.assertRaises(AddedToWaitingListError):
+                ClaimService.claim_slot(slot.id, participant=bia)
+        texto_log = '\n'.join(logs.output)
+        self.assertIn(f'joiner #{ana.pk}', texto_log)
+        for segredo in ('Ana Secreta', 'Bia Secreta', '977770001', '977770002', '@ana.sec'):
+            with self.subTest(segredo=segredo):
+                self.assertNotIn(segredo, texto_log)
+                for t in ClaimAttemptLog.objects.all():
+                    self.assertNotIn(segredo, f'{t.participant_name}{t.phone}{t.social_handle}{t.details}')
+                for a in AuditLog.objects.all():
+                    self.assertNotIn(segredo, f'{a.participant_name}{a.participant_phone}{a.action_label}'
+                                              f'{a.old_value}{a.new_value}{a.metadata}')
+                for w in ItemWaitingList.objects.all():
+                    self.assertNotIn(segredo, f'{w.name}{w.phone}{w.social_handle}')
+        tentativa = ClaimAttemptLog.objects.get(participant=ana)
+        self.assertEqual((tentativa.quem_nome, tentativa.quem_telefone), ('Ana Secreta', '5511977770001'))
+        self.assertEqual(ItemWaitingList.objects.get().quem_nome, 'Bia Secreta')

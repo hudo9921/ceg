@@ -78,7 +78,9 @@ def invite_accept(request, token):
     form = None if user else InviteSignupForm(request.POST or None, initial={'username': sugestao.strip()})
     if request.method == 'POST':
         if user is None and form.is_valid():
-            user = form.save()
+            user = form.save()  # já com o e-mail de recuperação
+            from .equipe_legal import registrar_aceite
+            registrar_aceite(user)  # o formulário só passa com a caixa dos Termos marcada
             login(request, user, backend='django.contrib.auth.backends.ModelBackend')
         if user is not None:
             try:
@@ -237,7 +239,9 @@ def platform_goms(request):
     goms = list(goms)
     for g in goms:
         g.a_pagar, g.joiners = pend.get(g.id, 0), joiners.get(g.id, 0)
-    return render(request, 'goms/platform_goms.html', {'goms': goms, 'form': form, 'new_link': new_link,
+    from apps.auth_otp.email_login import LIMITE_AVISO, LIMITE_DIA, emails_hoje
+    envios = {'hoje': emails_hoje(), 'limite': LIMITE_DIA, 'aviso': LIMITE_AVISO}
+    return render(request, 'goms/platform_goms.html', {'goms': goms, 'form': form, 'new_link': new_link, 'envios': envios,
                                                        'is_platform_admin': is_platform_admin(request.user)})
 
 
@@ -274,9 +278,24 @@ def gom_public_page(request, slug):
     from apps.cegs import caixinhas
     caixinhas_abertas = caixinhas.com_rotulos(caixinhas.abertas(gom=gom)[:8])
     return render(request, 'goms/public_page.html', {
+        'nota': nota_das_entregas(gom) if gom.pagina_mostrar_nota else None,
         'gom': gom, 'agendadas': agendadas, 'destaque': destaque, 'caixinhas_abertas': caixinhas_abertas, 'brand_gom': gom, **loja,
         **rules_context(request, gom),
     })
+
+
+MINIMO_AVALIACOES = 3
+
+
+def nota_das_entregas(gom):
+    """Média das notas (1 a 5) que os joiners deram ao receber o pacote; None com menos de 3 avaliações."""
+    from django.db.models import Avg, Count
+
+    from apps.cegs.models import PacoteNacional
+    r = PacoteNacional.objects.for_gom(gom).filter(feedback_rating__isnull=False).aggregate(media=Avg('feedback_rating'), n=Count('id'))
+    if r['n'] < MINIMO_AVALIACOES:
+        return None
+    return {'media': r['media'], 'total': r['n']}
 
 
 @require_POST

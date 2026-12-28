@@ -12,8 +12,8 @@ Vitrine e Minhas reservas já estão na navegação, então não se repetem aqui
 
 <div class="ui-card ui-hud overflow-hidden relative">
     <div class="w-full aspect-[21/7] sm:aspect-[24/6] max-h-72 flex items-center justify-center" style="background: var(--ui-surface-2)">
-        <img src="{{ home_banner.get_light_url }}" alt="{{ home_banner.alt_text|default:'ValCegs' }}" class="dark:hidden w-full h-full object-cover sm:object-contain" decoding="async">
-        <img src="{{ home_banner.get_dark_url }}" alt="{{ home_banner.alt_text|default:'ValCegs' }}" class="hidden dark:block w-full h-full object-cover sm:object-contain" decoding="async">
+        <img src="{{ home_banner.get_light_url }}" alt="{{ home_banner.alt_text|default:'ValCegs' }}" class="dark:hidden w-full h-full object-cover sm:object-contain" decoding="async" loading="lazy">
+        <img src="{{ home_banner.get_dark_url }}" alt="{{ home_banner.alt_text|default:'ValCegs' }}" class="hidden dark:block w-full h-full object-cover sm:object-contain" decoding="async" loading="lazy">
     </div>
     {% if is_platform_admin %}
         <button type="button" @click="$dispatch('open-banner-modal')" class="ui-tag !h-9 absolute top-3 right-3 z-[3]">

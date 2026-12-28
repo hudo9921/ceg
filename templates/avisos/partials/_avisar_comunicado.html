@@ -1,0 +1,27 @@
+{% comment %}Comunicado livre da GOM para todo mundo com item no alvo (máx. 80 + 500 letras; 10 min entre envios).{% endcomment %}
+<form method="post" class="ui-card p-5 sm:p-6 space-y-4" aria-labelledby="comunicado-title"
+      x-data="{ titulo: {{ dados.titulo|default:''|json_attr }}, texto: {{ dados.texto|default:''|json_attr }}, enviando: false }" @submit="enviando = true">
+    {% csrf_token %}
+    <input type="hidden" name="acao" value="comunicado">
+    <div class="space-y-1">
+        <h2 id="comunicado-title" class="ui-disp text-xl m-0 flex items-center gap-2"><i data-lucide="megaphone" class="w-5 h-5" stroke-width="1.75"></i>Comunicado</h2>
+        <p class="ui-muted text-sm m-0">Para todo mundo com item aqui. Ex.: "Chegou no Brasil", "Atraso do fornecedor".</p>
+    </div>
+    <label class="block space-y-1.5">
+        <span class="ui-label">Título</span>
+        <input name="titulo" x-model="titulo" maxlength="80" required class="ui-input w-full" placeholder="A caixa chegou no Brasil">
+    </label>
+    <label class="block space-y-1.5">
+        <span class="ui-label flex justify-between"><span>Texto</span><span class="ui-mono" x-text="texto.length + '/500'">0/500</span></span>
+        <textarea name="texto" x-model="texto" maxlength="500" rows="4" required class="ui-input w-full !h-auto py-3"
+                  placeholder="Agora ela passa pela alfândega. Assim que a taxa sair, aviso por aqui."></textarea>
+    </label>
+    <div x-show="titulo.trim() && texto.trim()" x-cloak class="ui-well p-3 space-y-1" aria-live="polite">
+        <p class="ui-label m-0">Como chega no celular</p>
+        <p class="m-0 font-bold text-sm">{{ alvo.gom.name }}: <span x-text="titulo"></span></p>
+        <p class="m-0 text-sm ui-muted">{{ alvo.nome }}: <span x-text="texto"></span></p>
+    </div>
+    <button type="submit" class="ui-btn ui-btn-primary w-full sm:w-auto" :disabled="enviando || !titulo.trim() || !texto.trim()"{% if not pessoas %} disabled{% endif %}>
+        <i data-lucide="send" class="w-4 h-4" stroke-width="1.75"></i>Mandar para {{ pessoas }} pessoa{{ pessoas|pluralize }}
+    </button>
+</form>

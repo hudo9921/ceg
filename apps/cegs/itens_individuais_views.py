@@ -37,17 +37,24 @@ def parse_optional_decimal(v_str):
 
 
 class ParticipantLookupAPIView(StaffRequiredMixin, View):
-    """Acha a conta do joiner pelo telefone COMPLETO (nunca por pedaço: não dá para listar a base).
+    """Acha a conta do joiner pelo telefone COMPLETO ou pelo código nick#tag (nunca por pedaço: não dá para listar a base).
     Mostra nome, @ e um pedaço do e-mail para a equipe conferir. A equipe não cria conta (apps/participants/contas.py)."""
     gom_permission = ('pedidos.ver', 'pedidos.editar')
 
     def get(self, request):
         from apps.participants.contas import SEM_CONTA, VARIAS_CONTAS, contas_por_telefone, email_mascarado
 
-        cleaned = clean_phone_number(request.GET.get('phone', '').strip())
-        if not cleaned:
+        from apps.participants.nick import achar, ler_codigo
+
+        texto = request.GET.get('phone', '').strip()
+        cleaned = clean_phone_number(texto)
+        if ler_codigo(texto):
+            achado = achar(texto)
+            contas = [achado] if achado else []
+        elif not cleaned:
             return JsonResponse({'found': False})
-        contas = contas_por_telefone(cleaned)
+        else:
+            contas = contas_por_telefone(cleaned)
         if len(contas) > 1:
             return JsonResponse({'found': False, 'message': VARIAS_CONTAS})
         p = contas[0] if contas else None
@@ -62,6 +69,7 @@ class ParticipantLookupAPIView(StaffRequiredMixin, View):
             'formatted_phone': p.formatted_phone,
             'social_handle': p.social_handle,
             'email': email_mascarado(p.email),
+            'codigo': f'{p.nick}#{p.tag}' if p.nick else '',
         })
 
 

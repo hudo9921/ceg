@@ -10,6 +10,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.cegs.models import ItemSlot
 from apps.core.permissions import staff_required
+from apps.participants import nick as nicks
 from apps.participants.session_auth import get_session_participant
 
 from . import services
@@ -55,8 +56,25 @@ def criar(request):
     publico = body.get('modo') == 'publico'
     msg = ('Pronto: a vaga aparece como disponível para repasse. O GOM aprova quando alguém pedir.' if publico
            else 'Pedido enviado. Quando a pessoa aceitar, o GOM aprova.')
-    return _resposta(request, services.criar, request.participant, slot, body.get('whatsapp', ''), publico, body.get('recado', ''),
+    if not publico and not nicks.pode_consultar(request.participant):
+        return JsonResponse({'success': False, 'message': 'Muitas tentativas. Espere um pouco e tente de novo.'}, status=429)
+    return _resposta(request, services.criar, request.participant, slot, body.get('codigo', ''), publico, body.get('recado', ''),
                      msg=msg)
+
+
+@require_POST
+@_joiner
+def quem(request):
+    """Confere o código antes de enviar: devolve só o primeiro nome (ou apelido) e o código, com limite por pessoa."""
+    codigo = _corpo(request).get('codigo', '')
+    if not nicks.pode_consultar(request.participant):
+        return JsonResponse({'success': False, 'message': 'Muitas tentativas. Espere um pouco e tente de novo.'}, status=429)
+    p = nicks.achar(codigo)
+    if p is None:
+        return JsonResponse({'success': False, 'message': 'Nenhuma conta com esse código.'})
+    if p.pk == request.participant.pk:
+        return JsonResponse({'success': False, 'message': 'Esse código é o seu.'})
+    return JsonResponse({'success': True, 'nome': p.username or (p.name or '').split(' ')[0], 'codigo': nicks.codigo(p)})
 
 
 @require_POST

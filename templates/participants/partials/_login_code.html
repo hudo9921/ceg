@@ -1,5 +1,9 @@
-{% comment %}Passo 2 do login do joiner: código de 6 números enviado por e-mail (vale 10 minutos).{% endcomment %}
-<form action="{% url 'login_otp' %}" method="POST" class="space-y-4">
+{% comment %}
+Passo 2 do login do joiner: código de 6 números enviado por e-mail (vale 10 minutos).
+Um campo só (o celular preenche sozinho com autocomplete="one-time-code"); as 6 barras abaixo acendem a cada número
+e, se o código veio errado, o campo treme uma vez (ui-treme). Com "reduzir movimento", nada se mexe.
+{% endcomment %}
+<form action="{% url 'login_otp' %}" method="POST" class="space-y-4" x-data="{ codigo: '' }">
     {% csrf_token %}
     <input type="hidden" name="action" value="verify_code">
     <input type="hidden" name="email" value="{{ email }}">
@@ -10,14 +14,19 @@
     {% if dev_code %}
         <p class="ui-well flex items-center justify-between gap-3 p-3 text-sm">
             <span>Modo dev: código <strong class="ui-mono">{{ dev_code }}</strong></span>
-            <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" onclick="document.querySelector('input[name=code]').value = '{{ dev_code }}'">Preencher</button>
+            <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" onclick="const c = document.querySelector('input[name=code]'); c.value = '{{ dev_code }}'; c.dispatchEvent(new Event('input'))">Preencher</button>
         </p>
     {% endif %}
 
     <label class="block space-y-1.5">
         <span class="ui-label">Código de 6 números</span>
         <input type="text" name="code" maxlength="6" pattern="[0-9]{6}" required autofocus autocomplete="one-time-code" inputmode="numeric"
-               placeholder="000000" class="ui-input w-full text-center ui-mono !text-3xl !min-h-[64px] tracking-[.3em]">
+               x-model="codigo" @input="codigo = codigo.replace(/\D/g, '').slice(0, 6)"
+               {% if codigo_errado %}aria-invalid="true"{% endif %}
+               placeholder="000000" class="ui-input w-full text-center ui-mono !text-3xl !min-h-[64px] tracking-[.3em]{% if codigo_errado %} ui-treme{% endif %}">
+        <span class="ui-seg ui-seg-codigo" aria-hidden="true">
+            <template x-for="i in 6" :key="i"><span :class="codigo.length >= i ? 'is-on' : ''"></span></template>
+        </span>
     </label>
 
     <button type="submit" class="ui-btn ui-btn-primary w-full">Entrar</button>

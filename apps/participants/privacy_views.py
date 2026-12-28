@@ -58,9 +58,27 @@ class RequestDataDeletionView(_ParticipantRequired):
         return redirect('my_claims')
 
 
+def _contexto_legal():
+    """O que a Política e os Termos mostram: versão, contato e prazos vindos da configuração (nada escrito à mão)."""
+    from email.utils import parseaddr
+
+    from django.conf import settings
+
+    from apps.core import legal
+    contato = parseaddr(settings.PRIVACIDADE_EMAIL or settings.DEFAULT_FROM_EMAIL or '')[1]
+    return {
+        'versao': legal.VERSAO, 'idade_minima': legal.IDADE_MINIMA,
+        'contato_email': '' if contato.endswith('@localhost') else contato,
+        'pii_dias': settings.PII_RETENTION_DAYS, 'otp_dias': settings.OTP_RETENTION_DAYS,
+        'sessao_dias': settings.SESSION_COOKIE_AGE // 86400,
+    }
+
+
 class PrivacyPolicyView(View):
     def get(self, request):
-        from django.conf import settings
-        return render(request, 'participants/privacidade.html', {
-            'settings_pii_days': settings.PII_RETENTION_DAYS,
-        })
+        return render(request, 'participants/privacidade.html', _contexto_legal())
+
+
+class TermosView(View):
+    def get(self, request):
+        return render(request, 'participants/termos.html', _contexto_legal())

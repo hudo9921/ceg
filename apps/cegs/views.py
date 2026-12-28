@@ -129,7 +129,11 @@ class HomeView(View):
         # Seguir (apps/participants/seguindo.py): quem o joiner segue vem primeiro e ganha o trilho "Para você".
         from apps.participants.seguindo import marcar, preferencias
         from apps.participants.session_auth import get_session_participant
-        prefs = preferencias(get_session_participant(request))
+        joiner = get_session_participant(request)
+        prefs = preferencias(joiner)
+        # Cartão "Você deve" (mesmo total da aba Pagar do /me/, apps/participants/charges.resumo_em_aberto).
+        from apps.participants.charges import resumo_em_aberto
+        deve = resumo_em_aberto(joiner) if joiner else None
         para_voce = marcar(list(active_cegs) + list(scheduled_cegs), prefs)[:12]
         active_cegs.sort(key=lambda c: -getattr(c, 'para_voce', 0))  # estável: segue recentes primeiro
         for gid, entry in open_groups_dict.items():
@@ -178,6 +182,7 @@ class HomeView(View):
             'ceg_share_map_json': json.dumps(ceg_share_map),
             'home_banner': home_banner,
             'para_voce': para_voce,
+            'deve': deve if deve and deve['count'] else None,
             'segue_alguem': bool(prefs),
             'now': now,
         })
@@ -243,6 +248,15 @@ def _segue_grupo(request, ceg):
     from apps.participants.models import Seguindo
     pid = request.session.get('participant_id')
     return bool(pid) and Seguindo.objects.filter(participant_id=pid, group_id=ceg.era.group_id, member__isnull=True).exists()
+
+
+def _pediu_aviso(request, ceg):
+    """O joiner logado tocou em "Me avisa quando abrir" nesta CEG? (só consulta se ainda vai abrir)"""
+    pid = request.session.get('participant_id')
+    if not pid or not ceg.opens_at or ceg.opens_at <= timezone.now():
+        return False
+    from apps.avisos.models import PedidoAvisoAbertura
+    return PedidoAvisoAbertura.objects.filter(participant_id=pid, ceg=ceg).exists()
 
 
 def _ceg_staff_can(request):
@@ -378,7 +392,7 @@ class CEGDetailView(View):
             from apps.cegs.models import ClaimAttemptLog
             claim_logs_qs = ClaimAttemptLog.objects.filter(
                 slot__set__ceg=ceg
-            ).select_related('slot__item_definition', 'slot__set').order_by('slot_id', 'attempt_number')
+            ).select_related('slot__item_definition', 'slot__set', 'participant').order_by('slot_id', 'attempt_number')
             claim_logs_by_slot = {}
             for cl in claim_logs_qs:
                 sid = cl.slot_id
@@ -387,9 +401,9 @@ class CEGDetailView(View):
                 claim_logs_by_slot[sid].append({
                     'id': cl.id,
                     'attempt_number': cl.attempt_number,
-                    'participant_name': cl.participant_name,
-                    'phone': cl.phone,
-                    'social_handle': cl.social_handle or '',
+                    'participant_name': cl.quem_nome,  # da conta (o log guarda só o id)
+                    'phone': cl.quem_telefone,
+                    'social_handle': cl.quem_arroba or '',
                     'result': cl.result,
                     'result_display': cl.get_result_display(),
                     'details': cl.details or '',
@@ -500,6 +514,7 @@ class CEGDetailView(View):
             'repasse_slots': set(disponiveis(ceg=ceg).values_list('slot_id', flat=True)),  # marcadas nos cards
             'repasse_defs': set(disponiveis(ceg=ceg).values_list('slot__item_definition_id', flat=True)),  # avulsos
             'segue_grupo': _segue_grupo(request, ceg),
+            'aviso_abertura': _pediu_aviso(request, ceg),
             'ceg': ceg,
             'is_gom_staff': manage,
             # O que este admin pode fazer nesta CEG (apps.goms.permissions); o servidor confere de novo.
@@ -685,9 +700,10 @@ class ClaimSlotView(View):
                 return JsonResponse({'success': False, 'message': err_msg}, status=400)
             messages.error(request, err_msg)
             return redirect('ceg_detail', slug=ceg.slug)
-        except Exception as e:
-            import traceback
-            err_msg = f"Erro inesperado ao processar reserva: {e}"
+        except Exception:
+            # O texto do erro interno vai para o log, não para a tela do joiner.
+            logger.exception('Falha inesperada na reserva da CEG %s', ceg.pk)
+            err_msg = "Não conseguimos reservar agora. Toque de novo; se continuar, avise o GOM."
             if is_ajax:
                 return JsonResponse({'success': False, 'message': err_msg}, status=500)
             messages.error(request, err_msg)
@@ -740,8 +756,11 @@ class BulkClaimView(View):
         p = None
         if logged_id:
             from apps.participants.models import Participant
+            from apps.participants.session_auth import get_session_participant
             try:
-                p = Participant.objects.get(id=logged_id)
+                p = get_session_participant(request)  # a mesma busca do middleware (sem repetir a consulta)
+                if p is None:
+                    raise Participant.DoesNotExist
                 # Joiner comum: a identidade (WhatsApp) vem SEMPRE da sessão autenticada por OTP.
                 # Somente o staff pode reservar em nome de outro número.
                 if not is_staff or not whatsapp:
@@ -773,12 +792,14 @@ class BulkClaimView(View):
 
         results = []
 
-        # 1. Processa slots regulares por ID específico
+        # 1. Processa slots regulares por ID específico (todas as vagas do pedido numa consulta só)
+        vagas = {s.id: s for s in ItemSlot.objects.select_related('set', 'item_definition').filter(
+            id__in=[i for i in slot_ids if str(i).isdigit()], set__ceg=ceg)}
         for slot_id in slot_ids:
             try:
-                slot = ItemSlot.objects.select_related('set__ceg', 'item_definition').get(
-                    id=slot_id, set__ceg=ceg
-                )
+                slot = vagas.get(int(slot_id)) if str(slot_id).isdigit() else None
+                if slot is None:
+                    raise ItemSlot.DoesNotExist
             except ItemSlot.DoesNotExist:
                 results.append({
                     'slot_id': slot_id,
@@ -836,14 +857,15 @@ class BulkClaimView(View):
                     'result': 'FAILED',
                 })
 
-            except Exception as e:
+            except Exception:
+                logger.exception('Falha inesperada ao reservar a vaga %s da CEG %s', slot_id, ceg.pk)
                 results.append({
                     'slot_id': slot_id,
                     'item_name': item_name,
                     'set_number': set_number,
                     'success': False,
                     'is_waiting_list': False,
-                    'message': f"Erro inesperado: {e}",
+                    'message': "Não conseguimos reservar agora. Toque de novo; se continuar, avise o GOM.",
                     'result': 'ERROR',
                 })
 
@@ -914,7 +936,8 @@ class BulkClaimView(View):
                     'message': str(e),
                     'result': 'FAILED',
                 })
-            except Exception as e:
+            except Exception:
+                logger.exception('Falha inesperada ao reservar avulso %s da CEG %s', idef.pk, ceg.pk)
                 results.append({
                     'slot_id': None,
                     'item_name': idef.name,
@@ -922,12 +945,24 @@ class BulkClaimView(View):
                     'set_number': 'Avulso',
                     'success': False,
                     'is_waiting_list': False,
-                    'message': f"Erro inesperado: {e}",
+                    'message': "Não conseguimos reservar agora. Toque de novo; se continuar, avise o GOM.",
                     'result': 'ERROR',
                 })
 
         successes = sum(1 for r in results if r['success'])
         waiting = sum(1 for r in results if r.get('is_waiting_list'))
+        # Folha de resultado (_detail_result_sheet.html): foto de cada vaga, total garantido e se já dá para pagar
+        # pelo site (o GOM configurou o Pix com QR code). Sem isso, a folha não oferece "Pagar agora".
+        from apps.core.thumbnails import thumbnail_url
+        for r in results:
+            vaga = vagas.get(r.get('slot_id')) if isinstance(r.get('slot_id'), int) else None
+            if vaga is None and str(r.get('slot_id') or '').isdigit():
+                vaga = vagas.get(int(r['slot_id']))
+            foto = vaga.item_definition.image_url if vaga else ''
+            r['image'] = thumbnail_url(foto) if foto else ''
+        total = sum((Decimal(str(r.get('total_price') or 0)) for r in results if r['success']), Decimal('0'))
+        gom = ceg.gom
+        pode_pagar = bool(ceg.get_pix_key_item() and (gom.pix_nome_recebedor or '').strip() and (gom.pix_cidade or '').strip())
         return JsonResponse({
             'success': True,
             'results': results,
@@ -937,6 +972,8 @@ class BulkClaimView(View):
                 'waiting_list': waiting,
                 'failed': len(results) - successes - waiting,
                 'pix_key': ceg.get_pix_key_item(),
+                'total_garantido': f'{total:.2f}',
+                'pode_pagar': pode_pagar,
             }
         })
 
@@ -1371,7 +1408,7 @@ class ManageSlotView(View):
                 if promoted_entry:
                     msg_text = (
                         f"Reserva cancelada. O slot foi repassado com prioridade para o 1º da fila de espera: "
-                        f"{promoted_entry.name} ({promoted_entry.social_handle or promoted_entry.phone})!"
+                        f"{promoted_entry.quem_nome} ({promoted_entry.quem_arroba or promoted_entry.quem_telefone})!"
                     )
                 else:
                     msg_text = "Reserva removida. O slot voltou a ficar disponível."
@@ -1380,7 +1417,7 @@ class ManageSlotView(View):
             elif promote_waiting:
                 promoted_entry = ClaimService.promote_from_waiting_list_on_slot_released(slot)
                 if promoted_entry:
-                    msg_text = f"Participante {promoted_entry.name} promovido da fila de espera para o slot com sucesso!"
+                    msg_text = f"Participante {promoted_entry.quem_nome} promovido da fila de espera para o slot com sucesso!"
                 else:
                     return JsonResponse({'success': False, 'message': 'Não há participantes aguardando na lista de espera para este item.'}, status=400)
 
@@ -1786,7 +1823,7 @@ class DeleteSetView(StaffRequiredMixin, View):
                     if sent:
                         notified_names.append(p.display_name)
                 except Exception as e:
-                    logger.error(f"Erro ao enviar notificação WhatsApp para {p.whatsapp}: {e}")
+                    logger.error(f"Erro ao enviar notificação WhatsApp para ****{(p.whatsapp or '')[-4:]}: {e}")
 
         # Mensagem de feedback
         msg = f"🗑️ Set #{set_number} excluído com sucesso da CEG '{ceg.title}'."
@@ -1825,7 +1862,7 @@ class CEGLogsAndWaitingListView(View):
         # 1. Logs de tentativas nos slots desta CEG
         logs_qs = ClaimAttemptLog.objects.filter(
             slot__set__ceg=ceg
-        ).select_related('slot__item_definition', 'slot__set').order_by('-created_at')[:150]
+        ).select_related('slot__item_definition', 'slot__set', 'participant').order_by('-created_at')[:150]
 
         logs_data = []
         for l in logs_qs:
@@ -1835,9 +1872,9 @@ class CEGLogsAndWaitingListView(View):
                 'item_name': l.slot.item_definition.name,
                 'set_number': l.slot.set.set_number,
                 'attempt_number': l.attempt_number,
-                'participant_name': l.participant_name,
-                'phone': l.phone,
-                'social_handle': l.social_handle or '',
+                'participant_name': l.quem_nome,
+                'phone': l.quem_telefone,
+                'social_handle': l.quem_arroba or '',
                 'result': l.result,
                 'result_display': l.get_result_display(),
                 'details': l.details,
@@ -1856,9 +1893,9 @@ class CEGLogsAndWaitingListView(View):
                 'item_definition_id': w.item_definition_id,
                 'item_name': w.item_definition.name,
                 'participant_id': w.participant_id,
-                'participant_name': w.name,
-                'phone': w.phone,
-                'social_handle': w.social_handle or '',
+                'participant_name': w.quem_nome,
+                'phone': w.quem_telefone,
+                'social_handle': w.quem_arroba or '',
                 'position': w.position,
                 'status': w.status,
                 'status_display': w.get_status_display(),

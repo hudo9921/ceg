@@ -33,17 +33,17 @@
 - `_home_group_carousel.html`: Trilho horizontal por grupo (toque, roda do mouse, arrastar e setas `ui-icon-btn` no desktop).
 - `_home_ceg_card.html`: Card `ui-card` de CEG aberta: imagem 16:10, grupo · era, título, integrantes, preço e barra de reservas. Mantém os `data-*` dos filtros.
 - `_home_bottom_sheet.html`: Gaveta ergonômica móvel que sobe do rodapé ao tocar no card no celular.
-- `_home_share_modal.html`: Modal de divulgação para redes sociais.
+- `components/_divulgar_sheet.html` (só equipe, `redes=False`): folha "Divulgar vagas" com o texto para colar nas redes.
 - `_home_app_script.html`: Lógica reativa Alpine.js (`homeApp`) para filtragem in-place sem interromper carrosséis.
 
 ### 2.2. Detalhe da CEG & Claims (`detail.html` — 104 linhas)
 - `_detail_header.html`: Orquestrador da capa panorâmica com ambient blur e dados gerais:
   - `_detail_header_banner.html`: Hero `ui-hero` (imagem inteira sobre fundo desfocado), tags, título e `_detail_countdown_card.html`.
-  - `_detail_header_info.html`: Status, caixa, "Divulgar vagas", descrição e a linha de ferramentas da equipe.
+  - `_detail_header_info.html`: Status, caixa, "Divulgar vagas", descrição e a linha de ferramentas da equipe (inclui "Duplicar" e "Avisar joiners").
   - `_detail_header_shipping.html`: Linha compacta da remessa internacional com rastreio.
   - `_detail_header_facts.html`: Fatos rápidos (preço, vagas livres, prazo do item).
   - `_detail_countdown_card.html`: Contagem "Abre em" (pulsa nos últimos 10 s) ou "Aberta agora".
-  - `_detail_header_countdown.html`: Só para enquetes: contagem e painel da sondagem de demanda.
+  - `_detail_header_countdown.html`: Só para enquetes, em `ui-*`: "Vote no que você quer", contagem `ui-count` antes de abrir e os fatos Votos / Sets que fecham.
 - `_detail_tabs_bar.html`: Linha fixa de chips (Tudo / Set N / Avulsos) e o interruptor "Só disponíveis".
 - `_detail_how_to_pay.html`: "Como funciona o pagamento" recolhível: 3 etapas com valores/prazos e a chave Pix do item.
 - `_detail_sets_grid.html`: Uma seção por set com barra `ui-seg` de reservas e grade de photocards:
@@ -55,23 +55,28 @@
   - `_detail_avulso_card.html`: Photocard `ui-pick` com estoque e seletor de quantidade.
   - `_detail_avulso_staff_units.html`: Gaveta retrátil staff com gestão de cada unidade física e toggles de pagamento.
 - `_detail_polling_grid.html`: Orquestrador da grade de enquete de demanda:
-  - `_detail_polling_card.html`: Card toploader de candidato da enquete com acordeão de auditoria de votos.
+  - `_detail_polling_card.html`: Item da enquete (`ui-card ui-voto`, selecionado = `is-on`, travado = `is-travado`) com a fila de votos recolhível (nomes só para a equipe).
+  - `_detail_polling_vote_modal.html`: barra de votos no lugar da `ui-buybar` e folha "Confirmar seu voto".
   - `_detail_polling_vote_modal.html`: Barra flutuante de votação múltipla e modal de submissão de votos.
 - `_detail_claim_modal.html`: Orquestrador de checkout e reservas:
   - `_detail_claim_bar.html`: Barra sticky inferior do **staff** com contador de photocards selecionados e totalizador.
   - `_detail_buybar.html`: Barra de compra do **joiner** (`ui-buybar`): contagem "Abre em" e depois "Pegar meus X" num toque (DESIGN_SYSTEM §10.6).
-  - `_detail_result_sheet.html`: Folha de resultado da compra do joiner (Garantido / Lista de espera / Não foi dessa vez + Pix).
+  - `_detail_result_sheet.html`: Folha de resultado da compra do joiner: foto de cada vaga, Garantido / Espera #n / Perdeu, total garantido e "Pagar agora" só com `summary.pode_pagar` (GOM com Pix QR configurado); sem isso, "Ver meus itens".
+  - `_detail_sobre.html`: "Sobre esta CEG" (`<details class="ui-details">`): descrição, remessa e quem organiza. Fechado no celular, aberto a partir de 1024 px. As regras do GOM ficam fora, à vista.
+  - `_detail_aviso_abertura.html`: "Me avisa quando abrir" (push 1 h e 5 min antes; `apps/avisos/abertura_views.py`) e "Pôr na agenda" (.ics), dentro do cartão "Abre em".
   - `_detail_claim_bulk_modal.html`: Modal de carrinho multi-slot com submissão atômica e cópia Pix instantânea.
   - `_detail_claim_single_modal.html`: Modal de reserva de slot individual com fallback.
 - `_detail_bulk_toolbar.html`: Toolbar flutuante sticky de ações em lote para staff (pagamentos, preços, exclusão e checkout).
-- `_detail_share_modal.html`: Modal de divulgação de vagas abertas com contagem ao vivo de caracteres Twitter/X.
+- `components/_divulgar_sheet.html` (`preco='cegPriceDisplay'`, `redes=True`): folha "Divulgar vagas" com prévia, contagem de caracteres do X e atalhos para WhatsApp, X e Telegram. O mesmo componente serve o Início.
 - `_detail_admin_modals.html`: Suite completa de modais administrativos (Editar CEG, Prazos/Taxas, Slot, Disputa, Avulsos).
 - `_detail_era_picker.html`: "Grupo & Era" do Editar CEG. Traz só as eras do grupo da CEG (`group_eras`); "Outro grupo" busca no catálogo (`catalogo_buscar`). Não volte a listar o catálogo inteiro: deixava a página com quase 1 MB.
 - `_detail_app_script.html`: Motor Alpine.js (`cegDetailApp`) com carrinho `$store.claimSelection` e contadores.
 - `_detail_buy_script.html`: `cegBuyMixin()` com a compra competitiva do joiner (`quickClaim`, lista salva no aparelho, rótulos da barra).
 
 ### 2.3. Portal do Participante (`my_claims.html` — 45 linhas)
-- `_header_notices.html` (P3): topo da conta no visual novo (Olá, nome, WhatsApp, @; Editar perfil e Sair), convite para completar o cadastro e os dados do Alpine. Avisos em `_header_notifications.html` (recolhidos, marcar como lido).
+- `components/_motion_head.html`: carrega o GSAP, o ScrollTrigger e `static/js/motion.js` nas páginas que animam (CEG, Início, Minha conta). `motion-on` esconde os cards das grades `data-motion-grid` até a entrada e sai sozinha em 1,5 s se nada rodar. Ver DESIGN_SYSTEM §7.
+- `cegs/partials/_detail_timer_fixo.html`: contagem sempre à vista na CEG em contagem. Quando o cartão "Abre em" sai da tela, uma pílula fixa embaixo (lugar da barra de compra) mostra o tempo; some quando a barra de compra aparece (ela já mostra o tempo) e quando a CEG abre; tocar volta ao topo. CSS em `.ui-timer-fixo` (ui.css).
+- `_header_notices.html` (P3): topo da conta no visual novo (Olá, nome, WhatsApp, @, "Seu código" nick#tag com Copiar; Editar perfil e Sair), convite para completar o cadastro e os dados do Alpine. Avisos em `_header_notifications.html` (recolhidos, marcar como lido).
 - `_tabs_nav.html`: abas do painel no visual novo (P3): **Pagar · Meus itens · Envios** (IDs internos `pagar`, `reservas`, `caixinha`; `?tab=pagar|itens|envios`; sem `?tab=`, abre Pagar se houver cobrança).
 - `_itens_section.html` + `_itens_script.html` (P3b): seção **Meus itens**. Claims e itens avulsos numa lista (`items_panel` de `apps/participants/items_panel.py`), agrupada Por GOM / Por CEG / Por caixa (escolha guardada no navegador), filtro por etapa (A pagar, A caminho, No Brasil, Na caixinha, Enviado; vem do `code` do `lifecycle`), busca e barra de 5 etapas por item. Toque no item abre a prévia. Substituiu métricas, filtros, pastas/tabela por CEG e a seção Mercari (partials removidos).
 - `_pagar_section.html` + `_pagar_gom.html` (P3): seção **Pagar**. "Você deve R$ X", cobranças agrupadas por GOM (item, frete, taxa, frete nacional), cada uma com prazo e a chave Pix certa. Dados: `charges` de `apps/participants/charges.py` (`build_charges`). Substituiu a Central de Pagamento Rápido e o Semáforo de Prazos (`_quick_pix*` e `_semaforo_prazos.html`, removidos).
@@ -84,7 +89,11 @@
     - `_caixinha_pacotes_recebidos.html`: "Pacotes recebidos" com rastreio, itens e avaliação.
 - `_modais.html`: modais no visual novo (`ui-scrim` + `ui-sheet`, sobem de baixo no celular): perfil + privacidade (`_modal_perfil*.html`), prévia do item com as mesmas 5 etapas de Meus itens (`_modal_preview_item.html`) e cancelar/confirmar pacote (`_modal_pacote_acoes.html`).
   - `_modal_perfil_privacidade.html`: Seção LGPD do perfil (baixar meus dados em JSON, pedir exclusão com confirmação `EXCLUIR`, link da política).
-- **Página pública `privacidade.html`** (`/privacidade/`): Política de privacidade (dados coletados, finalidade, compartilhamento, retenção e direitos).
+- **Página pública `privacidade.html`** (`/privacidade/`): Política de privacidade. O cabeçalho e "quem cuida dos dados" ficam nela; o resto em `templates/legal/`: `_privacidade_dados.html` (dados e bases legais, quem vê, com quem compartilhamos) e `_privacidade_direitos.html` (`#cookies`, `#prazos`, adolescentes, segurança, `#direitos`). Contexto em `privacy_views._contexto_legal()`.
+- **Página pública `termos.html`** (`/termos/`): Termos de uso, seções 1 a 4; a parte 2 (GOMs, o que não pode, funcionamento, mudanças e foro) fica em `legal/_termos_gom.html`.
+- `partials/_cadastro_legal.html`: no cadastro, o ano de nascimento (select), a caixa de autorização do responsável (aparece de 13 a 17 anos) e o aceite dos Termos e da Política.
+- `components/_rodape.html`: rodapé do site (Avisos no celular, Termos de uso, Privacidade, Cookies), incluído no `base.html`.
+- Equipe: `goms/equipe_termos.html` (e-mail de recuperação + aceite, uma vez por versão) e `goms/senha/` ("Esqueci a senha": `pedir`, `enviada`, `nova`, `pronta`, e o e-mail em `email.txt`/`assunto.txt`). O convite (`goms/invite_accept.html`) pede e-mail e aceite.
 - `_my_claims_app_script.html`: `myClaimsApp` enxuto (~120 linhas): abas com `?tab=` e destaque do menu, seleção da caixinha, modais de pacote, prévia, copiar Pix e avisos.
 
 ### 2.4. Hub de Criações & Operações GOM (`creations.html` — 31 linhas)
@@ -269,13 +278,15 @@
   - `setup.html` (QR code + chave manual), `verify.html` (código do app ou de recuperação), `backup_codes.html` (exibidos uma única vez), `manage.html` (status e gerar novos códigos).
   - `templates/admin/base_site.html`: adiciona o link "Segurança (2FA)" na barra do Django Admin.
 - **Entrar com e-mail (`login_otp.html`):** passo do e-mail (`_login_email.html`) e passo do código (`_login_code.html`, caixa "Modo dev" só em desenvolvimento).
-- **Completar cadastro (`participants/cadastro.html`):** nome e telefone obrigatórios, apelido e @ opcionais; aparece depois do primeiro login.
+- **Completar cadastro (`participants/cadastro.html`):** nick, nome e telefone obrigatórios, apelido e @ opcionais; aparece depois do primeiro login. Contas de antes do nick#tag passam por ela uma vez com o título "Escolha seu nick" (`so_nick`).
 
 ### Telas de entrada no visual novo (P5a)
 - `participants/login_otp.html` + `partials/_login_email.html` / `_login_code.html`: entrar com e-mail (e-mail → código); `participants/cadastro.html`.
 - `core/two_factor/_layout.html`: moldura de login da equipe, convite e 2FA (`ui-card`); `_token_field.html`: campo do código.
 - `goms/login.html`, `goms/invite_accept.html`, `core/two_factor/setup|verify|backup_codes|manage.html`.
-- `goms/public_page.html` + `partials/_loja_*.html`: página pública do GOM (loja). `participants/privacidade.html`: política.
+- `goms/public_page.html` + `partials/_loja_*.html`: página pública do GOM (loja), com a nota das entregas no cabeçalho (`nota`). `participants/privacidade.html`: política.
+- `avisos/avisar.html` + `avisos/partials/_avisar_comunicado.html`, `_avisar_cobrar.html`, `_avisar_historico.html`: tela "Avisar joiners" da CEG ou caixa.
+- `cegs/partials/_home_deve.html`: cartão "Você deve R$ X" no topo da home (joiner logado com algo em aberto).
 - Campos dos formulários de GOM usam `ui-input` (`apps/goms/forms.py: INPUT_CLASS`).
 
 ### Painel do GOM (P5)
@@ -291,10 +302,19 @@
 - `repasses/lista.html` (`/repasses/`, público, link "Repasses" na barra lateral): busca (`?q=`), chips de grupo (`?grupo=`) e GOM (`?gom=`) no servidor. Cards em `repasses/partials/_card.html` (foto do item, GOM com link, "Quero esta vaga" com confirmação no próprio card); script `repasses/partials/_script.html` (`repasses()`, sucesso recarrega e mostra a mensagem do site). A página da CEG mostra as da CEG em `repasses/partials/_ceg_secao.html` (`#vagas-repasse`) e marca a vaga no card (`.ui-pick.is-repasse`, carimbo "Repasse", botão "Quero esta vaga"; avulsos: "Ver vaga em repasse"), via `repasse_slots`/`repasse_defs` do CEGDetailView.
 - Mensagens do site (`base.html`): aviso flutuante no topo; sucesso/info somem em 5 s, erro e aviso ficam até fechar. Ações em JSON (repasse) usam `messages` + recarregar em vez de `alert()`.
 - `repasses/gom_fila.html` (`/gom/repasses/`, `pedidos.editar`): "Para aprovar" (`_gom_pendente.html`, aprovar/recusar com motivo), "Em andamento" e "Histórico" (`_gom_linha.html`).
-- `/me/`: botão "Repassar"/"Ver repasse" em cada item (`_itens_section.html`, evento `repassar`), folha `participants/partials/_repasse_sheet.html` (`repasseSheet`, também define `repassesRecebidos`) e "Querem repassar para você" em `_repasses_recebidos.html`. Atalhos "Seguindo" e "Repasses" (este só no celular; no desktop está na barra lateral) nas ações do topo (`_header_notices.html`).
+- `/me/`: botão "Repassar"/"Ver repasse" em cada item (`_itens_section.html`, evento `repassar`), folha `participants/partials/_repasse_sheet.html` (`repasseSheet`: para uma pessoa pelo código nick#tag, conferido em `repasse_quem` antes de liberar "Pedir repasse"; também define `repassesRecebidos`) e "Querem repassar para você" em `_repasses_recebidos.html`. Atalhos "Seguindo" e "Repasses" (este só no celular; no desktop está na barra lateral) nas ações do topo (`_header_notices.html`).
 - `participants/seguindo.html` (`/me/seguindo/`, `seguindoApp`): busca e lista de quem o joiner segue; card em `participants/partials/_seguindo_grupo.html`.
 - CEG: botão "Seguir <grupo>" em `cegs/partials/_detail_seguir.html` (no `_detail_header_info.html`). Home: trilho "Para você" em `cegs/partials/_home_para_voce.html` (ou convite para seguir) e marca "seguindo" no título do trilho do grupo.
 - Push (`apps/avisos`): card `components/_push_card.html` (`pushAvisos()`, estados carregando/sem-suporte/ios/bloqueado/desligado/ligado; `publico='joiner'|'gom'` muda o texto) em `/me/`, `goms/inicio.html` e `cegs/notificacoes.html`. Service worker e manifesto são templates em `templates/avisos/` (`sw.js`, `manifest.webmanifest`); `base.html` liga o manifesto, o ícone e o `theme-color`.
 - Ajuda dos avisos: `avisos/ajuda.html` (`/ajuda/notificacoes/`, público) com abas Android / iPhone / Computador (abre na do aparelho), passos em `avisos/partials/_ajuda_passo.html`, "Apareceu bloqueadas?" e o card de ativar no fim. Link no card de push ("Como ativar no Android e no iPhone" / "Ver o passo a passo") e no rodapé ("Avisos no celular").
 
 - `participants/partials/_header_notifications.html`: título e botões quebram em linhas no celular (`min-w-[14rem]`), em vez de espremer o texto.
+
+### Rodada de lançamento (2026-12-28)
+- `components/_instalar_app.html` + `components/_instalar_app_script.html`: cartão "Instale o app no celular" em `/me/` só depois da 1ª reserva (`tem_reserva`), dispensável (localStorage); botão fixo "Instalar app" no topo de Minha conta (`_header_notices.html`). Chrome/Android usa o `beforeinstallprompt`; iPhone mostra Compartilhar → Adicionar à Tela de Início; some quando já está instalado.
+- `components/_fotos_script.html` (no `<head>` do `base.html`): volta da miniatura para a original (`data-full`) e esqueleto do photocard (`.ui-pc:not(.is-carregada)`) até a foto chegar.
+- `components/_divulgar_sheet.html`: folha "Divulgar vagas" única para CEG e Início (substitui `_detail_share_modal` e `_home_share_modal`).
+- `_login_code.html`: 6 barras (`ui-seg-codigo`) acendem a cada número; código recusado faz o campo tremer uma vez (`ui-treme`, `codigo_errado` no contexto).
+- Repasse: "Quero esta vaga" confirmado põe o carimbo "Pedido enviado" e um brilho no próprio card (`.ui-pedido`) antes de recarregar.
+- Página da CEG no celular: hero de 200 px, título 26 px, fatos em 3 colunas, cartão "Aberta agora" só no computador (o status já aparece embaixo do topo).
+- Removidos (nenhuma tela usava): `components/claim_confirmation_modal.html`, `components/photocard_sleeve_card.html`.

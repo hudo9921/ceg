@@ -114,11 +114,52 @@ class InviteForm(forms.Form):
         _style(self)
 
 
+EMAIL_AJUDA = 'Só para recuperar a senha. Mesmo com o e-mail, entrar no painel continua pedindo o autenticador.'
+TERMOS_ROTULO = 'Li e aceito os Termos de uso (inclusive o que a GOM se compromete a fazer com os dados dos joiners) e a Política de privacidade.'
+
+
+def _email_livre(email, user=None):
+    """Um e-mail por conta da equipe: a recuperação de senha manda o link para a conta dona dele."""
+    from django.contrib.auth import get_user_model
+    email = (email or '').strip().lower()
+    outras = get_user_model().objects.filter(email__iexact=email)
+    if user is not None and user.pk:
+        outras = outras.exclude(pk=user.pk)
+    if outras.exists():
+        raise forms.ValidationError('Este e-mail já está em outra conta da equipe.')
+    return email
+
+
 class InviteSignupForm(UserCreationForm):
-    """Cria a conta de quem recebeu o convite (senha validada pelos validadores do Django)."""
+    """Cria a conta de quem recebeu o convite (senha validada pelos validadores do Django), com e-mail para
+    recuperar a senha e o aceite dos Termos (apps/goms/equipe_legal.py)."""
+    email = forms.EmailField(label='E-mail', max_length=254, help_text=EMAIL_AJUDA)
+    termos = forms.BooleanField(label=TERMOS_ROTULO, error_messages={'required': 'Marque o aceite para entrar na equipe.'})
+
+    class Meta(UserCreationForm.Meta):
+        fields = ('username', 'email')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['username'].label = 'Usuário para entrar'
         self.fields['username'].help_text = 'Letras, números e @/./+/-/_ . Ex.: bia.valcegs'
         _style(self)
+        self.fields['termos'].widget.attrs['class'] = 'w-5 h-5 accent-[var(--ui-accent)]'
+
+    def clean_email(self):
+        return _email_livre(self.cleaned_data.get('email'))
+
+
+class EquipeTermosForm(forms.Form):
+    """Quem já é da equipe: confirma o e-mail de recuperação e aceita a versão atual dos Termos."""
+    email = forms.EmailField(label='E-mail', max_length=254, help_text=EMAIL_AJUDA)
+    termos = forms.BooleanField(label=TERMOS_ROTULO, error_messages={'required': 'Marque o aceite para continuar.'})
+
+    def __init__(self, *args, user=None, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+        _style(self)
+        self.fields['termos'].widget.attrs['class'] = 'w-5 h-5 accent-[var(--ui-accent)]'
+
+    def clean_email(self):
+        return _email_livre(self.cleaned_data.get('email'), self.user)

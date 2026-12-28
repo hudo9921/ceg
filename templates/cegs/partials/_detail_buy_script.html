@@ -4,10 +4,12 @@
 function cegBuyMixin() {
     return {
         quickClaimLoading: false,
+        quickClaimSlow: false,  // pedido demorando (muita gente no Segundo Zero): só troca o texto do botão
         claimResultOpen: false,
         claimResults: [],
         claimSummary: null,
         pixCopied: false,
+        quickClaimErro: '',  // erro mostrado na própria barra de compra (_detail_buybar), sem alert()
         listKey: 'ceg-list:{{ ceg.slug|escapejs }}',
         initSavedList() {
             const store = window.Alpine ? Alpine.store('claimSelection') : null;
@@ -55,6 +57,8 @@ function cegBuyMixin() {
             const store = Alpine.store('claimSelection');
             if (!store.slots.length) return;
             this.quickClaimLoading = true;
+            this.quickClaimErro = '';
+            const lento = setTimeout(() => { this.quickClaimSlow = true; }, 4000);
             try {
                 const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '{{ csrf_token }}';
                 const res = await fetch('/ceg/{{ ceg.slug|escapejs }}/bulk-claim/', {
@@ -76,7 +80,7 @@ function cegBuyMixin() {
                     return;
                 }
                 if (!data.success) {
-                    alert(data.message || 'Não foi possível reservar agora. Tente de novo.');
+                    this.quickClaimErro = data.message || 'Não conseguimos reservar agora. Toque de novo em Pegar.';
                     return;
                 }
                 this.claimResults = data.results || [];
@@ -88,8 +92,10 @@ function cegBuyMixin() {
                 window.dispatchEvent(new CustomEvent('slots-claimed', { detail: { ids: Array.from(handled) } }));
                 this.claimResultOpen = true;
             } catch (e) {
-                alert('Sem conexão. Confira a internet e toque de novo.');
+                this.quickClaimErro = 'Sem conexão. Confira a internet e toque de novo em Pegar.';
             } finally {
+                clearTimeout(lento);
+                this.quickClaimSlow = false;
                 this.quickClaimLoading = false;
             }
         }

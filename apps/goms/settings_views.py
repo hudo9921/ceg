@@ -42,7 +42,7 @@ class PaginaPublicaForm(forms.ModelForm):
     class Meta:
         from .models import Gom
         model = Gom
-        fields = ['pagina_mostrar_agendadas', 'pagina_mostrar_vitrine', 'pagina_ceg_destaque']
+        fields = ['pagina_mostrar_agendadas', 'pagina_mostrar_vitrine', 'pagina_mostrar_nota', 'pagina_ceg_destaque']
 
     def __init__(self, *args, gom=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -53,7 +53,7 @@ class PaginaPublicaForm(forms.ModelForm):
         field.empty_label = 'Nenhuma'
         field.label_from_instance = lambda c: c.title
         _style(self)
-        for name in ('pagina_mostrar_agendadas', 'pagina_mostrar_vitrine'):
+        for name in ('pagina_mostrar_agendadas', 'pagina_mostrar_vitrine', 'pagina_mostrar_nota'):
             self.fields[name].widget.attrs['class'] = 'w-5 h-5 accent-[var(--ui-accent)]'
 
 

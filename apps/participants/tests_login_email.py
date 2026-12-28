@@ -31,16 +31,20 @@ class LoginPorEmailTests(TestCase):
         res = self._entrar('Nova@Exemplo.com ')
         self.assertRedirects(res, '/me/cadastro/', fetch_redirect_response=False)
         conta = Participant.objects.get(email='nova@exemplo.com')
+        Participant.objects.filter(pk=conta.pk).update(nick='', tag='')  # conta real nasce sem nick
         self.assertEqual(self.client.session['participant_id'], conta.id)
         self.assertRedirects(self.client.get('/me/'), '/me/cadastro/?next=/me/', fetch_redirect_response=False)
         self.assertEqual(self.client.post('/ceg/x/bulk-claim/', '{}', content_type='application/json').status_code, 403)
 
         res = self.client.post('/me/cadastro/', {'name': '', 'whatsapp': '123'})
-        self.assertEqual(set(res.context['erros']), {'name', 'whatsapp'})
-        res = self.client.post('/me/cadastro/', {'name': 'Bia', 'whatsapp': '11 91234-5678', 'social_handle': 'bia'})
+        self.assertEqual(set(res.context['erros']), {'name', 'whatsapp', 'nick', 'idade', 'termos'})
+        res = self.client.post('/me/cadastro/', {'name': 'Bia', 'whatsapp': '11 91234-5678', 'nick': 'bia á', 'social_handle': 'bia', 'ano_nascimento': '1998', 'termos': '1'})
+        self.assertEqual(set(res.context['erros']), {'nick'})
+        res = self.client.post('/me/cadastro/', {'name': 'Bia', 'whatsapp': '11 91234-5678', 'nick': 'Bia.K', 'social_handle': 'bia', 'ano_nascimento': '1998', 'termos': '1'})
         self.assertRedirects(res, '/me/', fetch_redirect_response=False)
         conta.refresh_from_db()
-        self.assertEqual((conta.whatsapp, conta.social_handle), ('5511912345678', '@bia'))
+        self.assertEqual((conta.whatsapp, conta.social_handle, conta.nick), ('5511912345678', '@bia', 'Bia.K'))
+        self.assertRegex(conta.tag, r'^\d{4}$')
         self.assertEqual(self.client.get('/me/').status_code, 200)
 
     def test_conta_existente_entra_direto(self):

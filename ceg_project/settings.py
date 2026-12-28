@@ -122,6 +122,7 @@ MIDDLEWARE = [
     'apps.core.admin_throttle.AdminLoginThrottleMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'apps.core.two_factor.StaffTwoFactorMiddleware',
+    'apps.goms.equipe_legal.EquipeTermosMiddleware',  # equipe: e-mail de recuperação + aceite dos Termos
     'apps.goms.access.GomStaffMiddleware',
     'apps.participants.middleware.CadastroPendenteMiddleware',
     'apps.cegs.middleware.UploadSizeExceptionMiddleware',
@@ -279,6 +280,10 @@ EMAIL_TIMEOUT = 15
 EMAIL_BACKEND = ('django.core.mail.backends.smtp.EmailBackend' if EMAIL_HOST
                  else 'django.core.mail.backends.console.EmailBackend')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'nao-responda@localhost')
+# Canal de privacidade (LGPD) mostrado na Política e nos Termos; sem valor, usa o e-mail do site.
+PRIVACIDADE_EMAIL = os.getenv('PRIVACIDADE_EMAIL', '')
+# Link de "Esqueci a senha" da equipe (apps/goms/equipe_legal.py): vale 1 hora.
+PASSWORD_RESET_TIMEOUT = 60 * 60
 # Notificações push (apps/avisos): sem VAPID_PRIVATE_KEY, a chave é derivada do SECRET_KEY (apps/avisos/vapid.py).
 VAPID_PRIVATE_KEY = os.getenv('VAPID_PRIVATE_KEY', '')
 VAPID_SUBJECT = os.getenv('VAPID_SUBJECT', 'https://valcegs.duckdns.org')

@@ -81,7 +81,30 @@
 - [x] Telefone não é identidade: buscas por telefone só consideram contas com e-mail e recusam quando há mais de uma (`apps/participants/contas.py`); o log de auditoria só liga a uma conta única.
 - [x] Teste `apps.participants.tests_vazamento`: um joiner tenta cada rota com id de outro joiner (endereço, aviso, pacote, Pix, mensagem, reserva da vitrine, repasse) e precisa receber "não encontrado" sem nada mudar. Rota nova de joiner com id na URL entra em `ROTAS_COM_DONO`.
 - [x] Repasse público mostra quem está repassando (o @ ou o apelido, nunca telefone) só para quem entrou no site: a pessoa escolheu anunciar e quem quer a vaga precisa combinar com ela. O formulário avisa isso antes de anunciar.
-- [ ] Repasse "para um telefone": trocar pelo nick#tag escolhido pela pessoa (o telefone não é verificado).
+- [x] Repasse para uma pessoa é pelo código nick#tag (`apps/participants/nick.py`), nunca pelo telefone: só a conta dona do código vê e aceita. Conferir um código tem limite de 30 por hora por pessoa e devolve só o primeiro nome ou apelido. O código não aparece em página pública (`tests_nick`).
+- [x] Logs sem dado pessoal: a ordem de chegada do Segundo Zero não grava mais nome nem WhatsApp (antes ia um bloco por reserva para o log do Docker), erros de envio de WhatsApp mostram só os 4 últimos números e o bot desligado (`WHATSAPP_PROVIDER=off`) não loga nada da mensagem. A lista de disputas em memória ficou limitada a 500 e sem dado pessoal.
+- [x] Auditoria só com o id da conta: tentativa de reserva (`ClaimAttemptLog.participant`), fila de espera e `AuditLog` guardam o id, e os rótulos dizem "joiner #id". Nome, telefone e @ vêm da conta na hora de mostrar (`quem_nome`, `quem_telefone`, `quem_arroba`), então o dado pessoal fica só no cadastro e a anonimização (LGPD) vale para tudo de uma vez. Os campos de texto ficam só para os registros antigos (arquivo do ValCegs, que não é mexido). Teste: `apps.cegs.tests_audit.AuditoriaSoComIdTests`.
+
+## Fase 4.9 — Termos, Política e cookies (2026-12-28)
+Decisões: a plataforma e cada GOM são controladores (cada um pelo que faz); idade mínima de 13 anos, pedindo só o ano
+de nascimento; cookies só informados (sem banner: o site só usa os necessários); Termos de uso com aceite guardado.
+- [x] Política de privacidade reescrita (`/privacidade/`): quem cuida dos dados, dados e bases legais (LGPD art. 7º),
+  quem vê o quê, com quem compartilhamos (Oracle Cloud nos EUA, Cloudflare, Gmail, serviços de push, Correios),
+  cookies (`sessionid` e `csrftoken`, mais o armazenamento local), prazos de guarda, adolescentes, segurança e direitos.
+- [x] Termos de uso (`/termos/`): a plataforma não vende nem recebe dinheiro; reservar é se comprometer a pagar;
+  a GOM decide cancelamentos e reembolsos; compromissos da GOM com os dados dos joiners; o que não pode; foro do consumidor.
+- [x] Cadastro do joiner pede o ano de nascimento (menos de 13 não cria conta; de 13 a 17 declara a autorização do
+  responsável) e o aceite. Guarda `termos_versao` e `termos_aceitos_em`; quando `apps/core/legal.VERSAO` muda, o
+  cadastro pede o aceite de novo (`cadastro_completo`). Contas que já existem confirmam o ano e aceitam na próxima entrada.
+- [x] Equipe das GOMs: o convite pede e-mail e o aceite; quem já é da equipe passa por `/painel/termos/` uma vez por
+  versão (`apps/goms/equipe_legal.py`, modelo `AceiteTermosEquipe`). O e-mail serve para "Esqueci a senha"
+  (`/entrar/esqueci/`): link de 1 hora, mesma resposta exista ou não a conta, limite de 5 pedidos por hora por IP,
+  e o autenticador continua pedido depois da troca.
+- [x] "Baixar meus dados" traz também e-mail, código nick#tag, ano de nascimento, aceite, repasses, cobranças Pix e avisos no celular.
+- [x] Contato de privacidade: `PRIVACIDADE_EMAIL` no `.env` (se vazio, usa o `DEFAULT_FROM_EMAIL`).
+- [x] Retenção continua no cron diário do servidor (03:30, `scripts/deploy.sh`).
+- [ ] Revisão dos textos por advogado(a) antes de crescer (os textos são um rascunho bem feito, não parecer jurídico).
+- [ ] Se a plataforma virar empresa: guardar registros de acesso por 6 meses (Marco Civil, art. 15) e nomear encarregado(a).
 
 ## Depois deste plano
 - **Fase 5:** endereço/CEP no perfil, pré-preenchendo a solicitação da Caixinha.

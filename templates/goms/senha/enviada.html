@@ -1,0 +1,7 @@
+{% extends 'core/two_factor/_layout.html' %}
+{% block title %}Link enviado — Painel{% endblock %}
+{% block heading %}Confira seu e-mail{% endblock %}
+{% block lead %}Se esse e-mail é de uma conta da equipe, o link para criar a senha nova chegou. Olhe também o spam. O link vale 1 hora.{% endblock %}
+{% block body %}
+<a href="{% url 'backoffice_login' %}" class="ui-btn ui-btn-ghost w-full">Voltar para entrar</a>
+{% endblock %}

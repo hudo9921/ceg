@@ -2,10 +2,15 @@ from django.urls import path
 
 from apps.groups import plataforma_views
 
-from . import busca, settings_views, views
+from . import busca, equipe_legal, settings_views, views
 
 urlpatterns = [
     path('entrar/', views.BackofficeLoginView.as_view(), name='backoffice_login'),
+    path('entrar/esqueci/', equipe_legal.EsqueciSenhaView.as_view(), name='equipe_senha_pedir'),
+    path('entrar/esqueci/enviado/', equipe_legal.SenhaEnviadaView.as_view(), name='equipe_senha_enviada'),
+    path('entrar/esqueci/<uidb64>/<token>/', equipe_legal.NovaSenhaView.as_view(), name='equipe_senha_nova'),
+    path('entrar/esqueci/pronto/', equipe_legal.SenhaProntaView.as_view(), name='equipe_senha_pronta'),
+    path('painel/termos/', equipe_legal.equipe_termos, name='equipe_termos'),
     path('painel/', views.backoffice_home, name='backoffice_home'),
     path('painel/busca/', busca.busca, name='painel_busca'),
     path('painel/primeiros-passos/', views.primeiros_passos, name='gom_primeiros_passos'),

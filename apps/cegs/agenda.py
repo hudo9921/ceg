@@ -52,7 +52,9 @@ def _ics_texto(valor):
 
 def agenda_ics(request, slug):
     ceg = get_object_or_404(CEG.objects.select_related('gom', 'era__group'), slug=slug, gom__is_active=True)
-    if ceg.status != CEG.Status.SCHEDULED or not ceg.opens_at:
+    # Agendada, ou aberta com contagem (status OPEN e opens_at no futuro, o "standby" da página da CEG).
+    if (not ceg.opens_at or ceg.opens_at <= timezone.now()
+            or ceg.status in (CEG.Status.CLOSED, CEG.Status.CANCELLED)):
         raise Http404('Esta CEG não está agendada.')
     inicio = ceg.opens_at.astimezone(dt_timezone.utc)
     url = request.build_absolute_uri(reverse('ceg_detail', args=[ceg.slug]))

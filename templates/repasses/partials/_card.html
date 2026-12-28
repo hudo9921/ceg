@@ -6,7 +6,8 @@ e "Quero esta vaga" com confirmação no próprio card (repasses() em _script.ht
 {% endcomment %}
 {% with ceg=r.slot.set.ceg item=r.slot.item_definition %}
 {% firstof item.image_url ceg.display_image_url as foto %}
-<article id="repasse-{{ r.slot_id }}" class="ui-card overflow-hidden flex scroll-mt-28" x-data="{ confirmando: false }">
+<article id="repasse-{{ r.slot_id }}" class="ui-card overflow-hidden flex scroll-mt-28 relative" x-data="{ confirmando: false }">
+    <span class="ui-stamp is-repasse ui-pedido-stamp" aria-hidden="true">Pedido enviado</span>
     <a href="{% url 'ceg_detail' ceg.slug %}#repasse-{{ r.slot_id }}" class="w-28 sm:w-32 flex-none aspect-[2/3] overflow-hidden ui-well !rounded-none" aria-label="Ver {{ item.name }} na CEG">
         {% if foto %}<img src="{{ foto|thumb }}" data-full="{{ foto }}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover">
         {% else %}<span class="w-full h-full grid place-items-center ui-disp text-3xl ui-muted">{{ item.member_name|default:item.name|slice:":1"|upper }}</span>{% endif %}

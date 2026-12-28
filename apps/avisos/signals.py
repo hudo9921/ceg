@@ -20,7 +20,7 @@ def push_joiner(sender, instance, created, **kwargs):
         from .preferencias import categoria_joiner
         from .push import para_joiner
         para_joiner(instance.participant, instance.title, instance.message,
-                    URL_JOINER.get(instance.notification_type) or URL_CATEGORIA.get(instance.categoria, '/me/'),
+                    instance.url or URL_JOINER.get(instance.notification_type) or URL_CATEGORIA.get(instance.categoria, '/me/'),
                     tag=f'pn{instance.pk}',
                     categoria=categoria_joiner(instance))
 

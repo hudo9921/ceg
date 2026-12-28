@@ -157,6 +157,17 @@ Todas as pendências financeiras do sistema seguem uma linguagem universal:
    - Hover muda só cor, fundo e borda (100 a 300 ms), sem levantar nem crescer.
    - Toque/clique afunda: `active:scale-[0.97]`.
    - Números de entrada, curvas por tema e a regra do Segundo Zero ficam na skill `ceg-design`.
+   - **GSAP:** `static/vendor/gsap-3.15.1.min.js` + `gsap-scrolltrigger-3.15.1.min.js` + `static/js/motion.js`, carregados
+     só por `components/_motion_head.html` (página da CEG, Início e Minha conta). O que existe hoje:
+     - **Grades `data-motion-grid`** (photocards da CEG; trilhos do Início com `="interno"`, que anima o card de dentro
+       porque o item do trilho já tem a animação lateral `ui-rail-in`): entram ao chegar na tela e de novo a cada descida;
+       o card sobe, a foto (`.ui-pc` ou `[data-motion-foto]`) se revela de baixo para cima e passa o brilho do tema
+       (gloss diagonal no Pearl, scan-line no Chrome, pela variável `--sweep`). A barra de vagas do set acende em sequência.
+     - **Contagem da CEG:** cada número que muda rola para o lugar; no zero (`standby-ended`) o cartão brilha uma vez e
+       "Aberta agora" sobe. A barra de compra não anima.
+     - **`data-motion-brilho`:** o brilho passa quando o elemento aparece ("Tudo pago", "Avisamos o GOM" no Pix).
+     - **Card reservado** (`slots-claimed`): afunda, volta e brilha.
+     Reduzir movimento, sem JS ou GSAP falhando: tudo aparece pronto.
 2. **Modais Acrílicos com Backdrop Blur:**
    - Modais nunca devem surgir com telas opacas pretas sólidas.
    - Utilizar sempre `bg-slate-950/80 backdrop-blur-md` com animação de entrada suave (`scale-95 opacity-0` ➔ `scale-100 opacity-100`).
@@ -275,6 +286,7 @@ Aprovado no protótipo (artboards "P2b" no canvas do redesign). Regras:
 - **Ferramentas da equipe:** todas numa linha `ui-well` ("Equipe do GOM") abaixo do hero, em vez de espalhadas.
 - **Home:** título "CEGs" + banner da plataforma → "Abrindo em breve" (`ui-rail`, contagem por card) → "Abertas agora" (busca, "Filtros" recolhidos, chips de grupo e um trilho por grupo com cards `ui-card` 16:10 e barra de reservas).
 - **Acessibilidade:** alvos de toque ≥ 44 px, `aria-pressed` nos chips e cards, `role="switch"` no interruptor, `role="timer"` nas contagens, rótulos em botões só com ícone.
+- **Celular (2026-12-28):** o topo encolhe para os sets aparecerem cedo (hero 200 px, fatos em 3 colunas); descrição, remessa e GOM ficam em "Sobre esta CEG" (recolhido). As regras do GOM continuam à vista.
 
 ## Cor da marca do GOM (C4)
 
@@ -316,3 +328,11 @@ com o campo `.ui-bare`, que fica fora da regra de inputs do modo escuro em `base
 
 ### Marca no topo
 `components/_marca.html` (barra lateral e barra superior): nome da plataforma, **CegManager**, por padrão; em páginas de um GOM só (`brand_gom`: página pública, CEG, caixa e painel do GOM) mostra o nome do GOM e leva à página dele.
+
+## Rodada de lançamento (2026-12-28)
+- **Anel de foco no site todo:** `:focus-visible` com `--ui-focus` em links, botões, campos e `summary` (antes só dentro de `.ui-page`, e a barra lateral, o topo e as folhas ficavam sem).
+- **Área de toque:** com `pointer: coarse`, `ui-btn-sm` e `ui-chip` (36 px visíveis) ganham uma área invisível até 44 px.
+- **Contraste conferido** (WCAG 4,5:1 texto normal, 3:1 texto grande) nos dois temas em Início, CEG, enquete, Vitrine, Repasses, Entrar e Minha conta. O único problema (texto branco fixo no topo da enquete, 1,04:1 no claro) foi refeito em `ui-*`. Tokens do escuro: `--ui-muted` 6,5–7,6:1, `--ui-danger` 5,7–6,6:1.
+- **Esqueleto do photocard:** brilho que passa no bolso (`ui-esqueleto`, 1,3 s, parado com "reduzir movimento") até a foto carregar ou falhar.
+- **Movimento novo (só como resposta, nunca entre a pessoa e o botão de compra):** código do login (barras acendem, campo treme uma vez no erro), repasse pedido (carimbo + brilho no card), Vitrine (mesma entrada de grade da CEG) e Minha coleção (entrada curta ao trocar de grupo, `ui-entra`).
+- **Erros acionáveis:** a falha da reserva aparece na própria barra de compra (sem `alert()`), diz o que fazer ("Toque de novo em Pegar") e nunca mostra o texto interno do erro.

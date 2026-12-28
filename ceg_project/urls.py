@@ -18,15 +18,24 @@ admin.site.has_permission = _platform_admin_only
 
 from django.http import HttpResponse
 from apps.participants.colecao import publica as colecao_publica
-from apps.participants.privacy_views import PrivacyPolicyView
+from apps.participants.privacy_views import PrivacyPolicyView, TermosView
 
 def health_check(request):
-    """Usado pelo deploy para confirmar que a nova versão subiu e alcança o banco."""
+    """Usado pelo deploy e pelo monitor externo (aviso de site fora do ar): confere banco e cache (Redis).
+    Responde só OK ou o que caiu, sem detalhe técnico."""
+    from django.core.cache import cache
     from django.db import connection
     try:
         connection.ensure_connection()
     except Exception:
         return HttpResponse("DB indisponivel", status=503, content_type="text/plain")
+    try:
+        cache.set('health-check', 1, 10)
+        ok_cache = cache.get('health-check') == 1
+    except Exception:
+        ok_cache = False
+    if not ok_cache:
+        return HttpResponse("Cache indisponivel", status=503, content_type="text/plain")
     return HttpResponse("OK", content_type="text/plain")
 
 urlpatterns = [
@@ -40,6 +49,7 @@ urlpatterns = [
     path('', include('apps.avisos.urls')),  # /sw.js, /manifest.webmanifest e /push/...
     path('me/', include('apps.participants.urls')),
     path('privacidade/', PrivacyPolicyView.as_view(), name='privacy_policy'),
+    path('termos/', TermosView.as_view(), name='termos'),
     path('colecao/<str:token>/', colecao_publica, name='colecao_publica'),
     path('', include('apps.goms.urls')),
     path('analytics/', include('apps.analytics.urls')),

@@ -37,6 +37,13 @@ class ConsoleMockWhatsAppProvider(BaseWhatsAppProvider):
         return True
 
 
+class DesligadoWhatsAppProvider(BaseWhatsAppProvider):
+    """Bot de WhatsApp desligado (WHATSAPP_PROVIDER=off): nada é enviado e o log não guarda telefone nem mensagem."""
+    def send_message(self, phone: str, message: str) -> bool:
+        logger.info('WhatsApp desligado: mensagem não enviada.')
+        return False
+
+
 class EvolutionApiWhatsAppProvider(BaseWhatsAppProvider):
     """
     Integração com Evolution API (v1 / v2).
@@ -55,7 +62,7 @@ class EvolutionApiWhatsAppProvider(BaseWhatsAppProvider):
         try:
             response = requests.post(url, json=payload, headers=headers, timeout=10)
             if response.status_code in (200, 201):
-                logger.info(f"Mensagem enviada com sucesso via Evolution API para {phone}")
+                logger.info(f"Mensagem enviada com sucesso via Evolution API para ****{str(phone)[-4:]}")
                 return True
             else:
                 logger.error(f"Erro Evolution API ({response.status_code}): {response.text}")
@@ -84,7 +91,7 @@ class ZApiWhatsAppProvider(BaseWhatsAppProvider):
         try:
             response = requests.post(url, json=payload, headers=headers, timeout=10)
             if response.status_code in (200, 201):
-                logger.info(f"Mensagem enviada com sucesso via Z-API para {phone}")
+                logger.info(f"Mensagem enviada com sucesso via Z-API para ****{str(phone)[-4:]}")
                 return True
             else:
                 logger.error(f"Erro Z-API ({response.status_code}): {response.text}")
@@ -100,4 +107,6 @@ def get_whatsapp_provider() -> BaseWhatsAppProvider:
         return EvolutionApiWhatsAppProvider()
     elif provider_name == 'zapi':
         return ZApiWhatsAppProvider()
+    elif provider_name in ('off', 'desligado'):
+        return DesligadoWhatsAppProvider()
     return ConsoleMockWhatsAppProvider()

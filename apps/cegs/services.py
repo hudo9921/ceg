@@ -1,7 +1,7 @@
 import logging
 import threading
 import time
-from collections import defaultdict
+from collections import defaultdict, deque
 from typing import NamedTuple
 from decimal import Decimal
 from django.db import transaction, OperationalError
@@ -15,7 +15,7 @@ logger = logging.getLogger('cegs.concurrency')
 _slot_counter_lock = threading.Lock()
 _slot_attempts_count = defaultdict(int)
 _claim_mutex = threading.RLock()
-LAST_CLAIM_DISPUTES = []
+LAST_CLAIM_DISPUTES = deque(maxlen=500)  # últimas disputas, para testes; tamanho limitado (não cresce sem fim)
 
 
 def _get_next_attempt_number(slot_id: int) -> int:
@@ -52,63 +52,16 @@ def _emit_claim_order_log(
     set_number: int,
     ceg_title: str,
     attempt_number: int,
-    name: str,
-    phone: str,
-    social_handle: str,
+    participant_id: int,
     won: bool,
     winner_info: str = None,
 ):
-    """
-    Exibe log visual formatado no terminal/console e registra no logger informando
-    a ordem exata de quem deu claim no segundo zero.
-    """
-    handle_str = f" ({social_handle})" if social_handle else ""
-    item_info = f"{item_name} (Set #{set_number})"
-    timestamp_str = timezone.now().strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]
-
-    if won:
-        medal = f"{attempt_number}º LUGAR 🏆 (VENCEU A DISPUTA - RESERVA GARANTIDA)"
-        status_line = "SUCESSO: Slot reservado no banco de dados e Claim confirmado."
-    else:
-        medal = f"{attempt_number}º LUGAR ❌ (PERDEU A DISPUTA NO SEGUNDO ZERO)"
-        status_line = f"RECUSADO: Slot já havia sido garantido por {winner_info or 'outro participante'}."
-
-    log_box = (
-        f"\n{'=' * 75}\n"
-        f"⚡ [LOG DE CONCORRÊNCIA CEG] Disputa de Slot no Segundo Zero\n"
-        f"{'-' * 75}\n"
-        f"📦 Item: {item_info} — {ceg_title}\n"
-        f"🎯 Ordem de Claim: {medal}\n"
-        f"👤 Participante: {name}{handle_str} | WhatsApp: +{phone}\n"
-        f"⏰ Horário da Tentativa: {timestamp_str}\n"
-        f"📋 Status: {status_line}\n"
-        f"{'=' * 75}\n"
-    )
-
-    try:
-        print(log_box)
-    except UnicodeEncodeError:
-        safe_box = log_box.encode('ascii', 'ignore').decode('ascii')
-        print(safe_box)
-
-    logger.info(
-        f"[CLAIM_ORDER] Slot #{slot_id} ({item_info}) | {attempt_number}º a dar claim | "
-        f"{'VENCEU' if won else 'PERDEU'} | {name}{handle_str} (+{phone})"
-    )
-
-    LAST_CLAIM_DISPUTES.append({
-        'slot_id': slot_id,
-        'item_name': item_name,
-        'set_number': set_number,
-        'ceg_title': ceg_title,
-        'attempt_number': attempt_number,
-        'participant_name': name,
-        'social_handle': social_handle,
-        'phone': phone,
-        'won': won,
-        'winner_info': winner_info,
-        'timestamp': timezone.now(),
-    })
+    """Registra a ordem de chegada no Segundo Zero só com o id da conta (joiner #id), sem nome nem telefone:
+    quem é a pessoa se vê pelo id no painel do GOM (a conta é o único lugar com o dado pessoal)."""
+    logger.info('[CLAIM_ORDER] Slot #%s (%s, Set #%s) | %sº a dar claim | joiner #%s | %s',
+                slot_id, item_name, set_number, attempt_number, participant_id, 'VENCEU' if won else 'PERDEU')
+    LAST_CLAIM_DISPUTES.append({'slot_id': slot_id, 'set_number': set_number, 'attempt_number': attempt_number,
+                                'participant_id': participant_id, 'won': won, 'timestamp': timezone.now()})
 
 
 class CEGError(Exception):
@@ -212,7 +165,7 @@ class ClaimService:
                     # 3. Verificação de Concorrência inicial
                     if slot.status != ItemSlot.Status.AVAILABLE:
                         winner = slot.claimed_by
-                        winner_info = f"{winner.display_name} ({winner.social_handle})" if (winner and winner.social_handle) else (winner.display_name if winner else "outro participante")
+                        winner_info = f"joiner #{winner.pk}" if winner else "outro participante"  # só o id (sem copiar nome)
                         slot_already_taken = True
                     else:
                         now = timezone.now()
@@ -230,12 +183,14 @@ class ClaimService:
                         if rows_updated == 0:
                             slot.refresh_from_db()
                             winner = slot.claimed_by
-                            winner_info = f"{winner.display_name} ({winner.social_handle})" if (winner and winner.social_handle) else (winner.display_name if winner else "outro participante")
+                            winner_info = f"joiner #{winner.pk}" if winner else "outro participante"  # só o id (sem copiar nome)
                             lost_race = True
                         else:
-                            # 6. Cria o registro de Claim para o vencedor (1º a conseguir o slot)
-                            slot.refresh_from_db()
-                            claim = Claim.objects.create(
+                            # 6. Cria o registro de Claim para o vencedor (1º a conseguir o slot).
+                            # O UPDATE acima já diz o novo estado: sem refresh_from_db (que apagaria set/item/CEG
+                            # já carregados e faria a auditoria buscar tudo de novo).
+                            slot.status, slot.claimed_by, slot.claimed_at = ItemSlot.Status.RESERVED, participant, now
+                            claim = Claim(
                                 slot=slot,
                                 participant=participant,
                                 status=Claim.Status.PENDING,
@@ -243,15 +198,15 @@ class ClaimService:
                                 participant_notes=notes.strip(),
                                 claimed_at=now
                             )
+                            claim._auditada_pela_reserva = True  # a auditoria vem da tentativa (1 registro, não 2)
+                            claim.save()
 
                             # 7. Registra tentativa vencedora no banco
                             try:
                                 ClaimAttemptLog.objects.create(
                                     slot=slot,
                                     attempt_number=attempt_number,
-                                    participant_name=name_clean,
-                                    phone=cleaned_phone,
-                                    social_handle=social_clean,
+                                    participant=participant,  # só o id: nome e telefone vêm da conta (sem cópia de dado pessoal)
                                     result=ClaimAttemptLog.Result.SUCCESS,
                                     details="Reserva garantida com sucesso (1º a conseguir o slot)."
                                 )
@@ -265,9 +220,7 @@ class ClaimService:
                                 set_number=set_number,
                                 ceg_title=ceg_title,
                                 attempt_number=attempt_number,
-                                name=name_clean,
-                                phone=cleaned_phone,
-                                social_handle=social_clean,
+                                participant_id=participant.pk,
                                 won=True
                             )
 
@@ -278,7 +231,7 @@ class ClaimService:
                 if slot_already_taken or lost_race:
                     # 1. TENTA AUTO-FALLBACK PARA O MESMO ITEM EM OUTROS SETS ATIVOS DA CEG
                     fallback_slots = list(
-                        ItemSlot.objects.filter(
+                        ItemSlot.objects.select_related('set', 'item_definition').filter(
                             set__ceg=ceg,
                             set__is_active=True,
                             item_definition=slot.item_definition,
@@ -302,8 +255,8 @@ class ClaimService:
                                 claimed_at=now
                             )
                             if fb_updated == 1:
-                                candidate.refresh_from_db()
-                                fallback_claim = Claim.objects.create(
+                                candidate.status, candidate.claimed_by, candidate.claimed_at = ItemSlot.Status.RESERVED, participant, now
+                                fallback_claim = Claim(
                                     slot=candidate,
                                     participant=participant,
                                     status=Claim.Status.PENDING,
@@ -311,6 +264,8 @@ class ClaimService:
                                     participant_notes=notes.strip(),
                                     claimed_at=now
                                 )
+                                fallback_claim._auditada_pela_reserva = True
+                                fallback_claim.save()
                                 fallback_success = True
                                 fallback_target_slot = candidate
                                 break
@@ -320,9 +275,7 @@ class ClaimService:
                             ClaimAttemptLog.objects.create(
                                 slot=fallback_target_slot,
                                 attempt_number=attempt_number,
-                                participant_name=name_clean,
-                                phone=cleaned_phone,
-                                social_handle=social_clean,
+                                participant=participant,  # só o id: nome e telefone vêm da conta (sem cópia de dado pessoal)
                                 result=ClaimAttemptLog.Result.AUTO_FALLBACK,
                                 details=(
                                     f"Reserva garantida via Auto-Fallback! "
@@ -338,9 +291,7 @@ class ClaimService:
                             set_number=fallback_target_slot.set.set_number,
                             ceg_title=ceg_title,
                             attempt_number=attempt_number,
-                            name=name_clean,
-                            phone=cleaned_phone,
-                            social_handle=social_clean,
+                            participant_id=participant.pk,
                             won=True,
                             winner_info=f"Auto-fallback a partir do Set #{set_number}"
                         )
@@ -368,10 +319,7 @@ class ClaimService:
                             waiting_pos = waiting_count + 1
                             existing_entry = ItemWaitingList.objects.create(
                                 item_definition=slot.item_definition,
-                                participant=participant,
-                                name=name_clean,
-                                phone=cleaned_phone,
-                                social_handle=social_clean,
+                                participant=participant,  # só o id: nome e telefone vêm da conta
                                 position=waiting_pos,
                                 status=ItemWaitingList.Status.WAITING,
                                 notes=notes.strip()
@@ -386,9 +334,7 @@ class ClaimService:
                         ClaimAttemptLog.objects.create(
                             slot=slot,
                             attempt_number=attempt_number,
-                            participant_name=name_clean,
-                            phone=cleaned_phone,
-                            social_handle=social_clean,
+                            participant=participant,  # só o id: nome e telefone vêm da conta (sem cópia de dado pessoal)
                             result=ClaimAttemptLog.Result.WAITING_LIST,
                             details=detail_text
                         )
@@ -401,9 +347,7 @@ class ClaimService:
                         set_number=set_number,
                         ceg_title=ceg_title,
                         attempt_number=attempt_number,
-                        name=name_clean,
-                        phone=cleaned_phone,
-                        social_handle=social_clean,
+                        participant_id=participant.pk,
                         won=False,
                         winner_info=f"Lista de Espera #{waiting_pos} (Set #{set_number} ocupado por {winner_info})"
                     )
@@ -434,9 +378,7 @@ class ClaimService:
                     set_number=final_set,
                     ceg_title=final_ceg,
                     attempt_number=attempt_number,
-                    name=name_clean,
-                    phone=cleaned_phone,
-                    social_handle=social_clean,
+                    participant_id=participant.pk,
                     won=False,
                     winner_info="outro participante (disputa simultânea no mesmo milissegundo)"
                 )
@@ -494,9 +436,7 @@ class ClaimService:
                     ClaimAttemptLog.objects.create(
                         slot=slot,
                         attempt_number=1,
-                        participant_name=waiting_entry.name,
-                        phone=waiting_entry.phone,
-                        social_handle=waiting_entry.social_handle,
+                        participant=waiting_entry.participant,  # só o id: nome e telefone vêm da conta (sem cópia de dado pessoal)
                         result=ClaimAttemptLog.Result.SUCCESS,
                         details=f"Promovido da Fila de Espera #{waiting_entry.position} ao abrir o Set #{slot.set.set_number}."
                     )
@@ -554,9 +494,7 @@ class ClaimService:
                     ClaimAttemptLog.objects.create(
                         slot=slot,
                         attempt_number=1,
-                        participant_name=waiting_entry.name,
-                        phone=waiting_entry.phone,
-                        social_handle=waiting_entry.social_handle,
+                        participant=waiting_entry.participant,  # só o id: nome e telefone vêm da conta (sem cópia de dado pessoal)
                         result=ClaimAttemptLog.Result.SUCCESS,
                         details=f"Promovido da Fila de Espera #{waiting_entry.position} após cancelamento/desistência no Set #{slot.set.set_number}."
                     )
@@ -670,9 +608,7 @@ class ClaimService:
                             ClaimAttemptLog.objects.create(
                                 slot=slot,
                                 attempt_number=attempt_num,
-                                participant_name=name_clean,
-                                phone=cleaned_phone,
-                                social_handle=social_clean,
+                                participant=participant,  # só o id: nome e telefone vêm da conta (sem cópia de dado pessoal)
                                 result=ClaimAttemptLog.Result.SUCCESS,
                                 details=f"Unidade #{slot.unit_number} alocada com sucesso (reserva avulsa por quantidade)."
                             )
@@ -685,9 +621,7 @@ class ClaimService:
                             set_number=0,
                             ceg_title=ceg.title,
                             attempt_number=1,
-                            name=name_clean,
-                            phone=cleaned_phone,
-                            social_handle=social_clean,
+                            participant_id=participant.pk,
                             won=True
                         )
 

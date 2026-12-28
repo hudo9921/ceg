@@ -1,0 +1,21 @@
+{% comment %}
+Cartão "Instale o app" (decisão 2026-12-28: aparece depois da 1ª reserva, uma vez, e dá para dispensar). O botão fixo
+fica no topo de Minha conta (_header_notices.html). Script: components/_instalar_app_script.html.
+{% endcomment %}
+<div x-data="instalarApp()" x-show="disponivel && !dispensado" x-cloak class="ui-card p-4 flex flex-wrap items-center gap-3">
+    <span class="w-10 h-10 ui-well flex items-center justify-center flex-none"><i data-lucide="smartphone" class="w-5 h-5" stroke-width="1.75"></i></span>
+    <div class="min-w-0 flex-[1_1_220px]">
+        <p class="font-semibold m-0">Instale o app no celular</p>
+        <p class="text-sm ui-muted m-0" x-show="!ajudaIos">Abre direto da tela inicial, em tela cheia, sem procurar o site. Ocupa quase nada.</p>
+        <p class="text-sm m-0" x-show="ajudaIos" x-cloak>
+            No Safari, toque em <i data-lucide="share" class="inline w-4 h-4 align-[-3px]" stroke-width="1.75" aria-label="Compartilhar"></i>
+            <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.
+        </p>
+    </div>
+    <div class="flex items-center gap-2">
+        <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" @click="dispensar()">Agora não</button>
+        <button type="button" class="ui-btn ui-btn-primary ui-btn-sm" @click="instalar()" x-show="!ajudaIos">
+            <i data-lucide="download" class="w-4 h-4" stroke-width="1.75"></i><span>Instalar app</span>
+        </button>
+    </div>
+</div>

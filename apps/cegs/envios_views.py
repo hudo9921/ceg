@@ -58,7 +58,11 @@ class ConsultaJoinerView(StaffRequiredMixin, View):
         ).order_by('name')
 
         q_filter = None
-        if q:
+        from apps.participants.nick import ler_codigo
+        codigo = ler_codigo(q)
+        if codigo:  # nick#tag: só a conta dona do código
+            q_filter = Q(nick__iexact=codigo[0], tag=codigo[1])
+        elif q:
             clean_digits = re.sub(r'\D', '', q)
             q_filter = Q(name__icontains=q) | Q(username__icontains=q) | Q(social_handle__icontains=q)
             if clean_digits:

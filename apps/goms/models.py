@@ -26,6 +26,8 @@ class Gom(models.Model):
     bio = models.TextField('Apresentação', blank=True)
     # Página pública (opções do GOM): seções visíveis e uma CEG fixada no topo.
     pagina_mostrar_agendadas = models.BooleanField('Mostrar "Abrindo em breve"', default=True)
+    pagina_mostrar_nota = models.BooleanField('Mostrar a nota das entregas', default=True,
+                                              help_text='Média das avaliações que os joiners dão ao receber o pacote (a partir de 3).')
     pagina_mostrar_vitrine = models.BooleanField('Mostrar a pronta entrega (Vitrine)', default=True)
     pagina_ceg_destaque = models.ForeignKey('cegs.CEG', on_delete=models.SET_NULL, null=True, blank=True,
                                             related_name='+', verbose_name='CEG fixada no topo')
@@ -225,3 +227,21 @@ class AceiteRegras(models.Model):
 
     def __str__(self):
         return f'{self.participant} aceitou as regras de {self.gom}'
+
+
+class AceiteTermosEquipe(models.Model):
+    """
+    Aceite dos Termos de uso e da Política (versão em apps/core/legal.VERSAO) por quem trabalha numa GOM. Os Termos
+    têm a parte do que a GOM se compromete a fazer com os dados dos joiners. Mudou a versão, aceita de novo
+    (apps/goms/equipe_legal.py pede antes de abrir o painel).
+    """
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='aceite_termos')
+    versao = models.CharField('Versão aceita', max_length=20)
+    aceito_em = models.DateTimeField('Aceito em')
+
+    class Meta:
+        verbose_name = 'Aceite dos termos (equipe)'
+        verbose_name_plural = 'Aceites dos termos (equipe)'
+
+    def __str__(self):
+        return f'{self.user} aceitou a versão {self.versao}'

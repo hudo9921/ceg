@@ -318,19 +318,18 @@ class CEGPollingDemandTests(TestCase):
         # 4. Assert context contains polling_item_definitions
         self.assertIn('polling_item_definitions', res.context)
 
-        # 5. Assert HTML includes accordion controls and dark mode classes
+        # 5. A página traz a fila de votos recolhível (visual em ui-*, sem as classes dark: antigas)
         content = res.content.decode('utf-8')
         self.assertIn('toggleVotesAccordion', content)
         self.assertIn('isVotesAccordionOpen', content)
-        self.assertIn('Ver Votos', content)
-        self.assertTrue('dark:bg-slate-900' in content or 'dark:bg-[#131B2E]' in content)
+        self.assertIn('Ver fila de votos', content)
         # Privacidade: o visitante vê a fila sem nomes nem telefone; a própria pessoa se reconhece como "Você".
         self.assertNotIn(self.p1.name, content)
         self.assertNotIn(vote.masked_whatsapp, content)
-        self.assertIn('text-xs">Joiner</span>', content)
+        self.assertIn('truncate">Joiner</span>', content)
         session = self.client.session
         session['participant_id'] = self.p1.id
         session.save()
-        self.assertIn('text-xs">Você</span>', self.client.get(url).content.decode('utf-8'))
+        self.assertIn('truncate">Você</span>', self.client.get(url).content.decode('utf-8'))
         self.assertIn(vote.formatted_created_at, content)
 

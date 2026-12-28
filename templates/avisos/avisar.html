@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Avisar joiners · {{ alvo.nome }} — Painel{% endblock %}
+
+{% block content %}
+{% comment %}
+Avisar joiners de uma CEG ou caixa (apps/avisos/comunicado_views.py): comunicado escrito pela GOM e "lembrar quem
+não pagou" por tipo. Nada sai sozinho; a equipe aperta. Histórico embaixo. Partes em avisos/partials/_avisar_*.
+{% endcomment %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <header class="space-y-2">
+        <p class="ui-label"><a href="{{ voltar }}" class="hover:underline">{% if alvo.ceg %}CEG{% else %}Caixa{% endif %} {{ alvo.nome }}</a> · Avisar joiners</p>
+        <h1 class="ui-disp text-3xl sm:text-4xl m-0">Avisar joiners</h1>
+        <p class="ui-muted text-[15px] m-0">
+            {% if pessoas %}{{ pessoas }} pessoa{{ pessoas|pluralize }} com item {% if alvo.ceg %}nesta CEG{% else %}nesta caixa{% endif %}. O aviso chega na central do site e no celular de quem ligou as notificações.
+            {% else %}Ninguém tem item aqui ainda.{% endif %}
+        </p>
+    </header>
+
+    {% include 'avisos/partials/_avisar_comunicado.html' %}
+    {% include 'avisos/partials/_avisar_cobrar.html' %}
+    {% include 'avisos/partials/_avisar_historico.html' %}
+</div>
+{% endblock %}

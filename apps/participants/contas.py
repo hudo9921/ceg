@@ -31,8 +31,16 @@ def contas_por_telefone(telefone):
 def joiner_escolhido(gom, *, participant_id=None, telefone=''):
     """Conta que a equipe escolheu. Devolve (participant, erro).
 
-    Pelo id, só vale quem o GOM já conhece ou quem tem exatamente o telefone informado (veio da busca); assim
-    ninguém chega a uma conta qualquer chutando números de id."""
+    Pelo id, só vale quem o GOM já conhece ou quem tem exatamente o telefone ou o código nick#tag informado (veio da
+    busca); assim ninguém chega a uma conta qualquer chutando números de id."""
+    from .nick import achar, ler_codigo
+    if ler_codigo(telefone):
+        p = achar(telefone)
+        if p is None:
+            return None, 'Nenhuma conta com esse código.'
+        if participant_id and str(p.pk) != str(participant_id):
+            return None, 'Joiner não encontrado.'
+        return p, None
     numero = clean_phone_number(telefone or '')
     if participant_id:
         try:

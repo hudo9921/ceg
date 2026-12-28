@@ -149,13 +149,31 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 - **Perda do celular:** `docker exec -it valcegs-web python manage.py reset_2fa <usuario>` (ou excluir o dispositivo TOTP no admin). Gerenciar códigos: `/admin/seguranca/2fa/`.
 - **Testes:** o runner do projeto (`apps.core.test_runner`) desliga o 2FA por padrão; testes de 2FA usam `@override_settings(STAFF_2FA_REQUIRED=True)`.
 
+## Reserva leve e aviso da abertura
+
+- Uma reserva de 1 vaga faz cerca de 13 consultas (antes 21); cada vaga a mais, cerca de 9. A conta da sessão é buscada
+  uma vez por pedido (`get_session_participant` guarda no request), as vagas do pedido vêm numa consulta só e o
+  `ClaimService` não recarrega a vaga depois do UPDATE.
+- **1 auditoria e 1 aviso por reserva:** o `Claim` criado pela reserva vem marcado (`_auditada_pela_reserva`) e o sinal
+  de rede de segurança não grava de novo; a auditoria vem da tentativa vencedora (`ClaimAttemptLog`). Claims criados
+  por outros caminhos continuam auditados pelo sinal.
+- **Aviso da abertura:** nos 10 minutos depois de `opens_at`, as reservas viram um aviso só para o GOM ("87 vagas
+  reservadas nos primeiros 10 minutos"), que vai somando (contagem no cache, `AuditService._resumo_da_abertura`).
+  Depois, um aviso por reserva ("Nova reserva: PC X"), sem o nome do joiner. Toda reserva continua na Auditoria.
+- Testes: `apps.cegs.tests_reserva_leve`.
+
 ## 🛡️ 8. Proteção de Dados Pessoais (LGPD)
 
 1. **Criptografia em repouso:** campos `EncryptedTextField` (hoje: `PacoteNacional.endereco_destinatario` e `cep_destinatario`) são gravados como `enc:v1:<token Fernet>`. Não é possível filtrar/buscar pelo conteúdo desses campos. A chave fica em `FIELD_ENCRYPTION_KEY` (separada da `SECRET_KEY`); perder a chave = perder os endereços.
-2. **Auditoria:** toda tela de staff que mostra endereço registra `AuditLog` do tipo `PII_ACCESS` (`log_pii_access`). Exportações (`DATA_EXPORT`), pedidos de exclusão (`DATA_DELETION_REQUEST`) e anonimizações (`DATA_ANONYMIZED`) também são registrados.
-3. **Retenção:** `python manage.py purge_personal_data` apaga endereço/CEP/observações de pacotes entregues há mais de `PII_RETENTION_DAYS` (180) e OTPs com mais de `OTP_RETENTION_DAYS` (30).
-4. **Direitos do titular:** no `/me/` (Perfil → Privacidade) o joiner baixa seus dados em JSON e pede a exclusão (digitando `EXCLUIR`). A GOM recebe uma notificação e usa a ação **Anonimizar (LGPD)** no admin de Participantes.
-5. **Anonimização (`apps.core.privacy.anonymize_participant`):** recusada enquanto houver reservas não entregues, compras avulsas em andamento ou pacotes não entregues. Apaga nome, apelido, @, notas, WhatsApp (vira `removido-<id>`), endereços, notificações e OTPs; mantém claims e valores sem identificação. Se o mesmo número fizer login depois, nasce uma conta nova e vazia.
+2. **Auditoria só com o id:** tentativas de reserva, fila de espera e `AuditLog` guardam o id da conta (rótulos com "joiner #id"), nunca cópia de nome, telefone ou @; as telas da equipe leem esses dados da conta (`quem_nome`, `quem_telefone`). O log do servidor do Segundo Zero também registra só "joiner #id".
+3. **Acesso a endereço:** toda tela de staff que mostra endereço registra `AuditLog` do tipo `PII_ACCESS` (`log_pii_access`). Exportações (`DATA_EXPORT`), pedidos de exclusão (`DATA_DELETION_REQUEST`) e anonimizações (`DATA_ANONYMIZED`) também são registrados.
+4. **Retenção:** `python manage.py purge_personal_data` apaga endereço/CEP/observações de pacotes entregues há mais de `PII_RETENTION_DAYS` (180) e OTPs com mais de `OTP_RETENTION_DAYS` (30).
+5. **Direitos do titular:** no `/me/` (Perfil → Privacidade) o joiner baixa seus dados em JSON e pede a exclusão (digitando `EXCLUIR`). A GOM recebe uma notificação e usa a ação **Anonimizar (LGPD)** no admin de Participantes.
+7. **Idade e Termos:** o cadastro pede só o ano de nascimento (`apps/core/legal.py`). A conta exige 13 anos no
+   ano corrente (conta pelo pior caso, `ano_atual - ano - 1`); de 13 a 17 a pessoa declara ter autorização do
+   responsável (`autorizacao_responsavel`). O aceite dos Termos e da Política grava a versão (`legal.VERSAO`) e a hora;
+   versão nova = `cadastro_completo()` falso até aceitar de novo. A equipe das GOMs aceita pelo `AceiteTermosEquipe`.
+6. **Anonimização (`apps.core.privacy.anonymize_participant`):** recusada enquanto houver reservas não entregues, compras avulsas em andamento ou pacotes não entregues. Apaga nome, apelido, @, notas, WhatsApp (vira `removido-<id>`), endereços, notificações e OTPs; mantém claims e valores sem identificação. Se o mesmo número fizer login depois, nasce uma conta nova e vazia.
 
 ## Regras do GOM (aceite do estreante)
 
@@ -251,10 +269,15 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 ## Repasse de item (`apps/repasses`)
 
 - O joiner passa uma vaga de CEG para outra pessoa em **Meus itens → Repassar**:
-  - **Para uma pessoa:** informa o WhatsApp. A pessoa aceita ou recusa em `/me/` (se ainda não tem conta, vê o
-    pedido quando entrar com aquele número). Depois do aceite, o pedido vai para o GOM.
-  - **Para qualquer pessoa:** a vaga aparece em `/repasses/` e na página da CEG ("Vagas para repasse"). Quem pedir já
-    está aceitando; o pedido vai para o GOM. Se o GOM recusar, a vaga volta a ficar disponível.
+  - **Para uma pessoa:** informa o código **nick#tag** dela (ex.: `bia#4821`, em Minha conta). O site confere o código
+    e mostra "Vai para: Bia" antes de enviar. Só essa conta vê e aceita (nunca "quem tiver o telefone": o telefone não
+    é verificado). Depois do aceite, o pedido vai para o GOM.
+  - **Para qualquer pessoa:** a vaga aparece em `/repasses/` e na página da CEG ("Vagas para repasse"), com o @ (ou
+    apelido) de quem repassa para quem entrou no site, para combinarem. Quem pedir já está aceitando; o pedido vai
+    para o GOM. Se o GOM recusar, a vaga volta a ficar disponível.
+- **Nick#tag** (`apps/participants/nick.py`): nick de 3 a 20 caracteres (letras sem acento, números, `.` e `_`,
+  maiúsculas não contam) + 4 números sorteados; o par é único. Escolhido no cadastro; contas antigas escolhem no
+  próximo acesso. Trocar o nick mantém a tag se ela continuar livre. A equipe do GOM também acha o joiner pelo código.
 - **Só o GOM troca o dono** (painel **Repasses**, `/gom/repasses/`, permissão `pedidos.editar`, com contador no menu).
   Aprovar muda `Claim.participant` e `ItemSlot.claimed_by`, registra no AuditLog (`SLOT_ASSIGNED`) e avisa os dois.
 - **O que falta pagar vai junto** (item, frete internacional, taxa). O acerto de dinheiro entre os dois é com eles.
@@ -287,8 +310,8 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
   quem é da equipe daquele GOM. Reserva de vaga e voto em enquete não (seriam centenas no segundo zero).
 - **Nunca** há aviso de CEG nova para quem segue grupo/integrante.
 - **Escolher o que receber** (no card, quando ligado; `apps/avisos/preferencias.py`, model `Preferencia`): só filtra o
-  push, a central do site recebe tudo. Joiner: Pagamentos, Caixas e envios, Mensagens do GOM, Repasses (todos ligados
-  por padrão); **importante** (set cancelado, Pix não recebido, exclusão de dados) não desliga. Cada aviso diz a sua
+  push, a central do site recebe tudo. Joiner: Pagamentos, Caixas e envios, Mensagens do GOM, Repasses, Lembretes (todos
+  ligados por padrão); **importante** (set cancelado, Pix não recebido, exclusão de dados) não desliga. Cada aviso diz a sua
   categoria (`ParticipantNotification.categoria`; vazio = pelo tipo, e o que não tem categoria conta como importante).
   Equipe: Pix avisado (`pag.confirmar`), Pedidos de envio (`envios.pacotes`), Repasses (`pedidos.editar`) e Mensagens
   (`mensagens.responder`, marcadas em `GOMNotification.metadata['categoria']`): cada um só vai para quem tem a
@@ -298,3 +321,55 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
 - Service worker em `/sw.js` (só notificações, sem cache offline) e manifesto em `/manifest.webmanifest`
   (ícones em `static/img/app-icon-*.png`, gerados com Pillow).
 
+## Lembretes por push (`apps/avisos/lembretes.py`, 2026-12-28)
+
+- **Abertura (opt-in por CEG):** "Me avisa quando abrir" no cartão "Abre em" grava um `PedidoAvisoAbertura`. O push sai
+  1 h e 5 min antes (se a pessoa pediu com menos de 1 h, só o de 5 min). Funciona para CEG agendada e enquete.
+- **Prazo de pagamento (ligado para todos):** 5 dias e 1 dia antes do prazo do item, do frete (o da caixa vale sobre o da
+  CEG) e da taxa, só para quem ainda tem algo em aberto naquele prazo. Texto: "Pague até dd/mm às HH:MM" com o valor e
+  quantos itens. Desliga em Avisos, na categoria **Lembretes** (`apps/avisos/preferencias.py`).
+- **Só push** (o e-mail fica para os códigos de login). Cada lembrete é uma `ParticipantNotification` com `url` (o toque abre
+  a CEG ou a aba Pagar) e uma chave em `LembreteEnviado`, que impede repetir o mesmo aviso.
+- **Quem roda:** uma thread do servidor web (`apps/avisos/agendador.py`, iniciada no `wsgi.py`) a cada 60 s, com trava no
+  cache para só um processo trabalhar. `LEMBRETES_DESLIGADOS=1` desliga; `python manage.py enviar_lembretes` roda uma vez.
+- Nada é automático em nome do GOM: os lembretes só avisam o joiner, não mudam vaga nem cobrança.
+
+## Avisar joiners: comunicado e "lembrar quem não pagou" (`apps/avisos/comunicados.py`, 2026-12-28)
+- Tela `/ceg/<slug>/avisar-joiners/` e `/caixas/<slug>/avisar-joiners/`, permissão `joiners.avisar` (nova; entra nos
+  modelos "Ajudante completo", "Só logística" e "Só pagamentos"). Botão "Avisar joiners" na barra da equipe da CEG e no
+  topo da caixa. Nada sai sozinho: alguém da equipe escreve ou aperta.
+- **Comunicado:** título (80) + texto (500), para todo mundo com vaga reservada na CEG (na caixa: nas CEGs dela e nos
+  itens avulsos). Chega como "<GOM>: <título>" na central do /me/ e no celular, categoria "Comunicados do GOM"
+  (o joiner pode desligar só o push). 10 min entre comunicados do mesmo alvo.
+- **Lembrar quem não pagou:** item, frete internacional ou taxa (na caixa só frete e taxa). Vai só para quem deve,
+  com o valor dele e o prazo ("venceu em…"), categoria "lembretes". 1 vez a cada 24 h por alvo e tipo.
+- Cada envio fica no modelo `Comunicado` (histórico na própria tela: quem mandou, quando, para quantos).
+- Testes: `apps.avisos.tests_comunicados`.
+
+## Duplicar CEG (`apps/cegs/duplicar.py`, 2026-12-28)
+- Botão "Duplicar" na barra da equipe da CEG (permissão `ceg.editar`). Cria uma CEG nova em **Rascunho** com a mesma
+  era, descrição, banner, chaves Pix, frete, taxa, moeda/modo do custo e todos os itens (fotos, preços, custo por
+  unidade, avulsos), com 1 set. Não copia reservas, datas, prazos, caixa, custo total nem enquete.
+- Testes: `apps.cegs.tests_duplicar`.
+
+## Nota das entregas na página da GOM (2026-12-28)
+- A página pública mostra a média das notas (1 a 5) que os joiners dão ao receber o pacote e quantas entregas foram
+  avaliadas, a partir de 3 avaliações (`apps/goms/views.nota_das_entregas`). Só números, nunca o texto nem quem avaliou.
+- A GOM pode esconder em Configurações → Perfil → "Mostrar a nota das entregas" (`Gom.pagina_mostrar_nota`, ligado por padrão).
+- Testes: `apps.goms.tests_nota`.
+
+## "Você deve" na home (2026-12-28)
+- Joiner logado com algo em aberto vê no topo da home o total, quantas cobranças e quantas vencidas, com o botão Pagar
+  (aba Pagar do /me/). `apps/participants/charges.resumo_em_aberto` usa as mesmas regras e o mesmo `build_charges`
+  da aba Pagar; o teste `apps.participants.tests_resumo_pagar` confere que os dois batem.
+- Ideia guardada para depois: feedback da GOM sobre joiners (calote, comportamento). Precisa de desenho próprio
+  (privado ou entre GOMs, LGPD, direito de contestar, sem banimento automático).
+
+## Resultado do Segundo Zero (`BulkClaimView`, 2026-12-28)
+
+- A resposta traz, por vaga, `image` (miniatura do item) e, no resumo, `total_garantido` e `pode_pagar`.
+- `pode_pagar` só é verdadeiro quando a CEG tem chave Pix do item e o GOM preencheu nome de quem recebe e cidade (o
+  mínimo para gerar o Pix com QR). Sem isso a folha não mostra "Pagar agora", e sim que o pagamento aparece em Pagar
+  quando o GOM liberar.
+- Falha inesperada numa vaga vira "Não conseguimos reservar agora. Toque de novo; se continuar, avise o GOM." e o erro
+  vai para o log (`logger.exception`), nunca para a tela.

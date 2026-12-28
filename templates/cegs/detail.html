@@ -2,6 +2,8 @@
 
 {% block title %}{{ ceg.title }} — {{ ceg.era.group.name }} | K-pop CEG{% endblock %}
 
+{% block extra_head %}{% include 'components/_motion_head.html' %}{% endblock %}
+
 {% block content %}
 <div class="space-y-6 max-w-[1120px] mx-auto pb-36" x-data="cegDetailApp()"
      @standby-ended.window="isStandby = false"
@@ -19,7 +21,7 @@
         {% include 'cegs/partials/_detail_header.html' %}
 
         <!-- Quem organiza (GOM dono) e as regras dele (C1: aceite do estreante antes da abertura) -->
-        {% include 'cegs/partials/_detail_gom_card.html' %}
+        {% include 'cegs/partials/_detail_sobre.html' %}
         {% include 'goms/partials/_gom_rules.html' %}
 
         <!-- Sticky Bulk Actions Toolbar para o Organizador -->
@@ -47,9 +49,10 @@
 
         <!-- Modal de Reserva & Checkout Multi-Slot (100% Lucide Icons & Suporte a Dark Mode) -->
         {% include 'cegs/partials/_detail_claim_modal.html' %}
+        {% include 'cegs/partials/_detail_timer_fixo.html' %}
 
         <!-- Modal: Gerador de Texto de Divulgação em 1 Clique (Twitter / WhatsApp / Telegram) -->
-        {% include 'cegs/partials/_detail_share_modal.html' %}
+        {% include 'components/_divulgar_sheet.html' with preco='cegPriceDisplay' redes=True %}
 
         {% include 'cegs/partials/_detail_admin_modals.html' %}
         {% include 'cegs/partials/_detail_custo_modal.html' %}

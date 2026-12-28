@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import agenda, catalogo_views, conferencia, envios_views, joiner_painel, procurar
+from . import agenda, catalogo_views, conferencia, duplicar, envios_views, joiner_painel, procurar
 from .views import (
     HomeView,
     UpdateHomeBannerView,
@@ -108,6 +108,7 @@ urlpatterns = [
     path('ceg/<slug:slug>/avulsos/<int:item_def_id>/excluir/', DeleteAvulsoItemView.as_view(), name='delete_avulso_item'),
     path('ceg/<slug:slug>/item/<int:item_def_id>/crop/', CropCEGItemPhotoView.as_view(), name='crop_ceg_item_photo'),
     path('ceg/<slug:slug>/delete/', DeleteCEGView.as_view(), name='delete_ceg'),
+    path('ceg/<slug:slug>/duplicar/', duplicar.duplicar_view, name='duplicar_ceg'),
     path('ceg/<slug:slug>/alocar-massa/', CEGBulkAllocatorView.as_view(), name='ceg_bulk_allocator'),
     path('ceg/<slug:slug>/alocar-massa/api/', CEGBulkAllocatorAPIView.as_view(), name='ceg_bulk_allocator_api'),
     path('slots/<int:slot_id>/claim/', ClaimSlotView.as_view(), name='claim_slot'),

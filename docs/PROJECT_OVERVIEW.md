@@ -119,7 +119,11 @@ O ambiente de produção roda conteinerizado numa VM Always Free da Oracle Cloud
 - Manager da Evolution API: `ssh -L 8080:localhost:8080 ubuntu@<servidor>` e abrir `http://localhost:8080`.
 - `.env` do servidor precisa de `SECRET_KEY`, `POSTGRES_PASSWORD` e `DEBUG=False`. Desenvolvimento local usa `DEBUG=True` (ver `.env.example`).
 - `FIELD_ENCRYPTION_KEY` (criptografia de endereços) também é obrigatória — **guarde uma cópia fora do servidor**. `BACKUP_PASSPHRASE` ativa a criptografia dos backups.
+- `PRIVACIDADE_EMAIL` (opcional): o contato de privacidade mostrado na Política e nos Termos (`/privacidade/`, `/termos/`). Vazio = usa o `DEFAULT_FROM_EMAIL`. O mesmo SMTP manda o link de "Esqueci a senha" da equipe.
 - O deploy (`scripts/deploy.sh`, chamado pelo GitHub Actions) faz: completa o `.env` → backup → build → troca única da senha padrão do Postgres → sobe → confere `/health/` (que também testa o banco) → instala o cron diário de backup (03:00) e de `purge_personal_data` (03:30). Se `/health/` falhar, o job falha e mostra os logs.
+- `/health/` confere banco e Redis (é a rota do monitor de site fora do ar). O bot de WhatsApp só sobe com `WHATSAPP_PROVIDER=evolution` no `.env` (perfil `whatsapp` do compose); com outro valor, o deploy remove o container e mantém os dados.
+- **Teste de restauração** (uma vez por mês, no servidor): `PROJETO=/home/ubuntu/ceg bash scripts/teste_restauracao.sh` restaura o último backup num Postgres temporário e compara as linhas com a produção.
+- **Teste de carga do Segundo Zero** (local, nunca no servidor): `scripts/carga/README.md`.
 - Miniaturas: imagens hospedadas têm versão de 640 px usada em listas (`|thumb`); `generate_thumbnails` roda após o deploy e no cron diário (04:15).
 - Desempenho: Caddy comprime as respostas (zstd/gzip); WhiteNoise serve estáticos pré-comprimidos (Brotli) com cache longo; sessões ficam no Redis (`cached_db`); o Postgres tem `shared_buffers`/`work_mem` ajustáveis pelo `.env` (ver acima).
 - Headers de segurança (CSP, Permissions-Policy) saem do Django (`apps/core/security_headers.py`); `CSP_REPORT_ONLY=True` no `.env` é a chave de emergência.
@@ -141,6 +145,12 @@ chmod +x scripts/migrate_from_neon.sh
   com item; Analytics e Alocador só os que têm CEG do GOM. Teste de número fixo de consultas em `tests_vitrine`.
 - **Caddy comprime o HTML** (`encode zstd gzip`). O Caddyfile é montado como arquivo, então o `deploy.sh` reinicia o
   Caddy quando o conteúdo muda.
+- **Reserva leve:** uma reserva de 1 vaga faz 13 consultas (eram 21): conta da sessão guardada no pedido, vagas lidas
+  numa consulta só, auditoria gravada uma vez. Aviso de reservas para a equipe: um resumo por abertura (10 min) em vez de
+  um por vaga. Teste: `apps.cegs.tests_reserva_leve`.
+- **Lembretes sem processo extra:** `apps/avisos/agendador.py` roda numa thread do próprio servidor web (iniciada no
+  `wsgi.py`, então não roda em `manage.py` nem nos testes), a cada 60 s, com trava no Redis. `LEMBRETES_DESLIGADOS=1`
+  desliga; `python manage.py enviar_lembretes` roda à mão.
 - **Servidor:** `vm.swappiness=10` em `/etc/sysctl.d/99-valcegs.conf` (mantém o app na RAM em vez de cache de disco);
   fwupd, ModemManager e udisks2 desligados.
 

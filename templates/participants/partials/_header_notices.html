@@ -1,4 +1,4 @@
-{% comment %}Topo do painel do joiner: saudação e perfil, convite para completar o cadastro, avisos e dados do Alpine.{% endcomment %}
+{% comment %}Topo do painel do joiner: saudação, perfil e código nick#tag (com Copiar), convite para completar o cadastro, avisos e dados do Alpine.{% endcomment %}
 <header class="flex flex-wrap items-end justify-between gap-4">
     <div class="space-y-2 min-w-0">
         <p class="ui-label">Sua conta</p>
@@ -8,8 +8,24 @@
             <span class="ui-mono">{{ participant.formatted_phone }}</span>
             {% if participant.social_handle %}<span>{{ participant.social_handle }}</span>{% endif %}
         </p>
+        {% if participant.nick %}
+        {# Código nick#tag (apps/participants/nick.py): só a pessoa e a equipe do GOM veem. #}
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1" x-data="{ copiado: false }">
+            <span class="ui-label">Seu código</span>
+            <span class="ui-mono font-bold">{{ participant.nick }}#{{ participant.tag }}</span>
+            <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" aria-label="Copiar seu código"
+                    @click="navigator.clipboard.writeText('{{ participant.nick|escapejs }}#{{ participant.tag }}'); copiado = true; setTimeout(() => copiado = false, 1800)">
+                <i data-lucide="copy" class="w-4 h-4" stroke-width="1.75"></i><span x-text="copiado ? 'Copiado' : 'Copiar'">Copiar</span>
+            </button>
+            <span class="basis-full ui-muted text-[13px]">Passe este código para quem for repassar um item para você.</span>
+        </div>
+        {% endif %}
     </div>
     <div class="flex flex-wrap items-center gap-2">
+        <span x-data="instalarApp()" x-show="disponivel" x-cloak class="contents">
+            <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" @click="instalar()"><i data-lucide="download" class="w-4 h-4" stroke-width="1.75"></i>Instalar app</button>
+            <p x-show="ajudaIos" x-cloak class="basis-full m-0 text-[13px]">No Safari: <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>.</p>
+        </span>
         <a href="{% url 'minha_colecao' %}" class="ui-btn ui-btn-ghost ui-btn-sm"><i data-lucide="book-heart" class="w-4 h-4" stroke-width="1.75"></i>Minha coleção</a>
         <a href="{% url 'seguindo' %}" class="ui-btn ui-btn-ghost ui-btn-sm"><i data-lucide="heart" class="w-4 h-4" stroke-width="1.75"></i>Seguindo</a>
         <a href="{% url 'repasses_disponiveis' %}" class="ui-btn ui-btn-ghost ui-btn-sm lg:hidden"><i data-lucide="arrow-left-right" class="w-4 h-4" stroke-width="1.75"></i>Repasses</a>
@@ -26,7 +42,7 @@
         <div class="flex-1 min-w-0 space-y-1">
             <h2 class="text-base font-bold">{% if is_placeholder_name %}Complete o seu cadastro{% else %}Adicione seu @ no Twitter ou Instagram{% endif %}</h2>
             <p class="ui-muted text-sm">
-                {% if is_placeholder_name %}Você entrou pelo WhatsApp. Diga seu nome completo (e, se quiser, seu @) para a GOM saber de quem é cada photocard.{% else %}Assim a GOM e outros colecionadores reconhecem suas reservas.{% endif %}
+                {% if is_placeholder_name %}Você entrou pelo WhatsApp. Diga seu nome completo (e, se quiser, seu @) para a GOM saber de quem é cada photocard.{% else %}Assim o GOM te reconhece, e quem quiser uma vaga que você anunciar para repasse consegue falar com você.{% endif %}
             </p>
         </div>
         <button type="button" class="ui-btn ui-btn-primary w-full sm:w-auto flex-none" @click="profileModalOpen = true">

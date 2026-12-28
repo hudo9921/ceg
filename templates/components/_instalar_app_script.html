@@ -1,0 +1,40 @@
+{% comment %}
+Instalar o site como app (manifesto e service worker em apps/avisos). Carregado no <head> das páginas que oferecem a
+instalação, para pegar o evento do Chrome/Android (beforeinstallprompt) logo que ele chega. iPhone não tem esse evento:
+lá o componente mostra como adicionar à Tela de Início pelo Safari.
+{% endcomment %}
+<script>
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__instalarApp = e;
+        window.dispatchEvent(new Event('instalar-app-pronto'));
+    });
+    function instalarApp() {
+        var ua = navigator.userAgent;
+        return {
+            pronto: !!window.__instalarApp,
+            ios: /iphone|ipad|ipod/i.test(ua) && /safari/i.test(ua) && !/crios|fxios/i.test(ua),
+            instalado: window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+            dispensado: localStorage.getItem('app-instalar-dispensado') === '1',
+            ajudaIos: false,
+            init() {
+                window.addEventListener('instalar-app-pronto', () => { this.pronto = true; });
+                window.addEventListener('appinstalled', () => { this.instalado = true; });
+                if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+            },
+            get disponivel() { return !this.instalado && (this.pronto || this.ios); },
+            async instalar() {
+                if (this.pronto && window.__instalarApp) {
+                    const e = window.__instalarApp;
+                    e.prompt();
+                    const r = await e.userChoice;
+                    window.__instalarApp = null; this.pronto = false;
+                    if (r.outcome === 'accepted') this.instalado = true;
+                } else if (this.ios) {
+                    this.ajudaIos = true;
+                }
+            },
+            dispensar() { localStorage.setItem('app-instalar-dispensado', '1'); this.dispensado = true; },
+        };
+    }
+</script>

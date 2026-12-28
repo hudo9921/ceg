@@ -33,6 +33,8 @@ def log_claim_creation(sender, instance, created, **kwargs):
     Rede de segurança: registra automaticamente no AuditLog quando uma Claim é criada,
     caso nenhum log recente (últimos 10s) tenha sido registrado para o slot e participante.
     """
+    if getattr(instance, '_auditada_pela_reserva', False):
+        return  # ClaimService já registra a tentativa vencedora (evita auditoria e aviso em dobro)
     if created and instance.slot and instance.participant:
         try:
             from datetime import timedelta

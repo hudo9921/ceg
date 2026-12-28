@@ -13,6 +13,13 @@
 
     {% include 'goms/partials/_invite_link.html' %}
 
+    {# E-mails de código de login hoje (apps/auth_otp/email_login.emails_hoje): o Gmail gratuito para perto de 500 por dia. #}
+    <p class="ui-card px-4 py-3 m-0 text-sm flex items-center gap-2">
+        <i data-lucide="mail" class="w-4 h-4 flex-none ui-muted" stroke-width="1.75"></i>
+        <span>E-mails de código hoje: <b class="ui-mono">{{ envios.hoje }}</b> de ~{{ envios.limite }} (limite do Gmail)</span>
+        {% if envios.hoje >= envios.aviso %}<span class="ui-status ui-warn ml-auto">Perto do limite</span>{% endif %}
+    </p>
+
     <form method="post" class="ui-card p-5 grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end" aria-label="Criar GOM">
         {% csrf_token %}
         <input type="hidden" name="action" value="create">

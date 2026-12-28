@@ -33,6 +33,10 @@ class AuditDashboardView(StaffRequiredMixin, View):
             qs = qs.filter(
                 Q(participant_name__icontains=q) |
                 Q(participant_phone__icontains=q) |
+                Q(participant__name__icontains=q) |
+                Q(participant__username__icontains=q) |
+                Q(participant__social_handle__icontains=q) |
+                Q(participant__whatsapp__icontains=q) |
                 Q(action_label__icontains=q) |
                 Q(ceg__title__icontains=q) |
                 Q(slot__item_definition__name__icontains=q) |
@@ -169,8 +173,8 @@ class AuditDashboardView(StaffRequiredMixin, View):
                     log.get_event_type_display(),
                     log.action_label,
                     log.actor_name or 'Sistema',
-                    log.participant_name,
-                    log.participant_phone,
+                    log.quem_nome,
+                    log.quem_telefone,
                     log.ceg.title if log.ceg else '',
                     alvo,
                     log.old_value,

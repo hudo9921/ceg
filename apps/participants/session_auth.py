@@ -34,9 +34,15 @@ def get_session_participant(request):
     participant_id = request.session.get(SESSION_KEY)
     if not participant_id:
         return None
+    # Uma busca por pedido: o middleware e a view usam a mesma conta (no Segundo Zero cada consulta conta).
+    guardada = getattr(request, '_conta_da_sessao', None)
+    if guardada is not None and guardada.pk == participant_id:
+        return guardada
     participant = Participant.objects.filter(id=participant_id).first()
     if participant is None:
         request.session.pop(SESSION_KEY, None)
+    else:
+        request._conta_da_sessao = participant
     return participant
 
 

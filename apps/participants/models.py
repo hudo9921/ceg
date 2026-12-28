@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models.functions import Lower
 
 from apps.goms.scoping import ParticipantQuerySet, scoped_manager
 from django.utils import timezone
@@ -114,6 +115,9 @@ class Participant(models.Model):
         blank=True,
         help_text='Como você prefere ser chamado(a) no sistema (ex: Bia, Hudo, JihyoStan)'
     )
+    # Nick#tag (apps/participants/nick.py): código que a pessoa passa para receber repasse (ex.: bia#4821).
+    nick = models.CharField('Nick', max_length=20, blank=True, db_index=True)
+    tag = models.CharField('Tag', max_length=4, blank=True)
     # Login por e-mail (apps/auth_otp/email_login.py): o e-mail confirmado por código é a identidade da conta.
     # Contas antigas (só WhatsApp) ficam sem e-mail e não entram mais; seguem no arquivo do GOM.
     email = models.EmailField('E-mail', max_length=254, unique=True, null=True, blank=True)
@@ -139,11 +143,19 @@ class Participant(models.Model):
     colecao_modo = models.CharField('Fichário da coleção', max_length=10, choices=COLECAO_MODOS, default='grupos')
     notes = models.TextField('Notas Internas do Organizador', blank=True)
     created_at = models.DateTimeField('Cadastrado em', auto_now_add=True)
+    # Idade e aceite dos Termos/Política (apps/core/legal.py). Só o ANO de nascimento: o mínimo para checar a idade.
+    ano_nascimento = models.PositiveSmallIntegerField('Ano de nascimento', null=True, blank=True)
+    autorizacao_responsavel = models.BooleanField('Declarou autorização do responsável (13 a 17 anos)', default=False)
+    termos_versao = models.CharField('Versão dos Termos e da Política aceita', max_length=20, blank=True)
+    termos_aceitos_em = models.DateTimeField('Aceitou os Termos em', null=True, blank=True)
 
     class Meta:
         verbose_name = 'Participante'
         verbose_name_plural = 'Participantes'
         ordering = ['name']
+        constraints = [
+            models.UniqueConstraint(Lower('nick'), 'tag', condition=~models.Q(nick=''), name='participant_nick_tag_unico'),
+        ]
 
     def __str__(self):
         user = f" [{self.username}]" if self.username else ""
@@ -534,6 +546,8 @@ class ParticipantNotification(models.Model):
     read_at = models.DateTimeField('Lida em', null=True, blank=True)
     # Grupo do aviso para as preferências de push (apps/avisos/preferencias.py). Vazio = segue o tipo.
     categoria = models.CharField('Categoria', max_length=20, blank=True, default='')
+    # Para onde o toque leva (ex.: a CEG que vai abrir). Vazio = segue o tipo/categoria (apps/avisos/signals.py).
+    url = models.CharField('Link', max_length=300, blank=True, default='')
 
     class Meta:
         verbose_name = 'Notificação de Participante'

@@ -39,23 +39,17 @@ class AuditService:
                 actor_name = actor
 
         # Normaliza participante e dados em cache
-        p_name = participant_name or ''
-        p_phone = participant_phone or ''
-        if participant:
-            p_name = p_name or getattr(participant, 'name', '') or str(participant)
-            p_phone = p_phone or getattr(participant, 'whatsapp', '')
-        elif slot and getattr(slot, 'claimed_by', None):
-            participant = slot.claimed_by
-            p_name = p_name or participant.name
-            p_phone = p_phone or participant.whatsapp
-        elif item_individual and getattr(item_individual, 'comprador', None):
-            participant = item_individual.comprador
-            p_name = p_name or participant.name
-            p_phone = p_phone or participant.whatsapp
-        elif pacote_nacional and getattr(pacote_nacional, 'participant', None):
-            participant = pacote_nacional.participant
-            p_name = p_name or participant.name
-            p_phone = p_phone or participant.whatsapp
+        # Com conta, o log guarda só o id (participant): nome e telefone vêm da conta na hora de mostrar
+        # (AuditLog.quem_nome/quem_telefone), sem cópia de dado pessoal. Texto só quando não há conta.
+        if not participant:
+            if slot and getattr(slot, 'claimed_by', None):
+                participant = slot.claimed_by
+            elif item_individual and getattr(item_individual, 'comprador', None):
+                participant = item_individual.comprador
+            elif pacote_nacional and getattr(pacote_nacional, 'participant', None):
+                participant = pacote_nacional.participant
+        p_name = '' if participant else (participant_name or '')
+        p_phone = '' if participant else (participant_phone or '')
 
         # Normaliza CEG
         if not ceg and slot and hasattr(slot, 'set') and getattr(slot.set, 'ceg', None):
@@ -178,23 +172,17 @@ class AuditService:
         """Registra cadastro de um participante."""
         from apps.cegs.models import AuditLog
 
-        handle = f" ({participant.social_handle})" if participant.social_handle else ""
-        action_label = f"Novo cadastro: {participant.name}{handle} [{participant.formatted_phone}]"
+        action_label = f"Novo cadastro: joiner #{participant.pk}"
 
         meta = metadata or {}
-        meta.update({
-            'participant_id': participant.id,
-            'whatsapp': participant.whatsapp,
-            'username': participant.username,
-            'social_handle': participant.social_handle,
-        })
+        meta.update({'participant_id': participant.id})
 
         return AuditService.log_event(
             event_type=AuditLog.EventType.ACCOUNT_CREATED,
             action_label=action_label,
             actor=actor,
             participant=participant,
-            new_value=participant.display_name,
+            new_value=f"joiner #{participant.pk}",
             metadata=meta,
             created_at=created_at,
         )
@@ -209,13 +197,9 @@ class AuditService:
 
         slot = claim_log.slot
         slot_name = f"Set {slot.set.set_number} | {slot.item_definition.name}" if slot else "Slot Desconhecido"
-        action_label = f"Tentativa de Claim: {claim_log.participant_name} no {slot_name} [{claim_log.get_result_display()}]"
-
-        # Tenta achar o participante pelo WhatsApp
-        from apps.participants.models import Participant
-        # Só liga a uma conta quando o telefone aponta para uma única conta ativa (o telefone não é identidade).
-        contas = list(Participant.objects.filter(whatsapp=claim_log.phone, email__isnull=False)[:2])
-        participant = contas[0] if len(contas) == 1 else None
+        quem = f"joiner #{claim_log.participant_id}" if claim_log.participant_id else claim_log.participant_name
+        action_label = f"Tentativa de Claim: {quem} no {slot_name} [{claim_log.get_result_display()}]"
+        participant = claim_log.participant  # a conta que tentou (registros antigos: só o nome em texto)
 
         meta = metadata or {}
         meta.update({
@@ -224,8 +208,6 @@ class AuditService:
             'result': claim_log.result,
             'result_display': claim_log.get_result_display(),
             'details': claim_log.details,
-            'social_handle': claim_log.social_handle,
-            'phone': claim_log.phone,
         })
 
         return AuditService.log_event(
@@ -233,8 +215,8 @@ class AuditService:
             action_label=action_label,
             actor=actor,
             participant=participant,
-            participant_name=claim_log.participant_name,
-            participant_phone=claim_log.phone,
+            participant_name='' if participant else claim_log.participant_name,
+            participant_phone='' if participant else claim_log.phone,
             slot=slot,
             old_value=f"Tentativa #{claim_log.attempt_number}",
             new_value=claim_log.get_result_display(),
@@ -250,9 +232,8 @@ class AuditService:
         slot = claim.slot
         participant = claim.participant
         slot_name = f"Set {slot.set.set_number} | {slot.item_definition.name}" if slot and hasattr(slot, 'set') else "Slot de Item"
-        p_name = participant.name if participant else "Participante"
-        p_handle = f" ({participant.social_handle})" if participant and participant.social_handle else ""
-        action_label = f"Claim Garantido: {p_name}{p_handle} no {slot_name}"
+        p_name = f"joiner #{participant.pk}" if participant else "Participante"
+        action_label = f"Claim Garantido: {p_name} no {slot_name}"
 
         meta = metadata or {}
         meta.update({
@@ -285,13 +266,13 @@ class AuditService:
         slot_name = f"Set {slot.set.set_number} | {slot.item_definition.name}"
         if action == 'assign':
             ev_type = AuditLog.EventType.SLOT_ASSIGNED
-            p_name = participant.name if participant else "Participante"
+            p_name = f"joiner #{participant.pk}" if participant else "Participante"
             action_label = f"Slot '{slot_name}' alocado manualmente para {p_name}"
             new_val = p_name
             old_val = "Disponível"
         else:
             ev_type = AuditLog.EventType.SLOT_RELEASED
-            p_name = participant.name if participant else "Participante"
+            p_name = f"joiner #{participant.pk}" if participant else "Participante"
             action_label = f"Slot '{slot_name}' liberado/desvinculado de {p_name}"
             new_val = "Disponível"
             old_val = p_name
@@ -399,11 +380,11 @@ class AuditService:
             if not has_log:
                 cls.log_event(
                     event_type=AuditLog.EventType.OTHER,
-                    action_label=f"Compra Individual (Mercari) '{item.nome}' vinculada para {item.comprador.name}",
+                    action_label=f"Compra Individual (Mercari) '{item.nome}' vinculada para joiner #{item.comprador.pk}",
                     actor='Sistema (Histórico Mercari)',
                     participant=item.comprador,
                     item_individual=item,
-                    new_value=item.comprador.name,
+                    new_value=f"joiner #{item.comprador.pk}",
                     created_at=item.created_at,
                     metadata={'item_individual_id': item.id, 'preco': str(item.preco_produto or 0)},
                 )
@@ -618,17 +599,21 @@ class AuditService:
             action_url = ""
             action_label = "Ver Detalhes"
 
-            p_name = log_entry.participant_name or "Participante"
-            p_phone = log_entry.participant_phone or ""
+            p_name = log_entry.quem_nome or "Participante"
+            p_phone = log_entry.quem_telefone or ""
             ceg_title = log_entry.ceg.title if log_entry.ceg else ""
 
             if ev == AuditLog.EventType.CLAIM_SUCCESS:
+                # Na abertura, um aviso só que vai somando; fora dela, um por reserva. Sem nome do joiner no
+                # aviso (só o item): quem reservou se vê na CEG/Auditoria, lido da conta.
+                if AuditService._resumo_da_abertura(log_entry):
+                    return None
                 notif_type = GOMNotification.NotificationType.CLAIM
                 slot_info = ""
                 if log_entry.slot and hasattr(log_entry.slot, 'item_definition'):
-                    slot_info = f" ({log_entry.slot.item_definition.name})"
-                title = f"Novo Claim: {p_name}{slot_info}"
-                message = f"{p_name} garantiu um photocard/slot na CEG '{ceg_title}'."
+                    slot_info = f": {log_entry.slot.item_definition.name}"
+                title = f"Nova reserva{slot_info}"
+                message = f"Uma vaga foi reservada na CEG '{ceg_title}'."
                 action_url = f"/cegs/{log_entry.ceg.slug}/" if log_entry.ceg and log_entry.ceg.slug else "/creations/"
                 action_label = "Ver na CEG"
 
@@ -694,6 +679,43 @@ class AuditService:
         except Exception as e:
             logger.warning(f"Erro ao gerar GOMNotification a partir do AuditLog: {e}")
         return None
+
+    JANELA_ABERTURA_MIN = 10
+
+    @staticmethod
+    def _resumo_da_abertura(log_entry):
+        """Nos primeiros minutos depois de opens_at, as reservas viram UM aviso que vai somando
+        ("87 vagas reservadas na abertura de X"), em vez de centenas no sino da equipe.
+        Contagem e id do aviso ficam no cache (incr atômico do Redis): 1 UPDATE por reserva, sem leitura."""
+        from datetime import timedelta
+        from django.core.cache import cache
+        from apps.cegs.models import GOMNotification
+        ceg = log_entry.ceg
+        if not ceg or not ceg.opens_at or not log_entry.gom_id:
+            return False
+        agora = timezone.now()
+        if not (ceg.opens_at <= agora <= ceg.opens_at + timedelta(minutes=AuditService.JANELA_ABERTURA_MIN)):
+            return False
+        base = f'aviso-abertura:{ceg.pk}:{int(ceg.opens_at.timestamp())}'
+        cache.add(f'{base}:n', 0, 3600)
+        try:
+            n = cache.incr(f'{base}:n')
+        except ValueError:
+            cache.set(f'{base}:n', 1, 3600); n = 1
+        titulo = f"Abertura de '{ceg.title}'"
+        texto = f"{n} vaga{'s' if n != 1 else ''} reservada{'s' if n != 1 else ''} nos primeiros {AuditService.JANELA_ABERTURA_MIN} minutos."
+        url = f"/cegs/{ceg.slug}/" if ceg.slug else "/creations/"
+        aviso_id = cache.get(f'{base}:id')
+        if aviso_id and GOMNotification.objects.filter(pk=aviso_id).update(message=texto, is_read=False, read_at=None):
+            return True
+        if cache.add(f'{base}:criando', 1, 30):  # só um processo cria; os outros só somam (o próximo UPDATE leva a conta)
+            aviso = GOMNotification.objects.create(
+                gom_id=log_entry.gom_id, notification_type=GOMNotification.NotificationType.CLAIM, title=titulo,
+                message=texto, ceg=ceg, action_url=url, action_label='Ver na CEG', created_at=agora,
+                metadata={'resumo_abertura': True},
+            )
+            cache.set(f'{base}:id', aviso.pk, 3600)
+        return True
 
     @classmethod
     def sync_recent_gom_notifications(cls, limit=50):

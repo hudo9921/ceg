@@ -1,0 +1,7 @@
+{% extends 'core/two_factor/_layout.html' %}
+{% block title %}Senha trocada — Painel{% endblock %}
+{% block heading %}Senha trocada{% endblock %}
+{% block lead %}Entre com a senha nova e o código do aplicativo autenticador.{% endblock %}
+{% block body %}
+<a href="{% url 'backoffice_login' %}" class="ui-btn ui-btn-primary w-full">Entrar no painel</a>
+{% endblock %}

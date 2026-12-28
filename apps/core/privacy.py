@@ -41,7 +41,10 @@ def _iso(dt):
 
 def export_participant_data(participant) -> dict:
     """Retorna um dicionário serializável com todos os dados pessoais do joiner."""
+    from django.db.models import Q
+
     from apps.conversas.models import Mensagem
+    from apps.repasses.models import Repasse
     claims = participant.claims.select_related(
         'slot__set__ceg', 'slot__item_definition'
     ).order_by('claimed_at')
@@ -52,10 +55,17 @@ def export_participant_data(participant) -> dict:
     return {
         'gerado_em': _iso(timezone.now()),
         'perfil': {
+            'email': participant.email,
             'nome': participant.name,
             'apelido': participant.username,
+            'codigo': f'{participant.nick}#{participant.tag}' if participant.nick else None,
             'whatsapp': participant.whatsapp,
             'rede_social': participant.social_handle,
+            'ano_nascimento': participant.ano_nascimento,
+            'declarou_autorizacao_do_responsavel': participant.autorizacao_responsavel,
+            'termos_e_politica_versao_aceita': participant.termos_versao or None,
+            'termos_aceitos_em': _iso(participant.termos_aceitos_em),
+            'colecao_publica_ligada': bool(participant.colecao_token),
             'cadastrado_em': _iso(participant.created_at),
         },
         'reservas': [{
@@ -103,6 +113,22 @@ def export_participant_data(participant) -> dict:
             'mensagem': n.message,
             'criada_em': _iso(n.created_at),
         } for n in participant.notifications.order_by('created_at')],
+        'repasses': [{
+            'gom': r.gom.name, 'item': r.slot.item_definition.name, 'status': r.get_status_display(),
+            'papel': 'repassou' if r.de_id == participant.pk else 'recebeu', 'recado': r.recado,
+            'criado_em': _iso(r.criado_em),
+        } for r in Repasse.objects.filter(Q(de=participant) | Q(para=participant))
+            .select_related('gom', 'slot__item_definition').order_by('criado_em')],
+        'cobrancas_pix': [{
+            'referencia': c.referencia, 'gom': c.gom.name, 'valor': str(c.valor_total),
+            'situacao': c.get_status_display(), 'gerada_em': _iso(c.criada_em),
+        } for c in participant.cobrancas.select_related('gom').order_by('criada_em')],
+        'avisos_no_celular': {
+            'aparelhos': [{'aparelho': i.aparelho or 'navegador', 'ligado_em': _iso(i.criada_em)}
+                          for i in participant.inscricoes_push.all()],
+            'categorias_desligadas': getattr(getattr(participant, 'preferencia_avisos', None), 'desligados', []),
+            'pediu_aviso_de_abertura': [a.ceg.title for a in participant.avisos_abertura.select_related('ceg')],
+        },
     }
 
 
