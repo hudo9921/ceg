@@ -43,6 +43,7 @@ python manage.py test apps.participants
 
 # 6. Regressões de Segurança: OTP, sessão, troca de identidade (< 5s)
 python manage.py test apps.participants.tests_security
+python manage.py test apps.participants.tests_nick  # nick#tag: regras, conta antiga escolhendo, código fora das páginas públicas
 python manage.py test apps.participants.tests_vazamento  # ninguém alcança dado de outro joiner; rota nova com id entra em ROTAS_COM_DONO
 python manage.py test apps.core.tests_two_factor   # 2FA do backoffice
 python manage.py test apps.goms                    # GOMs, equipe, convites e isolamento entre GOMs (< 12s)

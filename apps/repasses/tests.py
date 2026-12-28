@@ -20,6 +20,8 @@ User = get_user_model()
 
 class RepasseFixture(TestCase):
     def setUp(self):
+        from django.core.cache import cache
+        cache.clear()  # limite de consultas de código (apps/participants/nick.py) não passa de um teste para outro
         self.gom = Gom.objects.create(name='Loja Rep', slug='loja-rep', default_pix_key='loja@pix.com',
                                       pix_nome_recebedor='Loja', pix_cidade='Sao Paulo')
         era = Era.objects.create(group=KpopGroup.objects.create(name='aespa', slug='aespa-rp'), name='Rich', slug='rich-rp')
@@ -27,6 +29,8 @@ class RepasseFixture(TestCase):
         idef = CEGItemDefinition.objects.create(ceg=self.ceg, name='PC Karina', default_price=40)
         self.ana = Participant.objects.create(whatsapp='5511933332222', name='Ana')
         self.bia = Participant.objects.create(whatsapp='5511944443333', name='Bia')
+        self.ana.refresh_from_db()
+        self.bia.refresh_from_db()
         self.slot = ItemSlot.objects.create(set=CEGSet.objects.create(ceg=self.ceg, set_number=1), item_definition=idef,
                                             price=Decimal('40'), claimed_by=self.ana, status=ItemSlot.Status.RESERVED,
                                             frete_inter_valor=Decimal('12.50'))
@@ -47,7 +51,7 @@ class RepasseFixture(TestCase):
 class FluxoTests(RepasseFixture):
     def test_para_uma_pessoa_aceita_e_gom_aprova(self):
         self.entrar(self.ana)
-        code, data = self.post('repasse_criar', {'slot_id': self.slot.id, 'whatsapp': '(11) 94444-3333', 'recado': 'oi'})
+        code, data = self.post('repasse_criar', {'slot_id': self.slot.id, 'codigo': 'Joiner%d#1000' % self.bia.pk, 'recado': 'oi'})
         self.assertEqual(code, 200, data)
         rep = Repasse.objects.get()
         self.assertEqual((rep.status, rep.para), (Repasse.Status.AGUARDANDO_ACEITE, self.bia))
@@ -64,14 +68,33 @@ class FluxoTests(RepasseFixture):
         self.assertTrue(self.bia.known_by_goms.filter(pk=self.gom.pk).exists())
         self.assertTrue(ParticipantNotification.objects.filter(participant=self.ana, title='Repasse aprovado').exists())
 
-    def test_numero_sem_conta_ve_o_pedido_quando_entrar(self):
-        rep = services.criar(self.ana, self.slot, '11 95555-0000')
-        self.assertIsNone(rep.para)
-        nova = Participant.objects.create(whatsapp='5511955550000', name='Cris')
-        self.assertEqual(list(services.recebidos(nova)), [rep])
-        services.responder(rep, nova, True)
-        rep.refresh_from_db()
-        self.assertEqual((rep.para, rep.status), (nova, Repasse.Status.AGUARDANDO_GOM))
+    def test_mesmo_telefone_nao_recebe_nem_aceita(self):
+        # O telefone não é verificado: outra conta com o número da Bia não vê nem aceita o repasse feito para ela.
+        rep = services.criar(self.ana, self.slot, self.bia.nick + '#' + self.bia.tag)
+        impostor = Participant.objects.create(whatsapp=self.bia.whatsapp, name='Impostor')
+        self.assertEqual(list(services.recebidos(impostor)), [])
+        with self.assertRaisesMessage(services.RepasseError, 'não está mais esperando'):
+            services.responder(rep, impostor, True)
+        self.assertEqual(list(services.recebidos(self.bia)), [rep])
+
+    def test_codigo_invalido_ou_inexistente(self):
+        with self.assertRaisesMessage(services.RepasseError, 'tipo bia#4821'):
+            services.criar(self.ana, self.slot, '11944443333')
+        with self.assertRaisesMessage(services.RepasseError, 'Nenhuma conta com esse código'):
+            services.criar(self.ana, self.slot, 'ninguem#9999')
+
+    def test_conferir_codigo_mostra_so_o_nome_e_tem_limite(self):
+        self.entrar(self.ana)
+        code, data = self.post('repasse_quem', {'codigo': f'{self.bia.nick}#{self.bia.tag}'})
+        self.assertEqual((code, data['nome'], data['codigo']), (200, 'Bia', f'{self.bia.nick}#{self.bia.tag}'))
+        self.assertNotIn('whatsapp', data)
+        self.assertFalse(self.post('repasse_quem', {'codigo': f'{self.ana.nick}#{self.ana.tag}'})[1]['success'])
+        from django.core.cache import cache
+        cache.clear()
+        for _ in range(30):
+            self.post('repasse_quem', {'codigo': 'x' * 3 + '#1234'})
+        code, data = self.post('repasse_quem', {'codigo': f'{self.bia.nick}#{self.bia.tag}'})
+        self.assertEqual(code, 429)
 
     def test_publico_recusado_volta_a_ficar_disponivel(self):
         rep = services.criar(self.ana, self.slot, publico=True)
@@ -98,7 +121,7 @@ class FluxoTests(RepasseFixture):
         self.assertEqual(rep.status, Repasse.Status.DISPONIVEL)
 
     def test_recusa_e_cancelamento(self):
-        rep = services.criar(self.ana, self.slot, '11944443333')
+        rep = services.criar(self.ana, self.slot, f'{self.bia.nick}#{self.bia.tag}')
         services.responder(rep, self.bia, False)
         self.assertEqual(Repasse.objects.get(pk=rep.pk).status, Repasse.Status.RECUSADO_PESSOA)
         rep2 = services.criar(self.ana, self.slot, publico=True)
@@ -116,11 +139,11 @@ class BloqueiosTests(RepasseFixture):
         pix.cancelar(cob)
         services.criar(self.ana, self.slot, publico=True)
         with self.assertRaisesMessage(services.RepasseError, 'já tem um repasse'):
-            services.criar(self.ana, self.slot, '11944443333')
+            services.criar(self.ana, self.slot, f'{self.bia.nick}#{self.bia.tag}')
 
     def test_proprio_numero_e_pedir_a_propria_vaga(self):
         with self.assertRaisesMessage(services.RepasseError, 'é o seu'):
-            services.criar(self.ana, self.slot, '11933332222')
+            services.criar(self.ana, self.slot, f'{self.ana.nick}#{self.ana.tag}')
         rep = services.criar(self.ana, self.slot, publico=True)
         with self.assertRaisesMessage(services.RepasseError, 'já é sua'):
             services.pedir_publico(rep, self.ana)

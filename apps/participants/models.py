@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models.functions import Lower
 
 from apps.goms.scoping import ParticipantQuerySet, scoped_manager
 from django.utils import timezone
@@ -114,6 +115,9 @@ class Participant(models.Model):
         blank=True,
         help_text='Como você prefere ser chamado(a) no sistema (ex: Bia, Hudo, JihyoStan)'
     )
+    # Nick#tag (apps/participants/nick.py): código que a pessoa passa para receber repasse (ex.: bia#4821).
+    nick = models.CharField('Nick', max_length=20, blank=True, db_index=True)
+    tag = models.CharField('Tag', max_length=4, blank=True)
     # Login por e-mail (apps/auth_otp/email_login.py): o e-mail confirmado por código é a identidade da conta.
     # Contas antigas (só WhatsApp) ficam sem e-mail e não entram mais; seguem no arquivo do GOM.
     email = models.EmailField('E-mail', max_length=254, unique=True, null=True, blank=True)
@@ -144,6 +148,9 @@ class Participant(models.Model):
         verbose_name = 'Participante'
         verbose_name_plural = 'Participantes'
         ordering = ['name']
+        constraints = [
+            models.UniqueConstraint(Lower('nick'), 'tag', condition=~models.Q(nick=''), name='participant_nick_tag_unico'),
+        ]
 
     def __str__(self):
         user = f" [{self.username}]" if self.username else ""

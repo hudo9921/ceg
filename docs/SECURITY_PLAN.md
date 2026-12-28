@@ -81,7 +81,7 @@
 - [x] Telefone não é identidade: buscas por telefone só consideram contas com e-mail e recusam quando há mais de uma (`apps/participants/contas.py`); o log de auditoria só liga a uma conta única.
 - [x] Teste `apps.participants.tests_vazamento`: um joiner tenta cada rota com id de outro joiner (endereço, aviso, pacote, Pix, mensagem, reserva da vitrine, repasse) e precisa receber "não encontrado" sem nada mudar. Rota nova de joiner com id na URL entra em `ROTAS_COM_DONO`.
 - [x] Repasse público mostra quem está repassando (o @ ou o apelido, nunca telefone) só para quem entrou no site: a pessoa escolheu anunciar e quem quer a vaga precisa combinar com ela. O formulário avisa isso antes de anunciar.
-- [ ] Repasse "para um telefone": trocar pelo nick#tag escolhido pela pessoa (o telefone não é verificado).
+- [x] Repasse para uma pessoa é pelo código nick#tag (`apps/participants/nick.py`), nunca pelo telefone: só a conta dona do código vê e aceita. Conferir um código tem limite de 30 por hora por pessoa e devolve só o primeiro nome ou apelido. O código não aparece em página pública (`tests_nick`).
 
 ## Depois deste plano
 - **Fase 5:** endereço/CEP no perfil, pré-preenchendo a solicitação da Caixinha.

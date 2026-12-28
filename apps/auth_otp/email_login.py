@@ -127,5 +127,5 @@ def confirmar_codigo(texto_email, codigo):
 
 
 def cadastro_completo(participant):
-    """Conta nova só usa o site depois de informar nome e telefone (/me/cadastro/)."""
-    return bool(participant.name and participant.whatsapp)
+    """Conta só usa o site depois de informar nome, telefone e nick (/me/cadastro/)."""
+    return bool(participant.name and participant.whatsapp and participant.nick and participant.tag)

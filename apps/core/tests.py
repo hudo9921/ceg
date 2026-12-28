@@ -40,7 +40,7 @@ PARTICIPANT_ROUTES = {
     'pix_gerar', 'pix_ver', 'pix_paguei', 'pix_cancelar', 'endereco_salvar', 'endereco_excluir', 'endereco_cep',
     'joiner_mensagens', 'joiner_mensagem_nova', 'joiner_mensagem_enviar', 'joiner_mensagens_novas',
     'vitrine_reservar', 'joiner_reserva_cancelar', 'vitrine_comprar',
-    'repasse_criar', 'repasse_responder', 'repasse_cancelar', 'repasse_pedir',
+    'repasse_criar', 'repasse_quem', 'repasse_responder', 'repasse_cancelar', 'repasse_pedir',
     'seguindo', 'seguindo_buscar', 'seguindo_alternar', 'joiner_cadastro',
 }
 LOGIN_PREFIXES_ANON = ('/entrar/', '/admin/login/', '/me/login/')

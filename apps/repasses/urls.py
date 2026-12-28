@@ -5,6 +5,7 @@ from . import views
 urlpatterns = [
     # Joiner (sessão do joiner, JSON).
     path('me/repasses/criar/', views.criar, name='repasse_criar'),
+    path('me/repasses/quem/', views.quem, name='repasse_quem'),
     path('me/repasses/<int:pk>/responder/', views.responder, name='repasse_responder'),
     path('me/repasses/<int:pk>/cancelar/', views.cancelar, name='repasse_cancelar'),
     path('repasses/<int:pk>/pedir/', views.pedir, name='repasse_pedir'),

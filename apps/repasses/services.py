@@ -62,9 +62,11 @@ def _notificar_gom(rep):
         action_url=reverse('gom_repasses'), action_label='Ver repasses')
 
 
-def criar(dono, slot, whatsapp='', publico=False, recado=''):
-    """A pede o repasse: para um número (B aceita depois) ou público (quem quiser pede)."""
-    from apps.participants.models import Participant, clean_phone_number
+def criar(dono, slot, codigo='', publico=False, recado=''):
+    """A pede o repasse: para o código nick#tag de alguém (B aceita depois) ou público (quem quiser pede).
+
+    Nunca por telefone: o telefone não é verificado e pode repetir, então qualquer um poderia receber no lugar."""
+    from apps.participants import nick as nicks
 
     with transaction.atomic():
         slot = type(slot).objects.select_for_update().select_related('set__ceg').get(pk=slot.pk)
@@ -73,13 +75,13 @@ def criar(dono, slot, whatsapp='', publico=False, recado=''):
         if publico:
             rep.publico, rep.status = True, Repasse.Status.DISPONIVEL
         else:
-            numero = clean_phone_number(whatsapp or '')
-            if len(numero) < 10:
-                raise RepasseError('Digite o WhatsApp de quem vai receber, com DDD.')
-            if numero == dono.whatsapp:
-                raise RepasseError('Esse número é o seu.')
-            rep.para_whatsapp = numero
-            rep.para = Participant.objects.filter(whatsapp=numero).first()
+            if not nicks.ler_codigo(codigo):
+                raise RepasseError('Digite o código de quem vai receber, tipo bia#4821.')
+            rep.para = nicks.achar(codigo)
+            if rep.para is None:
+                raise RepasseError('Nenhuma conta com esse código. Confira com a pessoa (fica em Minha conta).')
+            if rep.para.pk == dono.pk:
+                raise RepasseError('Esse código é o seu.')
             rep.status = Repasse.Status.AGUARDANDO_ACEITE
         rep.save()
     if rep.para:
@@ -89,10 +91,8 @@ def criar(dono, slot, whatsapp='', publico=False, recado=''):
 
 
 def recebidos(participante):
-    """Pedidos para `participante` aceitar (inclui os feitos para o número dele antes de ter conta)."""
-    from django.db.models import Q
-    return (Repasse.objects.filter(status=Repasse.Status.AGUARDANDO_ACEITE)
-            .filter(Q(para=participante) | Q(para__isnull=True, para_whatsapp=participante.whatsapp))
+    """Pedidos para `participante` aceitar: só os feitos para a conta dele (nunca "para o telefone dele")."""
+    return (Repasse.objects.filter(status=Repasse.Status.AGUARDANDO_ACEITE, para=participante)
             .select_related('de', 'slot__set__ceg__gom', 'slot__item_definition'))
 
 
@@ -100,7 +100,7 @@ def responder(rep, participante, aceitar):
     """B aceita (vai para o GOM) ou recusa."""
     with transaction.atomic():
         rep = Repasse.objects.select_for_update().get(pk=rep.pk)
-        eh_destino = rep.para_id == participante.pk or (rep.para_id is None and rep.para_whatsapp == participante.whatsapp)
+        eh_destino = rep.para_id == participante.pk
         if rep.status != Repasse.Status.AGUARDANDO_ACEITE or not eh_destino:
             raise RepasseError('Este pedido não está mais esperando sua resposta.')
         rep.para = participante

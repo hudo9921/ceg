@@ -71,3 +71,8 @@ def _legacy_joiner_known_by_valcegs(sender, instance, created, **kwargs):
         if not instance.email:
             instance.email = f'joiner{instance.pk}@teste.local'
             type(instance).objects.filter(pk=instance.pk).update(email=instance.email)
+        # Toda conta precisa de nick#tag para usar o site (apps/participants/nick.py). Fixtures ganham um de teste;
+        # os testes do cadastro do nick apagam com update().
+        if not instance.nick:
+            instance.nick, instance.tag = f'joiner{instance.pk}', '1000'
+            type(instance).objects.filter(pk=instance.pk).update(nick=instance.nick, tag=instance.tag)

@@ -12,6 +12,7 @@ from django.views import View
 
 from apps.auth_otp.email_login import cadastro_completo, confirmar_codigo, enviar_codigo, normalizar_email
 
+from . import nick as nicks
 from .models import clean_phone_number
 from .session_auth import (
     can_expose_dev_otp, get_client_ip, get_session_participant, login_participant, safe_next_url,
@@ -69,13 +70,17 @@ class LoginView(View):
 
 
 class CadastroView(View):
-    """Primeira entrada: nome e telefone obrigatórios; usuário e @ opcionais. O telefone é só contato."""
+    """Primeira entrada: nome, telefone e nick obrigatórios; apelido e @ opcionais. O telefone é só contato.
+    Contas de antes do nick#tag também passam por aqui uma vez, só para escolher o nick."""
     template = 'participants/cadastro.html'
 
     def _contexto(self, request, participant, dados=None, erros=None):
-        dados = dados or {'name': participant.name, 'username': participant.username,
+        sugestao = participant.nick or (participant.username if nicks.NICK_RE.match(participant.username or '') else '')
+        dados = dados or {'name': participant.name, 'username': participant.username, 'nick': sugestao,
                           'whatsapp': participant.whatsapp, 'social_handle': participant.social_handle}
-        return {'p': participant, 'dados': dados, 'erros': erros or {},
+        # Conta de antes do nick#tag: só falta escolher o nick (a tela mostra o motivo).
+        so_nick = bool(participant.name and participant.whatsapp and not participant.nick)
+        return {'p': participant, 'dados': dados, 'erros': erros or {}, 'so_nick': so_nick, 'regra_nick': nicks.REGRA,
                 'next_url': safe_next_url(request, request.GET.get('next') or request.POST.get('next', ''), default='')}
 
     def get(self, request):
@@ -88,8 +93,11 @@ class CadastroView(View):
         participant = get_session_participant(request)
         if participant is None:
             return redirect('login_otp')
-        dados = {k: request.POST.get(k, '').strip() for k in ('name', 'username', 'whatsapp', 'social_handle')}
+        dados = {k: request.POST.get(k, '').strip() for k in ('name', 'username', 'nick', 'whatsapp', 'social_handle')}
         erros = {}
+        nick, erro_nick = nicks.validar(dados['nick'])
+        if erro_nick:
+            erros['nick'] = erro_nick
         if not dados['name']:
             erros['name'] = 'Diga seu nome.'
         telefone = clean_phone_number(dados['whatsapp'])
@@ -99,7 +107,8 @@ class CadastroView(View):
             return render(request, self.template, self._contexto(request, participant, dados, erros))
         participant.name, participant.username = dados['name'], dados['username']
         participant.whatsapp, participant.social_handle = telefone, dados['social_handle']
-        participant.save(update_fields=['name', 'username', 'whatsapp', 'social_handle'])
-        messages.success(request, f'Cadastro pronto, {participant.display_name}!')
+        nicks.definir(participant, nick)
+        participant.save(update_fields=['name', 'username', 'whatsapp', 'social_handle', 'nick', 'tag'])
+        messages.success(request, f'Cadastro pronto! Seu código é {nicks.codigo(participant)}.')
         contexto = self._contexto(request, participant)
         return redirect(contexto['next_url'] or '/me/')
