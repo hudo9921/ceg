@@ -1,0 +1,16 @@
+{% comment %}Perguntas comuns. Respostas que dependem da GOM dizem isso (o site não decide cancelamento nem reembolso).{% endcomment %}
+<section id="perguntas" class="space-y-4 scroll-mt-24" aria-labelledby="perguntas-title">
+    <h2 id="perguntas-title" class="ui-disp text-2xl sm:text-3xl m-0">Perguntas</h2>
+    <div class="ui-card divide-y divide-[var(--ui-line)]">
+        {% include 'ajuda/partials/_cf_pergunta.html' with pergunta='Posso cancelar uma reserva?' resposta='Quem decide é a GOM, pelas regras dela. Fale com ela pelo botão Mensagem na CEG. Se ela não cancelar, você pode repassar a vaga.' %}
+        {% include 'ajuda/partials/_cf_pergunta.html' with pergunta='E se eu não pagar no prazo?' resposta='Depende das regras da GOM: ela pode dar mais prazo ou liberar a vaga para a lista de espera. O site não faz nada sozinho; quem decide é a GOM.' %}
+        {% include 'ajuda/partials/_cf_pergunta.html' with pergunta='Paguei e ainda aparece em aberto.' resposta='A GOM precisa conferir o Pix e confirmar. Enquanto isso aparece "Pagamento em análise". Se demorar, mande uma mensagem para a GOM.' %}
+        {% include 'ajuda/partials/_cf_pergunta.html' with pergunta='Quem vê que eu reservei?' resposta='Só você e a equipe da GOM. Nas páginas públicas aparece só "reservado", sem o seu nome.' %}
+        {% include 'ajuda/partials/_cf_pergunta.html' with pergunta='Como recebo os avisos no celular?' resposta='Em Minha conta, no cartão Avisos no celular, toque em Ativar. No iPhone, antes adicione o site à tela de início (Compartilhar → Adicionar à Tela de Início). O passo a passo completo está em Avisos no celular, no menu.' %}
+        {% include 'ajuda/partials/_cf_pergunta.html' with pergunta='Dá para usar como aplicativo?' resposta='Dá: depois da sua primeira reserva aparece o cartão Instalar app. Ele abre direto, em tela cheia, e é por ele que os avisos chegam no iPhone.' %}
+        {% include 'ajuda/partials/_cf_pergunta.html' with pergunta='Como falo com a GOM?' resposta='Pelo botão Mensagem na página da CEG ou na página da GOM. A conversa fica guardada em Mensagens, na sua conta.' %}
+        {% include 'ajuda/partials/_cf_pergunta.html' with pergunta='Comprei de mais de uma GOM. Como fica?' resposta='Cada GOM tem as próprias regras, chave Pix e envio. Na aba Pagar as cobranças aparecem separadas por GOM.' %}
+        {% include 'ajuda/partials/_cf_pergunta.html' with pergunta='Meus dados estão seguros?' resposta='Endereço e dados de entrega ficam guardados com criptografia e só a GOM da sua compra vê. Em Minha conta → Editar perfil → Privacidade você baixa tudo o que o site tem sobre você ou pede a exclusão da conta.' %}
+    </div>
+    <p class="m-0 text-sm ui-muted">Mais detalhes nos <a href="{% url 'termos' %}" class="underline">Termos de uso</a> e na <a href="{% url 'privacy_policy' %}" class="underline">Política de privacidade</a>.</p>
+</section>

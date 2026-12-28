@@ -28,6 +28,7 @@ GOM_MENU = [
 PLATFORM_MENU = [
     ('goms', 'Gerenciar GOMs', 'building-2', 'platform_goms', ('platform_goms',)),
     ('catalogo', 'Catálogo', 'library', 'platform_catalogo', ('platform_catalogo', 'platform_catalogo_grupo')),
+    ('sugestoes', 'Problemas e sugestões', 'message-square-heart', 'plataforma_sugestoes', ('plataforma_sugestoes',)),
     ('whatsapp', 'Bot do WhatsApp', 'message-circle', 'admin_whatsapp', ('admin_whatsapp',)),
 ]
 

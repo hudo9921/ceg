@@ -286,6 +286,8 @@
 - `goms/login.html`, `goms/invite_accept.html`, `core/two_factor/setup|verify|backup_codes|manage.html`.
 - `goms/public_page.html` + `partials/_loja_*.html`: página pública do GOM (loja), com a nota das entregas no cabeçalho (`nota`). `participants/privacidade.html`: política.
 - `avisos/avisar.html` + `avisos/partials/_avisar_comunicado.html`, `_avisar_cobrar.html`, `_avisar_historico.html`: tela "Avisar joiners" da CEG ou caixa.
+- `ajuda/como_funciona.html` + `ajuda/partials/_cf_passos.html` (`_cf_passo.html` + `_cf_passo_1..6.html`), `_cf_termos.html` (`_cf_termo.html`), `_cf_perguntas.html` (`_cf_pergunta.html`, sanfona `<details>`): página "Como funciona".
+- `ajuda/sugerir.html` (formulário de problema/sugestão) e `ajuda/plataforma_sugestoes.html` (lista da plataforma).
 - `cegs/partials/_home_deve.html`: cartão "Você deve R$ X" no topo da home (joiner logado com algo em aberto).
 - Campos dos formulários de GOM usam `ui-input` (`apps/goms/forms.py: INPUT_CLASS`).
 

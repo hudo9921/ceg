@@ -14,7 +14,7 @@ from apps.auth_otp.email_login import cadastro_completo
 from .session_auth import SESSION_KEY, get_session_participant, logout_participant
 
 LIVRES = ('/me/cadastro/', '/me/logout/', '/me/login/', '/static/', '/media/', '/sw.js', '/manifest.webmanifest',
-          '/privacidade', '/termos')
+          '/privacidade', '/termos', '/como-funciona')
 
 
 class CadastroPendenteMiddleware:

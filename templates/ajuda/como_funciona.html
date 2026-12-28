@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Como funciona — CegManager{% endblock %}
+
+{% block content %}
+{% comment %}
+/como-funciona/ (apps/ajuda): tutorial do joiner, os termos do site e perguntas comuns. Público, aberto até no
+cadastro pela metade. Partes em ajuda/partials/_cf_*. Ao mudar uma regra do site, confira se o texto daqui continua certo.
+{% endcomment %}
+<div class="max-w-3xl mx-auto space-y-10 pb-6">
+    <header class="space-y-3">
+        <p class="ui-label m-0">Guia do joiner</p>
+        <h1 class="ui-disp text-4xl sm:text-5xl m-0">Como funciona</h1>
+        <p class="ui-muted text-[16px] m-0">Do cadastro até o photocard na sua mão: como reservar, pagar e acompanhar as compras em grupo,
+            e o que quer dizer cada palavra que aparece no site.</p>
+        <nav class="flex flex-wrap gap-2 pt-1" aria-label="Nesta página">
+            <a href="#passo-a-passo" class="ui-chip no-underline">Passo a passo</a>
+            <a href="#termos" class="ui-chip no-underline">O que é cada coisa</a>
+            <a href="#perguntas" class="ui-chip no-underline">Perguntas</a>
+            <a href="#contato" class="ui-chip no-underline">Problema ou ideia</a>
+        </nav>
+    </header>
+
+    {% include 'ajuda/partials/_cf_passos.html' %}
+    {% include 'ajuda/partials/_cf_termos.html' %}
+    {% include 'ajuda/partials/_cf_perguntas.html' %}
+
+    <section id="contato" class="ui-card p-5 sm:p-6 space-y-3 scroll-mt-24" aria-labelledby="contato-title">
+        <h2 id="contato-title" class="ui-disp text-2xl m-0">Achou um problema ou tem uma ideia?</h2>
+        <p class="ui-muted m-0">O site é novo e está melhorando com quem usa. Conta pra gente o que deu errado ou o que faria sua vida mais fácil.
+            Dúvida sobre um pedido, pagamento ou envio é com a GOM, pelo botão <b>Mensagem</b> na CEG ou na página dela.</p>
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'sugerir' %}?tipo=problema&amp;de=/como-funciona/" class="ui-btn ui-btn-primary"><i data-lucide="bug" class="w-4 h-4" stroke-width="1.75"></i>Avisar um problema</a>
+            <a href="{% url 'sugerir' %}?tipo=ideia&amp;de=/como-funciona/" class="ui-btn ui-btn-ghost"><i data-lucide="lightbulb" class="w-4 h-4" stroke-width="1.75"></i>Mandar uma sugestão</a>
+        </div>
+    </section>
+</div>
+{% endblock %}
