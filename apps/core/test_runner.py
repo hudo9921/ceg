@@ -76,3 +76,11 @@ def _legacy_joiner_known_by_valcegs(sender, instance, created, **kwargs):
         if not instance.nick:
             instance.nick, instance.tag = f'joiner{instance.pk}', '1000'
             type(instance).objects.filter(pk=instance.pk).update(nick=instance.nick, tag=instance.tag)
+        # Idade e aceite dos Termos (apps/core/legal.py): fixtures nascem adultas e com a versão atual aceita;
+        # os testes do cadastro (apps/participants/tests_legal.py) apagam com update().
+        if not instance.ano_nascimento or not instance.termos_versao:
+            from apps.core.legal import VERSAO
+            instance.ano_nascimento = instance.ano_nascimento or 1995
+            instance.termos_versao = instance.termos_versao or VERSAO
+            type(instance).objects.filter(pk=instance.pk).update(ano_nascimento=instance.ano_nascimento,
+                                                                 termos_versao=instance.termos_versao)

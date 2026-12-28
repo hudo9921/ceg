@@ -18,7 +18,7 @@ admin.site.has_permission = _platform_admin_only
 
 from django.http import HttpResponse
 from apps.participants.colecao import publica as colecao_publica
-from apps.participants.privacy_views import PrivacyPolicyView
+from apps.participants.privacy_views import PrivacyPolicyView, TermosView
 
 def health_check(request):
     """Usado pelo deploy e pelo monitor externo (aviso de site fora do ar): confere banco e cache (Redis).
@@ -49,6 +49,7 @@ urlpatterns = [
     path('', include('apps.avisos.urls')),  # /sw.js, /manifest.webmanifest e /push/...
     path('me/', include('apps.participants.urls')),
     path('privacidade/', PrivacyPolicyView.as_view(), name='privacy_policy'),
+    path('termos/', TermosView.as_view(), name='termos'),
     path('colecao/<str:token>/', colecao_publica, name='colecao_publica'),
     path('', include('apps.goms.urls')),
     path('analytics/', include('apps.analytics.urls')),

@@ -1,7 +1,8 @@
 """
-Retenção de dados pessoais (LGPD). Rodar diariamente (cron no servidor):
+Retenção de dados pessoais (LGPD). Roda sozinho uma vez por dia no agendador do site (apps/avisos/agendador.py);
+para rodar à mão:
 
-    docker exec valcegs-web python manage.py purge_personal_data
+    docker exec valcegs-web python manage.py purge_personal_data [--dry-run]
 
 - Apaga endereço/CEP/observações de pacotes ENTREGUES há mais de PII_RETENTION_DAYS.
 - Apaga códigos OTP (com número de WhatsApp) com mais de OTP_RETENTION_DAYS.

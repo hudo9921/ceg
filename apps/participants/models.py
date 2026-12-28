@@ -143,6 +143,11 @@ class Participant(models.Model):
     colecao_modo = models.CharField('Fichário da coleção', max_length=10, choices=COLECAO_MODOS, default='grupos')
     notes = models.TextField('Notas Internas do Organizador', blank=True)
     created_at = models.DateTimeField('Cadastrado em', auto_now_add=True)
+    # Idade e aceite dos Termos/Política (apps/core/legal.py). Só o ANO de nascimento: o mínimo para checar a idade.
+    ano_nascimento = models.PositiveSmallIntegerField('Ano de nascimento', null=True, blank=True)
+    autorizacao_responsavel = models.BooleanField('Declarou autorização do responsável (13 a 17 anos)', default=False)
+    termos_versao = models.CharField('Versão dos Termos e da Política aceita', max_length=20, blank=True)
+    termos_aceitos_em = models.DateTimeField('Aceitou os Termos em', null=True, blank=True)
 
     class Meta:
         verbose_name = 'Participante'

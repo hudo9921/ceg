@@ -139,5 +139,8 @@ def confirmar_codigo(texto_email, codigo):
 
 
 def cadastro_completo(participant):
-    """Conta só usa o site depois de informar nome, telefone e nick (/me/cadastro/)."""
-    return bool(participant.name and participant.whatsapp and participant.nick and participant.tag)
+    """Conta só usa o site depois de informar nome, telefone, nick e ano de nascimento e de aceitar a versão atual
+    dos Termos e da Política (/me/cadastro/; regras de idade e versão em apps/core/legal.py)."""
+    from apps.core.legal import aceitou_versao_atual
+    return bool(participant.name and participant.whatsapp and participant.nick and participant.tag
+                and participant.ano_nascimento and aceitou_versao_atual(participant))

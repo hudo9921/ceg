@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Termos de uso — CegManager{% endblock %}
+
+{% block content %}
+{% comment %}
+Termos de uso (decisão de 2026-12-28): a plataforma não vende nem recebe pagamentos; cada GOM responde pelas compras
+dela. Aceite guardado com a versão (apps/core/legal.VERSAO) no cadastro. Parte 2: legal/_termos_gom.html.
+{% endcomment %}
+<div class="max-w-2xl mx-auto py-6 sm:py-10">
+    <article class="ui-card p-5 sm:p-8 space-y-7 text-[15px] leading-relaxed">
+        <header class="space-y-2">
+            <p class="ui-label m-0">Versão de {{ versao|slice:"8:10" }}/{{ versao|slice:"5:7" }}/{{ versao|slice:":4" }}</p>
+            <h1 class="ui-disp text-3xl sm:text-4xl m-0">Termos de uso</h1>
+            <p class="ui-muted m-0">As regras para usar o CegManager. Ao criar a conta você aceita estes termos e a
+                <a href="{% url 'privacy_policy' %}" class="underline">Política de privacidade</a>.</p>
+        </header>
+
+        <section class="space-y-2">
+            <h2 class="text-lg font-bold m-0">1. O que é o CegManager</h2>
+            <p class="m-0">Um site onde GOMs organizam compras em grupo de K-pop (CEGs, enquetes, Vitrine de pronta entrega) e joiners
+                reservam, pagam e acompanham os itens. <b>O CegManager não vende os itens, não é parte da compra e não recebe o seu
+                dinheiro:</b> quem vende é a GOM, e o Pix vai direto para a chave dela.</p>
+        </section>
+
+        <section class="space-y-2">
+            <h2 class="text-lg font-bold m-0">2. Sua conta</h2>
+            <ul class="list-disc pl-5 space-y-1 m-0">
+                <li>Para criar conta é preciso ter {{ idade_minima }} anos ou mais. De {{ idade_minima }} a 17 anos, só com autorização do
+                    responsável, que você declara no cadastro.</li>
+                <li>Uma conta por pessoa, com dados verdadeiros. O telefone tem que ser seu.</li>
+                <li>Você entra com um código enviado para o seu e-mail. Cuide do acesso ao seu e-mail: quem entra nele entra na sua conta.</li>
+                <li>Você pode baixar seus dados ou excluir a conta quando quiser (Minha conta → Editar perfil → Privacidade).</li>
+            </ul>
+        </section>
+
+        <section class="space-y-2">
+            <h2 class="text-lg font-bold m-0">3. Reservas</h2>
+            <ul class="list-disc pl-5 space-y-1 m-0">
+                <li>Cada vaga é de uma pessoa: quem confirma primeiro leva. A ordem é a do servidor, registrada com data e hora.</li>
+                <li><b>Reservar é se comprometer a pagar</b> no prazo da CEG. Se a GOM tiver regras próprias, você as aceita antes da
+                    primeira reserva com ela, e elas valem junto com estes termos.</li>
+                <li>Prazos, cancelamentos, lista de espera e reembolsos seguem as regras da GOM. O site não cancela nem devolve nada sozinho:
+                    quem decide é a GOM.</li>
+                <li>Repasse de vaga só vale depois que a GOM aprova, e o que falta pagar passa para quem recebe.</li>
+            </ul>
+        </section>
+
+        <section class="space-y-2">
+            <h2 class="text-lg font-bold m-0">4. Pagamentos</h2>
+            <p class="m-0">O site monta o Pix com o valor certo e a chave da GOM, e a GOM confirma quando o dinheiro chega. Dúvida sobre
+                valor, pagamento não reconhecido ou reembolso é com a GOM, pelas mensagens do site ou pelo contato que ela informa.</p>
+        </section>
+
+        {% include 'legal/_termos_gom.html' %}
+    </article>
+</div>
+{% endblock %}

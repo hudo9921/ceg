@@ -1,7 +1,8 @@
 """
 Sessão do joiner depois do login por e-mail (apps/participants/login_views.py):
 - conta antiga, só com WhatsApp (sem e-mail), não entra mais: a sessão dela é encerrada;
-- conta sem nome, telefone ou nick (contas de antes do nick#tag) vai para /me/cadastro/ antes de usar o site.
+- conta sem nome, telefone, nick ou ano de nascimento, ou que ainda não aceitou a versão atual dos Termos e da
+  Política (apps/core/legal.py), vai para /me/cadastro/ antes de usar o site.
 """
 from urllib.parse import quote
 
