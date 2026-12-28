@@ -39,7 +39,7 @@
 ### 2.2. Detalhe da CEG & Claims (`detail.html` — 104 linhas)
 - `_detail_header.html`: Orquestrador da capa panorâmica com ambient blur e dados gerais:
   - `_detail_header_banner.html`: Hero `ui-hero` (imagem inteira sobre fundo desfocado), tags, título e `_detail_countdown_card.html`.
-  - `_detail_header_info.html`: Status, caixa, "Divulgar vagas", descrição e a linha de ferramentas da equipe.
+  - `_detail_header_info.html`: Status, caixa, "Divulgar vagas", descrição e a linha de ferramentas da equipe (inclui "Duplicar" e "Avisar joiners").
   - `_detail_header_shipping.html`: Linha compacta da remessa internacional com rastreio.
   - `_detail_header_facts.html`: Fatos rápidos (preço, vagas livres, prazo do item).
   - `_detail_countdown_card.html`: Contagem "Abre em" (pulsa nos últimos 10 s) ou "Aberta agora".
@@ -284,7 +284,9 @@
 - `participants/login_otp.html` + `partials/_login_email.html` / `_login_code.html`: entrar com e-mail (e-mail → código); `participants/cadastro.html`.
 - `core/two_factor/_layout.html`: moldura de login da equipe, convite e 2FA (`ui-card`); `_token_field.html`: campo do código.
 - `goms/login.html`, `goms/invite_accept.html`, `core/two_factor/setup|verify|backup_codes|manage.html`.
-- `goms/public_page.html` + `partials/_loja_*.html`: página pública do GOM (loja). `participants/privacidade.html`: política.
+- `goms/public_page.html` + `partials/_loja_*.html`: página pública do GOM (loja), com a nota das entregas no cabeçalho (`nota`). `participants/privacidade.html`: política.
+- `avisos/avisar.html` + `avisos/partials/_avisar_comunicado.html`, `_avisar_cobrar.html`, `_avisar_historico.html`: tela "Avisar joiners" da CEG ou caixa.
+- `cegs/partials/_home_deve.html`: cartão "Você deve R$ X" no topo da home (joiner logado com algo em aberto).
 - Campos dos formulários de GOM usam `ui-input` (`apps/goms/forms.py: INPUT_CLASS`).
 
 ### Painel do GOM (P5)

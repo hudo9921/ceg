@@ -32,6 +32,13 @@
     <button type="button" @click="openCropStudioFromDetail()" class="ui-btn ui-btn-sm bg-ui-surface text-ui-text" title="Recortar fotos dos integrantes a partir da imagem da CEG">
         <i data-lucide="scissors" class="w-4 h-4" stroke-width="1.75"></i><span>Recortar fotos</span>
     </button>
+    <form method="post" action="{% url 'duplicar_ceg' slug=ceg.slug %}" class="contents"
+          onsubmit="return confirm('Criar uma cópia desta CEG em Rascunho, com os mesmos itens, fotos e preços? As reservas e as datas não vão junto.')">
+        {% csrf_token %}
+        <button type="submit" class="ui-btn ui-btn-sm bg-ui-surface text-ui-text" title="Cópia em Rascunho com os mesmos itens, fotos e preços">
+            <i data-lucide="copy" class="w-4 h-4" stroke-width="1.75"></i><span>Duplicar</span>
+        </button>
+    </form>
     {% endif %}
     {% if staff_can.valores %}
     <button type="button" @click="feeModalOpen = true" class="ui-btn ui-btn-sm bg-ui-surface text-ui-text">
@@ -46,6 +53,11 @@
     {% if staff_can.pedidos %}
     <a href="{% url 'ceg_bulk_allocator' slug=ceg.slug %}" class="ui-btn ui-btn-sm bg-ui-surface text-ui-text" title="Alocar joiners em massa nos próximos sets">
         <i data-lucide="users" class="w-4 h-4" stroke-width="1.75"></i><span>Alocar joiners</span>
+    </a>
+    {% endif %}
+    {% if 'joiners.avisar' in gom_perms %}
+    <a href="{% url 'avisar_ceg' slug=ceg.slug %}" class="ui-btn ui-btn-sm bg-ui-surface text-ui-text" title="Comunicado e lembrete de pagamento para quem tem item nesta CEG">
+        <i data-lucide="megaphone" class="w-4 h-4" stroke-width="1.75"></i><span>Avisar joiners</span>
     </a>
     {% endif %}
     {% if staff_can.espera %}

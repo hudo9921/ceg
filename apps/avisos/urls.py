@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import abertura_views, views
+from . import abertura_views, comunicado_views, views
 
 urlpatterns = [
     path('sw.js', views.service_worker, name='service_worker'),
@@ -12,4 +12,7 @@ urlpatterns = [
     path('push/testar/', views.testar, name='push_testar'),
     path('push/preferencias/', views.preferencias, name='push_preferencias'),
     path('ceg/<slug:slug>/avisar-abertura/', abertura_views.alternar, name='aviso_abertura'),
+    # Equipe do GOM: comunicado e "lembrar quem não pagou" (permissão joiners.avisar).
+    path('ceg/<slug:slug>/avisar-joiners/', comunicado_views.avisar_ceg, name='avisar_ceg'),
+    path('caixas/<slug:slug>/avisar-joiners/', comunicado_views.avisar_caixa, name='avisar_caixa'),
 ]

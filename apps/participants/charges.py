@@ -162,3 +162,45 @@ def attach_pix_state(charges, participant):
         g['cobrancas'] = list(Cobranca.objects.filter(gom=gom, participant=participant, status__in=Cobranca.OPEN)
                               .order_by('-criada_em')) if ready else []
     return charges
+
+
+def resumo_em_aberto(participant):
+    """
+    Só o resumo da seção Pagar ({'total', 'count', 'overdue_count', 'urgent_count'}) para o cartão da home, sem montar
+    o painel inteiro. Usa as mesmas regras do MyClaimsView (reserva PENDING pelo total_price; frete e taxa do slot;
+    avulsos; pacotes; reservas da Vitrine) e passa pelo mesmo build_charges, então o valor bate com a aba Pagar
+    (teste: apps.participants.tests_resumo_pagar).
+    """
+    from .models import Claim
+    cegs = {}
+    claims = (participant.claims.filter(slot__set__ceg__gom__is_active=True)
+              .select_related('slot__set__ceg__era__group', 'slot__set__ceg__caixa', 'slot__set__ceg__gom'))
+    for claim in claims:
+        slot = claim.slot
+        ceg = slot.set.ceg
+        c = cegs.setdefault(ceg.id, {
+            'ceg': ceg, 'caixa': ceg.caixa, 'group': ceg.era.group, 'total_pending': Decimal('0.00'), 'count_pending': 0,
+            'total_frete_inter_pendente': Decimal('0.00'), 'count_inter_unpaid': 0,
+            'total_taxa_aduaneira_pendente': Decimal('0.00'), 'count_taxa_unpaid': 0})
+        if claim.status == Claim.Status.PENDING:
+            c['total_pending'] += claim.total_price
+            c['count_pending'] += 1
+        frete, taxa = slot.frete_inter or Decimal('0.00'), slot.taxa_aduaneira or Decimal('0.00')
+        if frete > 0 and not slot.is_frete_inter_paid:
+            c['total_frete_inter_pendente'] += frete
+            c['count_inter_unpaid'] += 1
+        if taxa > 0 and not slot.is_taxa_aduaneira_paid:
+            c['total_taxa_aduaneira_pendente'] += taxa
+            c['count_taxa_unpaid'] += 1
+    avulsos = []
+    for it in participant.itens_individuais.filter(gom__is_active=True).select_related('caixa', 'gom'):
+        m = {'item': it,
+             'prod_pending': it.preco_produto if (it.preco_produto and not it.produto_pago) else Decimal('0.00'),
+             'frete_pending': it.frete_inter if (it.frete_inter and not it.frete_inter_pago) else Decimal('0.00'),
+             'taxa_pending': it.taxa_aduaneira if (it.taxa_aduaneira and not it.taxa_aduaneira_paga) else Decimal('0.00')}
+        if m['prod_pending'] + m['frete_pending'] + m['taxa_pending'] > 0:
+            avulsos.append(m)
+    pacotes = participant.pacotes_nacionais.filter(gom__is_active=True).select_related('gom')
+    vitrine = participant.reservas_vitrine.filter(status='RESERVADA').select_related('item__gom')
+    tudo = build_charges(list(cegs.values()), avulsos, pacotes, vitrine=vitrine)
+    return {k: tudo[k] for k in ('total', 'count', 'overdue_count', 'urgent_count')} | {'goms': len(tudo['goms'])}

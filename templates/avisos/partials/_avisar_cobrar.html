@@ -1,0 +1,28 @@
+{% comment %}"Lembrar quem não pagou": um botão por tipo (item, frete, taxa), só para quem deve; 1 vez a cada 24 h.{% endcomment %}
+<section class="ui-card overflow-hidden" aria-labelledby="cobrar-title">
+    <div class="p-5 sm:p-6 space-y-1">
+        <h2 id="cobrar-title" class="ui-disp text-xl m-0 flex items-center gap-2"><i data-lucide="bell-ring" class="w-5 h-5" stroke-width="1.75"></i>Lembrar quem não pagou</h2>
+        <p class="ui-muted text-sm m-0">Vai só para quem deve, com o valor de cada um. Os lembretes de 5 dias e 1 dia antes do prazo já saem sozinhos; use isto para quem atrasou.</p>
+    </div>
+    {% for p in pendencias %}
+    <form method="post" class="flex flex-wrap items-center gap-3 px-5 sm:px-6 py-4 border-t" style="border-color: var(--ui-line)">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="lembrar"><input type="hidden" name="tipo" value="{{ p.tipo }}">
+        <div class="flex-[1_1_220px] min-w-0 space-y-0.5">
+            <p class="m-0 font-semibold">{{ p.nome|capfirst }}</p>
+            {% if p.pessoas %}
+                <p class="m-0 text-sm"><span class="ui-mono font-bold">R$ {{ p.total|floatformat:2 }}</span> em aberto · {{ p.pessoas }} pessoa{{ p.pessoas|pluralize }}</p>
+            {% else %}
+                <p class="m-0 text-sm ui-status ui-ok">Ninguém devendo</p>
+            {% endif %}
+            {% if p.prazo %}<p class="m-0 text-[13px] {% if p.prazo < now_ref %}ui-danger{% else %}ui-muted{% endif %}">Prazo: {{ p.prazo|date:"d/m H:i" }}</p>{% endif %}
+            {% if p.ultimo %}<p class="m-0 text-[13px] ui-muted">Último lembrete: {{ p.ultimo.criado_em|date:"d/m H:i" }}{% if p.ultimo.enviado_por %} por {{ p.ultimo.enviado_por.get_username }}{% endif %}</p>{% endif %}
+        </div>
+        {% if p.livre_em %}
+            <span class="ui-muted text-[13px]">De novo a partir de {{ p.livre_em|date:"d/m H:i" }}</span>
+        {% else %}
+            <button type="submit" class="ui-btn ui-btn-ghost ui-btn-sm"{% if not p.pessoas %} disabled{% endif %}>Lembrar {{ p.pessoas }} pessoa{{ p.pessoas|pluralize }}</button>
+        {% endif %}
+    </form>
+    {% endfor %}
+</section>

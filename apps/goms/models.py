@@ -26,6 +26,8 @@ class Gom(models.Model):
     bio = models.TextField('Apresentação', blank=True)
     # Página pública (opções do GOM): seções visíveis e uma CEG fixada no topo.
     pagina_mostrar_agendadas = models.BooleanField('Mostrar "Abrindo em breve"', default=True)
+    pagina_mostrar_nota = models.BooleanField('Mostrar a nota das entregas', default=True,
+                                              help_text='Média das avaliações que os joiners dão ao receber o pacote (a partir de 3).')
     pagina_mostrar_vitrine = models.BooleanField('Mostrar a pronta entrega (Vitrine)', default=True)
     pagina_ceg_destaque = models.ForeignKey('cegs.CEG', on_delete=models.SET_NULL, null=True, blank=True,
                                             related_name='+', verbose_name='CEG fixada no topo')

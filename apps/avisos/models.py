@@ -67,3 +67,35 @@ class LembreteEnviado(models.Model):
     class Meta:
         verbose_name = 'Lembrete enviado'
         verbose_name_plural = 'Lembretes enviados'
+
+
+class Comunicado(models.Model):
+    """
+    Aviso que a GOM mandou para quem tem item numa CEG ou caixa (apps/avisos/comunicados.py): um comunicado escrito
+    por ela ou o lembrete "quem ainda não pagou" de item, frete ou taxa. Fica guardado para a equipe ver o que já
+    saiu e para segurar repetição (10 min entre comunicados; 24 h entre lembretes do mesmo tipo).
+    """
+    class Tipo(models.TextChoices):
+        AVISO = 'aviso', 'Comunicado'
+        ITEM = 'item', 'Lembrete: item'
+        FRETE = 'frete', 'Lembrete: frete internacional'
+        TAXA = 'taxa', 'Lembrete: taxa'
+
+    gom = models.ForeignKey('goms.Gom', on_delete=models.CASCADE, related_name='comunicados')
+    ceg = models.ForeignKey('cegs.CEG', on_delete=models.CASCADE, null=True, blank=True, related_name='comunicados')
+    caixa = models.ForeignKey('cegs.Caixa', on_delete=models.CASCADE, null=True, blank=True, related_name='comunicados')
+    tipo = models.CharField(max_length=10, choices=Tipo.choices, default=Tipo.AVISO)
+    titulo = models.CharField('Título', max_length=80)
+    texto = models.TextField('Texto', max_length=500)
+    destinatarios = models.PositiveIntegerField('Quantas pessoas', default=0)
+    enviado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name='+')
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-criado_em']
+        verbose_name = 'Comunicado'
+        verbose_name_plural = 'Comunicados'
+
+    def __str__(self):
+        return f'{self.get_tipo_display()} · {self.titulo}'

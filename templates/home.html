@@ -16,6 +16,8 @@
     <!-- 1. Hero Spotlight Flutuante (Destaque Principal) -->
     {% include 'cegs/partials/_home_hero_spotlight.html' %}
 
+    {% if deve %}{% include 'cegs/partials/_home_deve.html' %}{% endif %}
+
     <!-- 1b. Para você: CEGs de quem o joiner segue (apps/participants/seguindo.py) -->
     {% include 'cegs/partials/_home_para_voce.html' %}
 

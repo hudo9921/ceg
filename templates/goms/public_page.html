@@ -21,6 +21,9 @@
             <div class="flex-1 min-w-0 space-y-1">
                 <p class="ui-label">GOM</p>
                 <h1 id="gom-title" class="ui-disp text-3xl">{{ gom.name }}</h1>
+                {% if nota %}<p class="m-0 flex items-center gap-1.5 text-sm" title="Notas que os joiners deram ao receber o pacote">
+                    <i data-lucide="star" class="w-4 h-4 text-ui-accent-text" stroke-width="1.75"></i>
+                    <b class="ui-mono">{{ nota.media|floatformat:1 }}</b><span class="ui-muted">· {{ nota.total }} entrega{{ nota.total|pluralize }} avaliada{{ nota.total|pluralize }}</span></p>{% endif %}
                 {% if gom.bio %}<p class="ui-muted text-[15px] whitespace-pre-line">{{ gom.bio }}</p>{% endif %}
             </div>
             <div class="flex flex-wrap gap-2">

@@ -334,6 +334,37 @@ O conceito de **Caixinha** permite ao participante acumular photocards de vária
   cache para só um processo trabalhar. `LEMBRETES_DESLIGADOS=1` desliga; `python manage.py enviar_lembretes` roda uma vez.
 - Nada é automático em nome do GOM: os lembretes só avisam o joiner, não mudam vaga nem cobrança.
 
+## Avisar joiners: comunicado e "lembrar quem não pagou" (`apps/avisos/comunicados.py`, 2026-12-28)
+- Tela `/ceg/<slug>/avisar-joiners/` e `/caixas/<slug>/avisar-joiners/`, permissão `joiners.avisar` (nova; entra nos
+  modelos "Ajudante completo", "Só logística" e "Só pagamentos"). Botão "Avisar joiners" na barra da equipe da CEG e no
+  topo da caixa. Nada sai sozinho: alguém da equipe escreve ou aperta.
+- **Comunicado:** título (80) + texto (500), para todo mundo com vaga reservada na CEG (na caixa: nas CEGs dela e nos
+  itens avulsos). Chega como "<GOM>: <título>" na central do /me/ e no celular, categoria "Comunicados do GOM"
+  (o joiner pode desligar só o push). 10 min entre comunicados do mesmo alvo.
+- **Lembrar quem não pagou:** item, frete internacional ou taxa (na caixa só frete e taxa). Vai só para quem deve,
+  com o valor dele e o prazo ("venceu em…"), categoria "lembretes". 1 vez a cada 24 h por alvo e tipo.
+- Cada envio fica no modelo `Comunicado` (histórico na própria tela: quem mandou, quando, para quantos).
+- Testes: `apps.avisos.tests_comunicados`.
+
+## Duplicar CEG (`apps/cegs/duplicar.py`, 2026-12-28)
+- Botão "Duplicar" na barra da equipe da CEG (permissão `ceg.editar`). Cria uma CEG nova em **Rascunho** com a mesma
+  era, descrição, banner, chaves Pix, frete, taxa, moeda/modo do custo e todos os itens (fotos, preços, custo por
+  unidade, avulsos), com 1 set. Não copia reservas, datas, prazos, caixa, custo total nem enquete.
+- Testes: `apps.cegs.tests_duplicar`.
+
+## Nota das entregas na página da GOM (2026-12-28)
+- A página pública mostra a média das notas (1 a 5) que os joiners dão ao receber o pacote e quantas entregas foram
+  avaliadas, a partir de 3 avaliações (`apps/goms/views.nota_das_entregas`). Só números, nunca o texto nem quem avaliou.
+- A GOM pode esconder em Configurações → Perfil → "Mostrar a nota das entregas" (`Gom.pagina_mostrar_nota`, ligado por padrão).
+- Testes: `apps.goms.tests_nota`.
+
+## "Você deve" na home (2026-12-28)
+- Joiner logado com algo em aberto vê no topo da home o total, quantas cobranças e quantas vencidas, com o botão Pagar
+  (aba Pagar do /me/). `apps/participants/charges.resumo_em_aberto` usa as mesmas regras e o mesmo `build_charges`
+  da aba Pagar; o teste `apps.participants.tests_resumo_pagar` confere que os dois batem.
+- Ideia guardada para depois: feedback da GOM sobre joiners (calote, comportamento). Precisa de desenho próprio
+  (privado ou entre GOMs, LGPD, direito de contestar, sem banimento automático).
+
 ## Resultado do Segundo Zero (`BulkClaimView`, 2026-12-28)
 
 - A resposta traz, por vaga, `image` (miniatura do item) e, no resumo, `total_garantido` e `pode_pagar`.
