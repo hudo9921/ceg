@@ -58,7 +58,9 @@ class CompetitiveBuyingFlowTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'Adicionar à lista')
         self.assertNotContains(resp, 'Aguarde abertura')
-        self.assertContains(resp, "'Abre em ' + countdownShort()")
+        # O relógio fica na pílula fixa (sobe acima da barra); o botão da barra diz a hora da abertura.
+        self.assertContains(resp, 'x-show="fora && isStandby"')
+        self.assertContains(resp, f'Abre {timezone.localtime(ceg.opens_at):%d/%m %H:%M}')
         self.assertContains(resp, '@click="quickClaim()"')
         self.assertContains(resp, 'Resultado da reserva')
 

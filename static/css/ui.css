@@ -334,6 +334,12 @@ html.dark .motion-shine { background: linear-gradient(180deg, rgba(0,204,221,0),
 
 /* Contagem sempre à vista (cegs/partials/_detail_timer_fixo.html): fica embaixo, no mesmo lugar da barra de compra
    (que só aparece com lista montada e aí já mostra o tempo): acima da barra de abas no celular, no rodapé no desktop. */
+/* Card inteiro clicável com outro link dentro (/procurar/: CEG + nome da GOM): o link principal estica sobre o card
+   e o link de dentro fica por cima. Evita <a> dentro de <a>. */
+.ui-link-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.ui-link-card:focus-visible { outline: none; }
+.ui-link-card:focus-visible::after { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.ui-link-acima { position: relative; z-index: 1; color: inherit; }
 .ui-timer-fixo { position: fixed; bottom: calc(67px + 12px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 35; }
 .ui-timer-fixo .ui-timer { box-shadow: var(--ui-shadow); border: 1px solid var(--ui-line); }
 .ui-timer-fixo .ui-timer.is-pulse b { animation: ui-pulse 1s ease-in-out infinite; }

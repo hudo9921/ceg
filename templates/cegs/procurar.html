@@ -36,6 +36,7 @@ vagas livres nas CEGs abertas/agendadas, Vitrine e repasses públicos. Cards em 
     {% endif %}
 
     {% if membro %}
+        {% include 'cegs/partials/_procurar_tipos.html' %}
         {% if not total %}
             <div class="ui-card p-8 text-center space-y-2">
                 <p class="font-semibold m-0">Nada com {{ membro.name }} agora.</p>
