@@ -1,0 +1,11 @@
+{% comment %}Chips de tipo de item em /procurar/ (`tipos` = [{chave, rotulo, n}] de apps/cegs/procurar.py; só com 2+ tipos).{% endcomment %}
+{% if tipos %}
+<nav class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" aria-label="Filtrar por tipo de item">
+    <a href="?m={{ membro.id }}" class="ui-chip no-underline{% if not tipo %} is-on{% endif %}"{% if not tipo %} aria-current="true"{% endif %}>Tudo</a>
+    {% for t in tipos %}
+        <a href="?m={{ membro.id }}&amp;tipo={{ t.chave|urlencode }}" class="ui-chip no-underline{% if tipo == t.chave %} is-on{% endif %}"{% if tipo == t.chave %} aria-current="true"{% endif %}>
+            {{ t.rotulo }} <span class="ui-muted text-[13px]">{{ t.n }}</span>
+        </a>
+    {% endfor %}
+</nav>
+{% endif %}

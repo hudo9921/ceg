@@ -14,8 +14,8 @@ No celular fica acima da barra de abas; no desktop, colada no rodapé ao lado da
         <button type="button" @click="$store.claimSelection.clear()" class="ui-btn ui-btn-ghost ui-btn-sm">Limpar</button>
         {% if logged_participant %}
             <button type="button" x-show="isStandby" class="ui-btn ui-btn-ghost min-w-[150px] cursor-not-allowed" aria-disabled="true" tabindex="-1">
-                <i data-lucide="clock" class="w-4 h-4" stroke-width="1.75"></i>
-                <span class="ui-mono" x-text="'Abre em ' + countdownShort()"></span>
+                <i data-lucide="lock" class="w-4 h-4" stroke-width="1.75"></i>
+                <span class="whitespace-nowrap">Abre {{ ceg.opens_at|date:"d/m H:i" }}</span>
             </button>
             <button type="button" x-show="!isStandby" x-cloak @click="quickClaim()" :disabled="quickClaimLoading"
                     class="ui-btn ui-btn-primary min-w-[150px]">

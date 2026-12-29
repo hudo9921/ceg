@@ -64,3 +64,21 @@ class ProcurarTests(TestCase):
         res = self.client.get(reverse('procurar'), {'m': self.wony.id})
         bloco = next(b for b in res.context['cegs'] if b['ceg'] == self.aberta)
         self.assertEqual(bloco['itens'][0].livres, 2)
+
+    def test_filtra_por_tipo_e_liga_o_nome_da_gom(self):
+        from apps.cegs.models import TipoItem
+        album, _ = TipoItem.objects.get_or_create(nome='Álbum')
+        CEGItemDefinition.objects.filter(ceg__title='IVE SECRET POB B').update(tipo_item=album, item_type='ALBUM')
+        url = reverse('procurar')
+        res = self.client.get(url, {'m': self.wony.id})
+        # Chips com a contagem sem filtro: 1 photocard (CEG A), 1 álbum (CEG B), 1 "Outro" (Vitrine sem tipo).
+        self.assertEqual({t['rotulo']: t['n'] for t in res.context['tipos']}, {'Photocard': 1, 'Álbum': 1, 'Outro': 1})
+        self.assertContains(res, 'href="/gom/loja-a/"')
+        self.assertNotContains(res, '<a href="/ceg/ive-secret-pob-a/" class="ui-card')  # nada de link dentro de link
+        res = self.client.get(url, {'m': self.wony.id, 'tipo': 'album'})
+        self.assertEqual([b['ceg'].title for b in res.context['cegs']], ['IVE SECRET POB B'])
+        self.assertEqual(res.context['vitrine'], [])
+        self.assertEqual(res.context['tipo'], 'album')
+        # Tipo que não existe nos resultados: mostra tudo de novo, sem chip marcado.
+        res = self.client.get(url, {'m': self.wony.id, 'tipo': 'nada'})
+        self.assertEqual(res.context['tipo'], '')

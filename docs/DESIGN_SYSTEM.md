@@ -235,6 +235,7 @@ No Tailwind: `bg-ui-surface`, `text-ui-muted`, `border-ui-line`, `bg-ui-accent`,
   - botões `ui-btn` + `ui-btn-primary`, `ui-btn-ghost` ou `ui-btn-sm`;
   - `ui-icon-btn` (44 px);
   - `ui-chip` com `.is-on` para o selecionado;
+  - card clicável com outro link dentro: o card é `relative`, o link principal leva `ui-link-card` (estica sobre o card) e o link de dentro `ui-link-acima` (fica por cima). Nunca `<a>` dentro de `<a>`;
   - `ui-toggle` (controle segmentado).
 - **Dados:** `ui-seg` (barra de vagas/progresso), `ui-status` com `ui-ok`/`ui-warn`/`ui-danger`, `ui-pc` (moldura 2:3 de photocard).
 - **Navegação:** `ui-sidebar`, `ui-nav-item`, `ui-topbar`, `ui-tabbar` e `ui-tab`.
